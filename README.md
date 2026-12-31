@@ -19,7 +19,8 @@ npm test
 - `site/data.js`: the catalogue. Titles people love, 25 comics on 5 paths, and the reason each title leads to a book. The made-up friends used by the tests are in `test/samples.js`.
 - `site/library.js`: more comics, characters, publishers and teams, reading orders taken from videos (each one credited), the covers on the home page, and `P1.now`, which sets what the home page features. Update `P1.now` when the next big film arrives.
 - `site/more.js`: the second shelf of comics, a page for each film, show and game (`P1.screens`), moods for the filters, and our own Batman, X-Men and Avengers orders.
-- `site/fan.js`: the fan's voice. An editor's note for each comic (`P1.eds`), the real issue numbers each book holds (`P1.starts`, `P1.holds`), a line about each writer and artist with two or more books (`P1.makers`), and shop talk (`P1.terms`). A new book needs a note, and a start number if it doesn't begin at #1.
+- `site/shelf.js`: the big shelf, 137 popular comics with one line of text each. Its first line names the columns. It also adds their characters, teams, screen pages and lists. To add a comic, add a line here and a cover source in `tools/covers.json`.
+- `site/fan.js`: the fan's voice. An editor's note for each comic (`P1.eds`), the real issue numbers each book holds (`P1.starts`, `P1.holds`), a line about each writer and artist with five or more books, and some others (`P1.makers`), and shop talk (`P1.terms`). A new book needs a note, and a start number if it doesn't begin at #1.
 - `site/social.js`: saves to the reader's Claude account and shares with other readers, when the app is opened as a Claude artifact. Anywhere else it does nothing and data stays in the browser.
 - `site/engine.js`: the rules (search, lists, reading pasted video descriptions, recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
 - `P1.freeTop` in `site/library.js`: the free comics at the top of Home, in order. One tap opens page one on the publisher's reader. Image and WEBTOON don't allow their readers to be shown inside another page, so the comic opens on their site.
@@ -35,7 +36,7 @@ npm test
 - News about friends shows in the app only. There are no emails or phone notifications.
 - Lists from videos are made by pasting the video's chapters or description. Pulling them in automatically needs a server and a YouTube Data API key.
 - "Popular starter comics" is our own selection, not real reading data.
-- Issue numbers, age notes, moods and the editor's notes were written from memory, with only a few spot checks. Have someone who knows comics read `site/fan.js` before launch.
+- Issue numbers, age notes, moods and the editor's notes were written from memory, with only a few spot checks. For `site/shelf.js`, most issue numbers were checked against Apple Books or Penguin Random House pages, but the descriptions and notes were not. Have someone who knows comics read `site/fan.js` and `site/shelf.js` before launch.
 - The privacy and house rules page is a plain draft, not legal advice.
 - "Get the book" links open a search or a home page. They don't check whether a book is in stock or in your library.
 

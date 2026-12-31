@@ -44,7 +44,7 @@ if __name__ == '__main__':
     covers = json.loads((HERE / 'covers.json').read_text())
     if sys.argv[1:]:
         covers = {k: covers[k] for k in sys.argv[1:]}
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(8) as pool:
         failed = [e for e in pool.map(cover, covers.items()) if e]
     (SITE / 'logos').mkdir(exist_ok=True)
     for name, url in LOGOS.items():

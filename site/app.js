@@ -71,7 +71,7 @@
   const doom = () => P.booksIn(P.list(s, P.now.list));
 
   // The free comic at the top of Home. It changes by itself until you touch it.
-  const freeOne = id => ({ id, ...P.free[id] ?? P.freeMore.find(x => x.id === id), book: !!P.free[id] });
+  const freeOne = id => ({ ...P.free[id] ?? P.freeMore.find(x => x.id === id), id, book: !!P.free[id] });
   const freeName = x => x.book ? P.books[x.id].title : x.name;
   const freeCover = (x, size = '') => x.book ? P.cover(x.id, size) : `<span class="cover real ${size}" aria-hidden="true"><img src="covers/${size ? 'big/' : ''}free-${x.id}.jpg" alt=""${size ? '' : ' loading="lazy"'}></span>`;
   // For someone new to the app, the first free comic is one that matches what they picked, or haven't read yet.
@@ -81,9 +81,9 @@
   const freeArt = x => `<a class="big" href="${x.url}" ${x.book ? `data-free="${x.id}"` : ''} tabindex="-1" aria-hidden="true">${freeCover(x, 'large')}</a>`;
   const freeHero = (h1, bars = '', extra = '') => { const x = freeOne(freePick()); return `<section class="hero free" id="free"><div class="glow">${freeCover(x)}</div>${bars}<div class="wide2"><div><h1 tabindex="-1">${h1}</h1><div class="pickfree">${freeText(x)}</div>
       <div class="thumbs" role="group" aria-label="Free comics">${P.freeTop.map(([id]) => { const f = freeOne(id); return `<button data-act="showfree" data-id="${id}" aria-pressed="${id === x.id}" aria-label="${freeName(f)}">${freeCover(f)}</button>`; }).join('')}</div>
-      <div class="row left">${extra}<a class="soft" href="#list/g-free">See all ${Object.keys(P.free).length + P.freeMore.length} free comics</a>${pause()}</div></div><div class="freeart">${freeArt(x)}</div></div></section>`; };
+      <div class="row left">${extra}<a class="soft" href="#list/g-free">See all ${Object.values(P.free).filter(x => !x.same).length + P.freeMore.length} free comics</a>${pause()}</div></div><div class="freeart">${freeArt(x)}</div></div></section>`; };
   // A free series. Tapping it opens the first page.
-  const freeTile = x => `<a class="tile freetile" href="${x.url}" aria-label="Read ${x.name} free on ${x.at}${x.adult ? ', for over 18s' : ''}">${freeCover({ id: x.id })}${x.adult ? '<span class="tag">18+</span>' : ''}<span class="name">${x.name}</span><span class="small">${x.line}</span></a>`;
+  const freeTile = x => `<a class="tile freetile" href="${x.url}" ${x.same ? `data-free="${x.same}"` : ''} aria-label="Read ${x.name} free on ${x.at}${x.adult ? ', for over 18s' : ''}">${freeCover({ id: x.id })}${x.adult ? '<span class="tag">18+</span>' : ''}<span class="name">${x.name}</span><span class="small">${x.line}</span></a>`;
   const showFree = id => { const x = freeOne(ui.free = id), box = $('#free'); $('.pickfree').innerHTML = freeText(x); $('.freeart').innerHTML = freeArt(x); box.querySelector('.glow').innerHTML = freeCover(x); for (const b of box.querySelectorAll('.thumbs button')) b.setAttribute('aria-pressed', b.dataset.id === id); };
   setInterval(() => { if (ui.still || ui.held || document.hidden || !$('#free')) return; const ids = P.freeTop.map(x => x[0]); showFree(ids[(ids.indexOf(ui.free) + 1) % ids.length]); }, 7000);
   for (const e of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(e, x => { if (x.target.closest?.('#free .wide2') && x.target.tagName !== 'H1') ui.held = true; });
@@ -228,19 +228,20 @@
   // A film, show or game, coloured by the cover of the comic we'd start you on.
   const screenCard = k => { const t = P.onScreen.find(x => x.id === k); return `<a class="scard" href="#screen/${k}"><span class="glow">${P.art(t.recs[0][0])}</span><span><b>${t.name}</b><span>${t.kind}</span></span>${P.cover(t.recs[0][0])}</a>`; };
   const screenCards = ids => `<div class="scards">${ids.map(screenCard).join('')}</div>`;
-  const browse = () => `${sec('Characters', people(['spiderman', 'batman', 'superman', 'daredevil', 'xmen', 'wonderwoman', 'wolverine', 'joker', 'miles', 'deadpool', 'hulk', 'panther', 'harley']), { arrows: true })}
+  const browse = () => `${sec('Most popular', shelf(P.booksIn(P.list(s, 'g-popular')), 'rowof'), { arrows: true, sub: 'The books new readers ask for most.' })}
+      ${sec('Characters', people(['spiderman', 'batman', 'superman', 'daredevil', 'xmen', 'wonderwoman', 'wolverine', 'joker', 'miles', 'deadpool', 'hulk', 'panther', 'harley']), { arrows: true })}
       ${sec('Loved it on screen?', screenCards(['doomsday', 'spiderverse', 'xmen97', 'batman22', 'infinity', 'strangerthings']), { sub: 'Find the comic to read after a film, show or game.', link: all('#screens', `See all ${P.onScreen.length}`) })}
       ${Object.values(P.paths).map(p => sec(p.name, shelf(p.books, 'rowof'))).join('')}`;
   const results = () => {
     const r = P.search(s, ui.q), none = !r.people.length && !r.books.length && !r.lists.length && !r.screens.length && !r.free.length;
     return none ? `<p>Nothing matches “${esc(ui.q)}”. Try a character, a title or a writer.</p>`
-      : `${r.people.length ? `<h2>Characters</h2>${chips(r.people)}` : ''}${r.screens.length ? `<h2>Films, shows and games</h2>${screenCards(r.screens.slice(0, 6))}` : ''}${r.free.length ? `<h2>Read free now</h2>${strip(r.free, freeTile)}` : ''}${r.books.length ? `<h2>Comics</h2>${shelf(r.books.slice(0, 20), 'grid')}` : ''}${r.lists.length ? `<h2>Lists</h2>${rows(r.lists)}` : ''}`;
+      : `${r.people.length ? `<h2>Characters</h2>${chips(r.people)}` : ''}${r.screens.length ? `<h2>Films, shows and games</h2>${screenCards(r.screens.slice(0, 6))}` : ''}${r.free.length ? `<h2>Read free now</h2>${strip(r.free, freeTile)}` : ''}${r.books.length ? `<h2>Comics</h2>${shelf(r.books.slice(0, 60), 'grid')}` : ''}${r.lists.length ? `<h2>Lists</h2>${rows(r.lists)}` : ''}`;
   };
   const tabs = pub => `<nav class="tabs brands" aria-label="Publishers">${[['', 'All'], ...Object.entries(P.publishers).map(([k, p]) => [k, p.name])].map(([k, n]) => `<a href="#path${k && '/' + k}" ${k === (pub ?? '') ? 'aria-current="page"' : ''} ${P.logos[k] ? `class="brand ${k}"` : ''}>${P.logos[k] ? `<img src="${P.logos[k]}" alt="${n}">` : n}</a>`).join('')}</nav>`;
   const publisher = (k, team) => {
     const p = P.publishers[k], t = p.teams[team], all = Object.keys(p.teams);
     return `${all.length ? `<div class="chips">${all.map(x => `<a class="chip" href="#path/${k}${x === team ? '' : '/' + x}" ${x === team ? 'aria-current="true"' : ''}>${p.teams[x].name}</a>`).join('')}</div>` : ''}
-      <h2>${t ? t.name : `All ${p.name}`}</h2>${shelf(t ? t.books : Object.keys(P.books).filter(id => P.books[id].pub === p.pub), 'grid')}`;
+      <h2>${t ? t.name : `All ${p.name}`}</h2>${shelf(t ? t.books : Object.keys(P.books).filter(id => (p.pubs ?? [p.pub]).includes(P.books[id].pub)), 'grid')}`;
   };
   // What the Comics page shows under the search box: search results, a publisher, or everything.
   const under = () => {

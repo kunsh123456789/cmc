@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['site/data', 'test/samples', 'site/library', 'site/more', 'site/fan', 'site/covers', 'site/engine', 'site/art']) require(`../${f}.js`);
+for (const f of ['site/data', 'test/samples', 'site/library', 'site/more', 'site/fan', 'site/covers', 'site/shelf', 'site/engine', 'site/art']) require(`../${f}.js`);
 const P = globalThis.P1;
 const start = (...picks) => { const s = P.fresh(); s.picks = picks; P.startPath(s); return s; };
 
@@ -102,12 +102,14 @@ test('characters, teams and reading orders only name books we have', () => {
   for (const [k, c] of Object.entries(P.characters)) ok(c.books, k);
   for (const g of P.guides) { ok(P.booksIn(g), g.id); assert.ok(g.about || (g.video && g.who && P.videoUrl(g.url) === g.url), g.id); }
   for (const [k, p] of Object.entries(P.publishers)) {
-    const inTeams = new Set(Object.values(p.teams).flatMap(t => t.books)), all = Object.keys(P.books).filter(id => P.books[id].pub === p.pub);
+    const inTeams = new Set(Object.values(p.teams).flatMap(t => t.books)), all = Object.keys(P.books).filter(id => (p.pubs ?? [p.pub]).includes(P.books[id].pub));
     for (const t of Object.values(p.teams)) for (const id of t.books) assert.equal(P.books[id].pub, p.pub, id);
     if (inTeams.size) assert.deepEqual([...inTeams].sort(), all.sort(), k);
     assert.ok(all.length, k);
   }
-  assert.deepEqual([...new Set(Object.values(P.books).map(b => b.pub))].sort(), Object.values(P.publishers).map(p => p.pub).sort());
+  assert.deepEqual([...new Set(Object.values(P.books).map(b => b.pub))].sort(), Object.values(P.publishers).flatMap(p => p.pubs ?? [p.pub]).sort());
+  assert.equal(new Set(P.guides.map(g => g.id)).size, P.guides.length, 'two lists share a name');
+  for (const [k, c] of Object.entries(P.characters)) assert.ok(c.books.length, k);
   assert.ok(P.list(P.fresh(), P.now.list));
   for (const [id, b] of Object.entries(P.books)) for (const f of ['title', 'edition', 'by', 'issues', 'find', 'age', 'fits', 'before']) assert.ok(b[f], `${id} ${f}`);
 });
@@ -123,11 +125,11 @@ test('search finds characters by any name, however it is typed', () => {
 });
 
 test('a pasted video description becomes a list', () => {
-  const got = P.readPaste(`My top Batman comics!\nSubscribe: https://example.com\n0:00 Intro\n0:45 - Batman: Year One by Frank Miller\n3:10 The Long Halloween\n5:00 Batman Hush\n6:30 Batman: Earth One\n8:00 Outro`);
-  assert.deepEqual(got, [{ b: 'yearone' }, { t: 'The Long Halloween' }, { b: 'hush' }, { t: 'Batman: Earth One' }].map((x, i) => i === 1 ? { b: 'halloween' } : x));
+  const got = P.readPaste(`My top Batman comics!\nSubscribe: https://example.com\n0:00 Intro\n0:45 - Batman: Year One by Frank Miller\n3:10 The Long Halloween\n5:00 Batman Hush\n6:30 Batman: Haunted Knight\n8:00 Outro`);
+  assert.deepEqual(got, [{ b: 'yearone' }, { t: 'The Long Halloween' }, { b: 'hush' }, { t: 'Batman: Haunted Knight' }].map((x, i) => i === 1 ? { b: 'halloween' } : x));
   assert.deepEqual(P.readPaste('1. Saga\n2. All-Star Superman\n3. Clone Saga'), [{ b: 'saga' }, { b: 'allstar' }, { t: 'Clone Saga' }]);
   assert.deepEqual(P.readPaste('Kingdom Come by Waid and Ross\nSuperman: Red Son\nSuperman: Red Son'), [{ b: 'kingdom' }, { b: 'redson' }]);
-  assert.equal(P.matchBook("Amazing Spider-Man: Kraven's Last Hunt"), null);
+  assert.equal(P.matchBook("Amazing Spider-Man: Kraven's Last Hunt"), 'kraven');
   assert.equal(P.matchBook('Daredevil'), null);
 });
 
@@ -281,9 +283,8 @@ test('every book has a note, honest issue numbers and creators we can link', () 
   assert.equal(P.holding('saga'), 'Saga #1–6');
   assert.equal(P.issueNo('hush', 12), '#619');
   assert.equal(P.issueNo('raven', 1), null);
-  const names = Object.values(P.creators).filter(c => c.books.length > 1).map(c => c.name);
   for (const n of Object.keys(P.makers)) assert.ok(P.creators[P.norm(n).replace(/ /g, '-')], n);
-  assert.deepEqual(names.filter(n => !P.makers[n]), []);
+  assert.deepEqual(Object.values(P.creators).filter(c => c.books.length > 4 && !P.makers[c.name]), []);
 });
 
 test('a list you begin keeps your progress, even when you switch', () => {
@@ -332,7 +333,8 @@ test('following: counted from what people share, never from anyone you hid', () 
 
 test('every free read is a real book on the list, with a publisher link', () => {
   const ids = P.booksIn(P.list(P.fresh(), 'g-free'));
-  assert.deepEqual([...ids].sort(), Object.keys(P.free).sort());
+  assert.deepEqual([...ids].sort(), Object.keys(P.free).filter(id => !P.free[id].same).sort());
+  for (const x of P.freeMore) if (x.same) assert.equal(P.free[x.same].url, x.url);
   assert.equal(new Set(P.freeMore.map(x => x.id)).size, P.freeMore.length);
   for (const x of P.freeMore) assert.ok(P.freeKinds[x.kind] && x.name && x.line && require('../tools/covers.json')[`free-${x.id}`], x.id);
   assert.deepEqual(P.search(P.fresh(), 'star wars').free.map(x => x.id), ['starwars']);
