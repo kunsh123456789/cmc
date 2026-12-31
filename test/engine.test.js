@@ -354,3 +354,14 @@ test('the free comics on Home open straight on page one', () => {
     assert.match(x.url, /imagecomics\.com\/read\/|viewer\?title_no=\d+&episode_no=1$/, id);
   }
 });
+
+test('the comic wall holds every comic and keeps copies far apart', () => {
+  require('../site/sheets.js'); require('../site/wall.js');
+  assert.deepEqual([...P.sheets.ids].sort(), Object.keys(P.books).sort(), 'run python3 tools/make-wall.py');
+  const top = P.guides.find(g => g.id === 'g-popular').items.map(i => i.b), at = P.wall.plan(P.sheets.ids, top);
+  assert.equal(at(0, 0), top[0]);
+  const seen = new Set();
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 251; c++) seen.add(at(c, r));
+  assert.equal(seen.size, P.sheets.ids.length);
+  for (let r = -6; r <= 6; r++) for (let c = -9; c <= 9; c++) if ((r || c) && Math.hypot(c, r * 1.5) < 10) assert.notEqual(at(c, r), at(0, 0), `${c},${r}`);
+});

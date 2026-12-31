@@ -251,9 +251,11 @@
   const FILTERS = [['mood', 'Mood', () => Object.fromEntries(Object.entries(P.moods).map(([k, m]) => [k, m.name]))], ['length', 'Length', () => P.lengths], ['age', 'Age', () => P.ages], ['kind', 'Kind', () => P.kinds]];
   const sifted = () => { const ids = P.filter(Object.keys(P.books), ui.filter); return ids.length ? `<h2>${plural(ids.length, 'comic')}</h2>${shelf(ids, 'grid')}` : '<p>Nothing matches all of those. Try taking one off.</p>'; };
   const filters = () => { const n = Object.values(ui.filter).filter(Boolean).length; return `${ui.filters ? `<div class="sift">${FILTERS.map(([k, name, o]) => `<label>${name}<select id="f-${k}" data-filter="${k}"><option value="">Any</option>${Object.entries(o()).map(([v, n]) => `<option value="${v}" ${ui.filter[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}${n ? '<button class="link" data-act="nofilter">Clear filters</button>' : ''}</div>` : ''}`; };
-  const pathView = () => `<section class="page"><h1 tabindex="-1">Browse</h1>
+  const pathView = () => `<section class="page"><div class="top"><h1 tabindex="-1">Browse</h1><button class="wallgo" id="wallgo" data-act="wall"><span aria-hidden="true">${['yearone', 'lifestory', 'absbat'].map(id => `<i style="${P.wall.tiny(id)}"></i>`).join('')}</span>See every comic</button></div>
       <div role="search" class="finder"><label class="hidden" for="q">Search characters, comics and lists</label><input type="search" id="q" placeholder="Search a character, comic or writer" autocomplete="off" value="${esc(ui.q)}"><button class="soft" id="filters" data-act="filters" aria-expanded="${ui.filters}">${icon('sift')}Filters${Object.values(ui.filter).filter(Boolean).length ? ` (${Object.values(ui.filter).filter(Boolean).length})` : ''}</button></div>${filters()}
       <p class="hidden" role="status" id="count"></p><div id="results" class="stack">${under()}</div></section>`;
+  const wallView = () => '<h1 tabindex="-1" class="hidden">Every comic</h1>';
+  for (const e of ['pointerover', 'focusin']) document.addEventListener(e, x => { if (x.target.closest?.('#wallgo')) P.wall.warmUp(); });
   const characterView = k => {
     const c = P.characters[k], lists = [...P.guides, ...s.lists].filter(l => P.booksIn(l).some(id => c.books.includes(id)));
     return `${tint(P.faces[k]?.[0] ?? c.books[0])}<section class="page"><a class="link back" href="#path">Browse</a><h1 tabindex="-1">${c.name}</h1><p class="small">${plural(c.books.length, 'comic')}. The first is the easiest place to start.</p>
@@ -507,11 +509,11 @@
   const reportsView = () => `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Reports</h1>${net.reports.length ? `<ul class="ticks">${[...new Set(net.reports.map(r => r.who))].map(k => { const off = P.blockedNow().includes(k), n = net.reports.filter(r => r.who === k).length; return `<li><button data-act="block" data-f="${esc(k)}" data-on="${off ? '' : 1}"><span><b>${esc(P.nameOf(k))}</b><span class="small">Reported by ${plural(n, 'person').replace('persons', 'people')}</span></span><span class="tick">${off ? 'Let back in' : 'Remove'}</span></button></li>`; }).join('')}</ul>` : '<p>Nobody has been reported.</p>'}</section>`;
 
   /* ---------- drawing and events ---------- */
-  const VIEWS = { home: homeView, read: readView, path: pathView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
+  const VIEWS = { home: homeView, read: readView, path: pathView, wall: wallView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
   const tidy = x => { try { return decodeURIComponent(x); } catch { return ''; } };
   const known = id => !id || Object.hasOwn(P.friends, tidy(id));
   const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id), read: id => !id || Object.hasOwn(P.books, id) };
-  const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
+  const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', wall: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
   const args = () => location.hash.slice(1).split('/').slice(1);
   const view = () => { const v = location.hash.slice(1).split('/')[0]; return !Object.hasOwn(VIEWS, v) ? 'home' : NEEDS[v] && !NEEDS[v](args()[0] ?? '') ? TAB[v] : v; };
   const draw = focus => {
@@ -526,6 +528,8 @@
     }
     for (const a of document.querySelectorAll('#nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     $('#main').innerHTML = welcome ? welcomeView() : starting ? startView() : VIEWS[v](...args());
+    // The wall lies over the page and looks after itself, so a redraw underneath doesn't disturb it.
+    if (v === 'wall' && !starting) { P.wall.open(ui.from); ui.from = null; focus = null; } else P.wall.close();
     const news = starting ? 0 : P.unseen(s);
     $('#badge').hidden = !news || v === 'friends'; $('#badge').textContent = news > 9 ? '9+' : news; $('#badge').setAttribute('aria-label', `, ${news} new`);
     $('#mine').innerHTML = face();
@@ -566,6 +570,7 @@
     goto: d => { clear(); go('read/' + d.id); },
     newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     fave: (d, el) => { const i = s.faves.indexOf(d.id); i < 0 ? s.faves.unshift(d.id) : s.faves.splice(i, 1); el.setAttribute('aria-pressed', i < 0); save(); say(i < 0 ? 'Added to your favorites.' : 'Removed from your favorites.'); },
+    wall: (d, el) => { const r = el.querySelector('span').getBoundingClientRect(); ui.from = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; go('wall'); },
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
     showfree: d => { ui.held = true; showFree(d.id); },
     pause: () => { ui.still = !ui.still; draw('#pause'); },
