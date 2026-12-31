@@ -1,0 +1,31 @@
+# Panel One
+
+(Placeholder name.) Gets people who love superhero films, shows and games to read their first comic, then keeps them reading.
+
+## Run it
+
+```bash
+npm start
+```
+
+Then open http://localhost:4173. There is nothing to install or build. You can also open `site/index.html` directly.
+
+```bash
+npm test
+```
+
+## Where things are
+
+- `site/data.js`: the catalogue. Titles people love, 25 comics on 5 paths, the reason each title leads to a book, sample friends and reviews.
+- `site/engine.js`: the rules (recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
+- `site/art.js`: an original drawing for each book. No publisher cover art is used.
+- `site/app.js`, `site/app.css`: the interface.
+
+## What is not real yet
+
+- Friends, their reviews and their read-along progress are samples. Real ones need accounts and a server.
+- The review lock is only a page rule here, since all the data ships with the page. A server must enforce it.
+- Your data stays in one browser (`localStorage`).
+- "Get the book" links open a search or a home page. They don't check whether a book is in stock or in your library.
+
+The typeface is Archivo, under the SIL Open Font License (`site/fonts/LICENSE.txt`).
