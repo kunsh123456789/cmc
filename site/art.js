@@ -93,14 +93,13 @@ globalThis.P1 = globalThis.P1 || {};
 
   // A cover for something on a list that we don't have.
   P1.blank = t => `<span class="cover blank" aria-hidden="true"><b>${t}</b></span>`;
-  // big: for places that show the cover large. Shelves use the small file, so pages stay quick.
-  const photo = (id, big) => big ? P1.photos?.[id]?.replace('covers/', 'covers/big/') : P1.photos?.[id];
+  const photo = id => P1.photos?.[id];
   P1.photo = photo;
-  P1.art = id => photo(id) ? `<span class="art blur" aria-hidden="true"><img src="${photo(id, true)}" alt="" data-cover="${id}"></span>` : `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${draw(id)}</svg></span>`;
+  P1.art = id => photo(id) ? `<span class="art blur" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>` : `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${draw(id)}</svg></span>`;
 
   // A 2:3 cover with the title set on a colour band.
   P1.cover = (id, extra = '') => {
-    if (photo(id)) return `<span class="cover real ${extra}" aria-hidden="true"><img src="${photo(id, extra === 'large')}" alt=""${extra === 'large' ? '' : ' loading="lazy"'} data-cover="${id}"${P1.wrap.includes(id) ? ' class="wrap"' : ''}></span>`;
+    if (photo(id)) return `<span class="cover real ${extra}" aria-hidden="true"><img src="${photo(id)}" alt=""${extra === 'large' ? '' : ' loading="lazy"'} data-cover="${id}"${P1.wrap.includes(id) ? ' class="wrap"' : ''}></span>`;
     const [main, sub] = P1.books[id].title.split(/: | by /);
     return `<span class="cover ${extra}" style="${vars(id)}" aria-hidden="true"><b>${main}${sub ? `<i>${sub}</i>` : ''}</b><span class="pic">${svg(id, '')}${draw(id)}</svg></span></span>`;
   };

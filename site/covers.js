@@ -1,5 +1,5 @@
 // Real cover images: book id -> file in site/covers/. A book with no entry shows our own drawing.
-// Covers belong to their publishers. tools/covers.json says where each one came from. Each has a larger copy in covers/big/.
+// Covers belong to their publishers. tools/covers.json says where each one came from. One size serves everywhere, because an artifact can hold 512 files.
 // wrap: pictures of the whole wraparound cover. We show the right half, which is the front.
 globalThis.P1 = globalThis.P1 || {};
 P1.photos = Object.fromEntries([

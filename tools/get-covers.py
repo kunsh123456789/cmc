@@ -1,6 +1,6 @@
 """Downloads the covers in covers.json, and the publishers' logos, into site/. Needs Pillow.
 
-Each cover is saved twice: covers/ for shelves and covers/big/ for the places that show it large.
+Each cover is saved once, up to 800 pixels wide. An artifact can hold 512 files, so there is no second size.
 The pictures belong to their publishers, so they are not kept in this repository.
 """
 import io, json, sys, time, urllib.request
@@ -30,7 +30,7 @@ def cover(item):
     name, url = item
     try:
         image = Image.open(io.BytesIO(fetch(url))).convert('RGB')
-        for folder, width, quality in (('covers', 440, 82), ('covers/big', 1000, 84)):
+        for folder, width, quality in (('covers', 800, 82),):
             out = SITE / folder / f'{name}.jpg'
             out.parent.mkdir(parents=True, exist_ok=True)
             w = min(width, image.width)

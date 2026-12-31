@@ -52,8 +52,8 @@
   };
   // A pile of real covers. The front one takes turns.
   const place = (i, n) => { const k = (((i - ui.slide) % n) + n) % n; return k < 3 ? `at${k}` : k === n - 1 ? 'gone' : 'off'; };
-  const pile = ids => { const l = ids.filter(id => P.photos[id]); return l.length < 4 ? '' : `<div class="pile" aria-hidden="true">${l.map((id, i) => `<img src="${P.photo(id, true)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`; };
-  const glows = ids => `<div class="glow" aria-hidden="true">${ids.filter(id => P.photos[id]).map((id, i, l) => `<img src="${P.photo(id, true)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`;
+  const pile = ids => { const l = ids.filter(id => P.photos[id]); return l.length < 4 ? '' : `<div class="pile" aria-hidden="true">${l.map((id, i) => `<img src="${P.photo(id)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`; };
+  const glows = ids => `<div class="glow" aria-hidden="true">${ids.filter(id => P.photos[id]).map((id, i, l) => `<img src="${P.photo(id)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`;
   const pause = () => `<button data-act="pause" id="pause" class="pause" aria-label="${ui.still ? 'Play' : 'Pause'} the moving covers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ui.still ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg></button>`;
   setInterval(() => {
     if (ui.still || document.hidden || !$('.pile')) return;
@@ -73,7 +73,7 @@
   // The free comic at the top of Home. It changes by itself until you touch it.
   const freeOne = id => ({ ...P.free[id] ?? P.freeMore.find(x => x.id === id), id, book: !!P.free[id] });
   const freeName = x => x.book ? P.books[x.id].title : x.name;
-  const freeCover = (x, size = '') => x.book ? P.cover(x.id, size) : `<span class="cover real ${size}" aria-hidden="true"><img src="covers/${size ? 'big/' : ''}free-${x.id}.jpg" alt=""${size ? '' : ' loading="lazy"'}></span>`;
+  const freeCover = (x, size = '') => x.book ? P.cover(x.id, size) : `<span class="cover real ${size}" aria-hidden="true"><img src="covers/free-${x.id}.jpg" alt=""${size ? '' : ' loading="lazy"'}></span>`;
   // For someone new to the app, the first free comic is one that matches what they picked, or haven't read yet.
   const freePick = () => { const ids = P.freeTop.map(x => x[0]), liked = P.titles.filter(t => s.picks.includes(t.id)).flatMap(t => t.recs.map(r => r[0])); return ui.free ??= ids.find(id => liked.includes(id) && !s.done[id]) ?? ids.find(id => !s.done[id] || !P.free[id]); };
   const readFree = (x, cls = 'btn go', text = `Read ${x.first} free`) => `<a class="${cls}" href="${x.url}" ${x.book ? `data-free="${x.id}"` : ''} aria-label="${text}: ${freeName(x)}, on ${x.at}">${text}</a>`;
@@ -474,7 +474,7 @@
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
     g.fillStyle = '#14132E'; g.fillRect(0, 0, W, H);
     const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
-    const picture = async id => { const img = new Image(); img.src = P.photo(id, true) ?? 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
+    const picture = async id => { const img = new Image(); img.src = P.photo(id) ?? 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
     const place = (img, x, t, w, h) => { const iw = img.naturalWidth, end = /spencer/.test(img.src) ? 1 : .5, ih = img.naturalHeight, k = Math.max(w / iw, h / ih); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - iw * k) * end, t + (h - ih * k) / 2, iw * k, ih * k); g.restore(); };
     place(await picture(y.best), 0, 0, W, 560);
     const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(20,19,46,.3)'); fade.addColorStop(1, '#14132E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
