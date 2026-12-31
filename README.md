@@ -36,6 +36,6 @@ npm test
 ## Brand
 
 - Colours: background `#14132E`, panels `#24224B`, text `#F6F4FF`, buttons `#FFD60A`, stars `#FF5C9E`, highlights `#2CD5F5`.
-- Fonts: Young Serif for headings, Instrument Sans for everything else. Both are under the SIL Open Font License (see `site/fonts`).
+- Fonts: Limelight for titles, Karla for everything else. Both are under the SIL Open Font License (see `site/fonts`).
 - `site/fonts.html` is a picker for trying other fonts.
 - `site/brand.html` is the picker the brand was chosen from.

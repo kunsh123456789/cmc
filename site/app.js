@@ -307,8 +307,8 @@
   const mark = async () => { const img = new Image(), v = $('.logo svg').cloneNode(true); v.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); img.src = 'data:image/svg+xml,' + encodeURIComponent(v.outerHTML); await img.decode(); return img; };
   const drawCard = async () => {
     const y = P.year(s, new Date().getFullYear()), W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
-    await Promise.allSettled(['400 34px "Instrument Sans"', '400 80px "Young Serif"'].map(f => document.fonts.load(f)));
-    const font = (w, px) => { g.font = `${w} ${px}px "Instrument Sans", Arial, sans-serif`; };
+    await Promise.allSettled(['400 34px "Karla"', '400 80px "Limelight"'].map(f => document.fonts.load(f)));
+    const font = (w, px) => { g.font = `${w} ${px}px "Karla", Arial, sans-serif`; };
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
     g.fillStyle = '#14132E'; g.fillRect(0, 0, W, H);
     const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
@@ -316,20 +316,20 @@
     const place = (img, x, t, w, h) => { const iw = img.naturalWidth, end = /spencer/.test(img.src) ? 1 : .5, ih = img.naturalHeight, k = Math.max(w / iw, h / ih); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - iw * k) * end, t + (h - ih * k) / 2, iw * k, ih * k); g.restore(); };
     place(await picture(y.best), 0, 0, W, 560);
     const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(20,19,46,.3)'); fade.addColorStop(1, '#14132E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
-    g.fillStyle = '#fff'; g.font = '400 92px "Young Serif", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
+    g.fillStyle = '#fff'; g.font = '400 92px "Limelight", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
     g.fillStyle = '#CFCAF0'; font(450, 40); g.fillText(`${plural(y.ids.length, 'book')}, ${plural(y.issues, 'issue')}`, 60, 566);
     for (let i = 0; i < n; i++) {
       const id = show[i], w = 225, x = 60 + i * 245, [, , , band, ink] = P.colors(id);
       place(await picture(id), x, 640, w, 338);
-      if (!P.photos[id]) { g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; g.font = '400 25px "Young Serif", Georgia, serif'; }
+      if (!P.photos[id]) { g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; g.font = '400 25px "Limelight", Georgia, serif'; }
       if (!P.photos[id]) wrap(P.books[id].title.split(/: | by /)[0], x + 14, 671, w - 24, 27, 2);
       g.fillStyle = '#FF5C9E'; font(450, 30); g.fillText('★'.repeat(s.done[id].stars), x, 1022);
     }
     g.fillStyle = '#CFCAF0'; font(450, 32); g.fillText('Favorite', 60, 1110);
-    g.fillStyle = '#fff'; g.font = '400 44px "Young Serif", Georgia, serif';
+    g.fillStyle = '#fff'; g.font = '400 44px "Limelight", Georgia, serif';
     const end = wrap(P.books[y.best].title, 60, 1164, 960, 54, 1);
     const line = s.done[y.best].line; if (line) { g.fillStyle = '#CFCAF0'; font(450, 32); wrap(`“${line}”`, 60, end + 48, 960, 40, 2); }
-    g.fillStyle = '#fff'; g.font = '400 32px "Young Serif", Georgia, serif'; g.fillText('Splash Page', 108, 1310); g.drawImage(await mark(), 58, 1278, 38, 38);
+    g.fillStyle = '#fff'; g.font = '400 32px "Limelight", Georgia, serif'; g.fillText('Splash Page', 108, 1310); g.drawImage(await mark(), 58, 1278, 38, 38);
     const box = $('#card'); if (!box) return;
     const img = new Image(); img.alt = yearText(); img.src = c.toDataURL('image/png'); box.replaceChildren(img);
   };
