@@ -8,6 +8,7 @@ test('catalogue is complete and consistent', () => {
   const onPaths = Object.values(P.paths).flatMap(p => p.books);
   assert.deepEqual([...onPaths].sort(), Object.keys(P.books).sort());
   assert.deepEqual([...P.scenes].sort(), Object.keys(P.books).sort());
+  assert.deepEqual(Object.keys(P.palette).sort(), Object.keys(P.books).sort());
   for (const p of Object.values(P.paths)) assert.equal(p.books.length, 5);
   for (const t of P.titles) for (const [id, w, why] of t.recs) assert.ok(P.books[id] && w && why, t.id);
   for (const id of Object.keys(P.books)) for (const [f, n] of P.reviews[id]) assert.ok(P.friends[f] && n <= 5);

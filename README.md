@@ -18,7 +18,7 @@ npm test
 
 - `site/data.js`: the catalogue. Titles people love, 25 comics on 5 paths, the reason each title leads to a book, sample friends and reviews.
 - `site/engine.js`: the rules (recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
-- `site/art.js`: an original drawing for each book. No publisher cover art is used.
+- `site/art.js`: an original cover drawing and palette for each book. No publisher cover art is used.
 - `site/app.js`, `site/app.css`: the interface.
 
 ## What is not real yet
@@ -28,4 +28,4 @@ npm test
 - Your data stays in one browser (`localStorage`).
 - "Get the book" links open a search or a home page. They don't check whether a book is in stock or in your library.
 
-The typeface is Archivo, under the SIL Open Font License (`site/fonts/LICENSE.txt`).
+The typefaces are Archivo and Source Serif 4, both under the SIL Open Font License (see `site/fonts`).

@@ -4,11 +4,11 @@ globalThis.P1 = globalThis.P1 || {};
 
 // Each path is five books. The order is the suggested reading order.
 P1.paths = {
-  young:  { name: 'Young heroes',      books: ['miles', 'msmarvel', 'runaways', 'raven', 'youngavengers'], colors: ['#E8352E', '#FFD21F', '#2B4FC7'] },
-  wrong:  { name: 'Heroes gone wrong', books: ['invincible', 'umbrella', 'blackhammer', 'irredeemable', 'watchmen'], colors: ['#FFD21F', '#2B4FC7', '#E8352E'] },
-  gotham: { name: 'Gotham after dark', books: ['yearone', 'owls', 'halloween', 'batwoman', 'gcpd'], colors: ['#FF8A1F', '#3B3F8F', '#E8352E'] },
-  cosmic: { name: 'Gods and aliens',   books: ['allstar', 'thor', 'supergirl', 'surfer', 'saga'], colors: ['#FFD21F', '#6A3FB5', '#F0508C'] },
-  human:  { name: 'Powers and problems', books: ['hawkeye', 'daredevil', 'widow', 'vision', 'miracle'], colors: ['#8A4FD0', '#FFD21F', '#E8352E'] },
+  young:  { name: 'Young heroes',      books: ['miles', 'msmarvel', 'runaways', 'raven', 'youngavengers'] },
+  wrong:  { name: 'Heroes gone wrong', books: ['invincible', 'umbrella', 'blackhammer', 'irredeemable', 'watchmen'] },
+  gotham: { name: 'Gotham after dark', books: ['yearone', 'owls', 'halloween', 'batwoman', 'gcpd'] },
+  cosmic: { name: 'Gods and aliens',   books: ['allstar', 'thor', 'supergirl', 'surfer', 'saga'] },
+  human:  { name: 'Powers and problems', books: ['hawkeye', 'daredevil', 'widow', 'vision', 'miracle'] },
 };
 
 // issues: how many issues the book holds (1 means a single, complete graphic novel).

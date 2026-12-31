@@ -8,7 +8,7 @@
   let saved = null, canSave = true;
   try { saved = localStorage.getItem(KEY); } catch { canSave = false; }
   let s = P.restore(saved);
-  const ui = { open: null, form: false, way: null, buddy: false, inked: null, from: 0, error: '', picking: false, reset: false };
+  const ui = { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { canSave = false; } };
 
   let timer;
@@ -22,8 +22,9 @@
   const names = ids => and(ids.map(f => P.friends[f].name));
 
   /* ---------- start ---------- */
-  const startView = () => `<section class="screen wide">
-      ${s.path ? '' : `<div class="strip" aria-hidden="true">${['miles', 'msmarvel', 'runaways'].map((id, i) => `<div>${P.art(id, i ? 0 : 1, i ? '' : 'fresh')}</div>`).join('')}</div>`}
+  const WALL = ['hawkeye', 'saga', 'miles', 'watchmen', 'msmarvel', 'surfer', 'halloween', 'allstar', 'batwoman', 'vision', 'supergirl', 'raven'];
+  const startView = () => `<div class="wall" aria-hidden="true">${WALL.map(id => P.cover(id)).join('')}</div>
+    <section class="screen wide start">
       <h1 tabindex="-1">${s.path ? 'What do you love?' : 'You know the heroes. Read your first comic.'}</h1>
       <p>Pick the films, shows and games you’ve loved. We’ll find ${s.path ? 'your next' : 'one'} comic to match.</p>
       <div class="picks" role="group" aria-label="Films, shows and games">${P.titles.map(t => `<button class="pick" id="t-${t.id}" data-act="pick" data-id="${t.id}" aria-pressed="${s.picks.includes(t.id)}">${t.name} <span>${t.kind.toLowerCase()}</span></button>`).join('')}</div>
@@ -31,24 +32,23 @@
   const countPicks = () => { $('#find').disabled = !s.picks.length; $('#find').textContent = s.picks.length ? 'Find my comic' : 'Pick at least one'; };
 
   /* ---------- read: one screen per step ---------- */
-  // A panel is inked as far as you have read. ui.from is how far it was before the last change.
-  const amount = id => s.done[id] ? 1 : (s.progress[id] ?? 0) / P.books[id].issues;
-  const inking = id => P.art(id, amount(id), ui.inked === id ? 'fresh' : '', ui.from);
   const back = (act, text) => `<button class="link back" data-act="${act}">${text}</button>`;
-  // Picture on one side, the step on the other. On a phone they stack.
-  const screen = (id, cls, body) => `<article class="screen step ${cls}"><div class="lead">${inking(id)}</div><div class="body">${body}</div></article>`;
+  const line = b => `${b.edition}. ${b.by}.`;
+  // Backdrop in the book's colours, then its cover beside the step.
+  const screen = (id, cls, top, title, body) => `<article class="book ${cls}"><div class="drop">${P.art(id)}</div>
+    <div class="cols"><div class="poster">${P.cover(id)}</div><div class="head">${top}<h1 tabindex="-1">${title}</h1>${cls ? '' : `<p class="small">${line(P.books[id])}</p>`}</div><div class="body">${body}</div></div></article>`;
+  // A cover that opens its book. Finished books show your stars underneath.
+  const tile = (id, under = '') => `<button class="tile" id="p-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span>${under}</button>`;
 
   const meet = (id, b) => {
     const why = P.reason(s, id), same = P.startedWith(id), now = P.current(s), first = !s.order.some(x => s.done[x]);
     const canSkip = id === now && (first || s.order.filter(x => !s.done[x]).length > 1);
-    return screen(id, '', `
-      ${id === now ? `<a class="link back" href="#path">${P.paths[s.path].name}, ${s.order.indexOf(id) + 1} of 5</a>` : back('now', `Back to ${P.books[now].title}`)}
-      <h1 tabindex="-1">${b.title}</h1>
+    return screen(id, '', id === now ? `<a class="link back" href="#path">${P.paths[s.path].name}, ${s.order.indexOf(id) + 1} of 5</a>` : now ? back('now', 'Back to my book') : '<a class="link back" href="#path">All comics</a>', b.title, `
       <p class="why">${why.text}</p>
-      <p class="small"><b>Know first:</b> ${b.before}</p>
-      <p class="small">${b.issues > 1 ? `${b.issues} issues` : 'One graphic novel'}. ${b.age}.${same.length ? ` ${names(same)} started here too.` : ''}</p>
+      <dl><div><dt>Know first</dt><dd>${b.before}</dd></div><div><dt>Length</dt><dd>${b.issues > 1 ? `${b.issues} issues` : 'One graphic novel'}</dd></div><div><dt>Suits</dt><dd>${b.age}</dd></div></dl>
+      ${same.length ? `<p class="who">${same.map(face).join('')}<span>${names(same)} started here too</span></p>` : ''}
       <div class="acts"><button class="btn go" data-act="to" data-step="get" data-id="${id}">Get this book</button>
-      <div class="row">${canSkip ? `<button class="link" data-act="skip">${first ? 'Suggest another' : 'Save for later'}</button>` : ''}<button class="link" data-act="form">I’ve already read it</button></div></div>`);
+      <div class="row"><button class="link" data-act="form">I’ve already read it</button>${canSkip ? `<button class="link" data-act="skip">${first ? 'Suggest another' : 'Save for later'}</button>` : ''}</div></div>`);
   };
 
   const DIGITAL = {
@@ -63,9 +63,7 @@
       ['shop', 'Buy it in print', 'From a comic shop', `Ask for <b>${b.title}</b>, ${b.edition}. Most shops can order it.`, 'Find a comic shop', 'https://www.comicshoplocator.com/'],
     ];
   };
-  const get = (id, b) => screen(id, 'compact', `
-      ${back('meet', 'Back')}
-      <h1 tabindex="-1">How do you want to read it?</h1>
+  const get = (id, b) => screen(id, 'compact', back('meet', 'Back'), 'How do you want to read it?', `
       <ul class="ways">${ways(b).map(([k, name, sub, text, label, url]) => { const on = ui.way === k; return `<li class="${on ? 'on' : ''}"><button id="way-${k}" data-act="way" data-way="${k}" aria-expanded="${on}"><b>${name}</b><span>${sub}</span></button>${on ? `<div><p>${text}</p><a class="btn" href="${url}">${label}</a></div>` : ''}</li>`; }).join('')}</ul>
       <div class="acts"><button class="btn go" data-act="to" data-step="reading" data-id="${id}">I have it</button></div>`);
 
@@ -73,11 +71,9 @@
     const n = s.progress[id] ?? 0, f = s.along[id], all = n >= b.issues, one = b.issues === 1, by = P.reviewsFor(s, id).names;
     const buddy = f
       ? `<div class="with">${face(f)}<p>Reading with ${P.friends[f].name}${one ? '' : P.friendProgress(s, id) > n ? ', who’s one issue ahead' : ', who’s finished too'}. <span class="small">Sample friend.</span></p><button class="link" data-act="alone" data-id="${id}">Stop</button></div>`
-      : ui.buddy ? `<div><p><b>Read it with</b></p><div class="faces">${Object.entries(P.friends).map(([k, x]) => `<button data-act="buddy" data-id="${id}" data-f="${k}">${face(k)}${x.name}</button>`).join('')}</div></div>`
+      : ui.buddy ? `<div><p>Read it with</p><div class="faces">${Object.entries(P.friends).map(([k, x]) => `<button data-act="buddy" data-id="${id}" data-f="${k}">${face(k)}${x.name}</button>`).join('')}</div></div>`
       : '<button class="link" id="ask" data-act="askbuddy">Read it with a friend</button>';
-    return screen(id, '', `
-      ${back('toget', 'Where to get it')}
-      <h1 tabindex="-1">${b.title}</h1>
+    return screen(id, '', back('toget', 'Where to get it'), b.title, `
       ${one ? '<p class="why">This is one complete story. Come back when you’ve finished it.</p>' : `<div><p class="why">${all ? 'That’s every issue.' : n ? `${n} of ${b.issues} issues read` : `${b.issues} issues to go`}</p><div class="bar" role="img" aria-label="${n} of ${b.issues} issues read"><i style="width:${n / b.issues * 100}%"></i></div></div>`}
       ${buddy}
       <p class="small">${names(P.reviews[id].map(r => r[0]))} reviewed this. You can read ${by.length > 1 ? 'their reviews' : 'the review'} once you finish.</p>
@@ -87,9 +83,7 @@
 
   const form = (id, b) => {
     const d = s.draft[id] ?? s.done[id] ?? {};
-    return screen(id, 'compact', `
-      ${back('noform', 'Back')}
-      <h1 tabindex="-1">How was ${b.title}?</h1>
+    return screen(id, 'compact', back('noform', 'Back'), `How was ${b.title}?`, `
       <form id="review" data-id="${id}">
       <fieldset><legend class="hidden">Your rating</legend><div class="rate">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" id="star${i}" value="${i}" aria-label="${plural(i, 'star')}" ${d.stars == i ? 'checked' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg></label>`).join('')}</div></fieldset>
       <div><label for="line">Your review in one line (optional)</label><input type="text" id="line" maxlength="140" autocomplete="off" value="${esc(d.line)}"></div>
@@ -99,11 +93,9 @@
 
   const finished = id => {
     const me = s.done[id], now = P.current(s), more = Object.keys(s.done).length < 25;
-    return screen(id, '', `
-      <a class="link back" href="#path">${P.paths[s.path].name}, ${s.order.filter(x => s.done[x]).length} of 5 read</a>
-      <h1 tabindex="-1">${P.books[id].title}</h1>
-      <div class="review">${face()}<p>${stars(me.stars)}<br>${me.line ? `${esc(me.line)}<br>` : ''}<button class="link" data-act="form">Edit your review</button></p></div>
-      ${P.reviewsFor(s, id).items.map(x => `<div class="review">${face(x.friend)}<p><b>${P.friends[x.friend].name}</b> ${stars(x.stars)}<br>${x.line}</p></div>`).join('')}
+    return screen(id, '', '<a class="link back" href="#path">All comics</a>', P.books[id].title, `
+      <div class="review">${face()}<div><p><b>You</b> ${stars(me.stars)}</p>${me.line ? `<p class="said">${esc(me.line)}</p>` : ''}<button class="link" data-act="form">Edit your review</button></div></div>
+      ${P.reviewsFor(s, id).items.map(x => `<div class="review">${face(x.friend)}<div><p><b>${P.friends[x.friend].name}</b> ${stars(x.stars)}</p><p class="said">${x.line}</p></div></div>`).join('')}
       <p class="small">Friends’ reviews are samples.</p>
       <div class="acts">${now ? `<p class="small">Next on your path: <b>${P.books[now].title}</b></p><button class="btn go" data-act="now">See the next book</button>`
         : more ? `<p>You’ve read all of ${P.paths[s.path].name}.</p><button class="btn go" data-act="newpath">Start another path</button>` : '<p>You’ve read every book we have.</p>'}</div>`);
@@ -112,11 +104,13 @@
   const shown = () => ui.open ?? P.current(s) ?? s.order.at(-1);
   const readView = () => { const id = shown(), b = P.books[id]; return ui.form ? form(id, b) : { meet, get, reading, done: finished }[P.stepOf(s, id)](id, b); };
 
-  /* ---------- path ---------- */
+  /* ---------- comics ---------- */
   const pathView = () => {
     const now = P.current(s), n = s.order.filter(id => s.done[id]).length;
-    return `<section class="screen wide"><h1 tabindex="-1">${P.paths[s.path].name}</h1><p>${n} of 5 read. Each panel inks in as you read its book.</p>
-      <div class="page">${s.order.map(id => `<button id="p-${id}" data-act="goto" data-id="${id}" ${id === now ? 'aria-current="step"' : ''}>${inking(id)}<span class="cap">${P.books[id].title}${s.done[id] ? '<span class="hidden">, read</span>' : id === now ? '<span class="hidden">, you’re here</span>' : ''}</span></button>`).join('')}</div></section>`;
+    const under = id => `<span class="under">${s.done[id] ? stars(s.done[id].stars) : id === now ? 'Up next' : ''}</span>`;
+    const shelf = ids => `<div class="shelf">${ids.map(id => tile(id, under(id))).join('')}</div>`;
+    return `<section class="screen wide"><h1 tabindex="-1">Your path: ${P.paths[s.path].name}</h1><p class="small">${n} of 5 read</p>${shelf(s.order)}
+      ${Object.entries(P.paths).filter(([k]) => k !== s.path).map(([, p]) => `<h2>${p.name}</h2>${shelf(p.books)}`).join('')}</section>`;
   };
 
   /* ---------- friends ---------- */
@@ -124,23 +118,28 @@
     const mine = Object.keys(s.done).sort((a, b) => s.done[a].at - s.done[b].at)[0] ?? s.order[0], now = P.current(s);
     const item = k => {
       const f = P.friends[k], along = Object.keys(s.along).find(id => s.along[id] === k && !s.done[id]);
-      return `<li>${face(k)}<div><b>${f.name}</b><p class="small">${along ? `Reading ${P.books[along].title} with you` : `Started with ${P.books[f.start].title}`}</p></div>${along ? `<button class="link" data-act="goto" data-id="${along}">Open</button>` : now ? `<button class="link" data-act="buddy" data-id="${now}" data-f="${k}" aria-label="Read ${P.books[now].title} with ${f.name}">Read together</button>` : ''}</li>`;
+      const read = [f.start, ...Object.keys(P.reviews).filter(id => id !== f.start && P.reviews[id].some(r => r[0] === k))].slice(0, 4);
+      return `<li class="friend"><div class="top">${face(k)}<div><b>${f.name}</b><p class="small">${along ? `Reading ${P.books[along].title} with you` : f.start === mine ? 'Started with the same book as you' : `Started with ${P.books[f.start].title}`}</p></div>
+        ${along ? `<button class="link" data-act="goto" data-id="${along}">Open</button>` : now ? `<button class="link" data-act="buddy" data-id="${now}" data-f="${k}" aria-label="Read ${P.books[now].title} with ${f.name}">Read together</button>` : ''}</div>
+        <div class="shelf four">${read.map(id => `<button class="tile" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span></button>`).join('')}</div></li>`;
     };
-    const same = P.startedWith(mine), rest = Object.keys(P.friends).filter(k => !same.includes(k));
-    return `<section class="screen"><h1 tabindex="-1">Friends</h1>
-      ${same.length ? `<h2>Started where you did</h2><ul class="list">${same.map(item).join('')}</ul><h2>Started somewhere else</h2>` : `<p>None of your friends started with ${P.books[mine].title}. You’re the first.</p>`}
-      <ul class="list">${rest.map(item).join('')}</ul>${SAMPLE}</section>`;
+    const same = P.startedWith(mine);
+    return `<section class="screen wide"><h1 tabindex="-1">Friends</h1><p class="small">What your friends have read. They’re samples, so you can try this without an account.</p>
+      <ul class="friends">${[...same, ...Object.keys(P.friends).filter(k => !same.includes(k))].map(item).join('')}</ul></section>`;
   };
 
   /* ---------- you ---------- */
   const youView = () => {
     const ids = Object.keys(s.done).sort((a, b) => s.done[b].at - s.done[a].at), y = P.year(s, new Date().getFullYear());
-    if (!ids.length) return `<section class="screen"><h1 tabindex="-1">Your top four</h1><p>Finish your first book and it goes here, with your review.</p><div class="acts"><a class="btn go" href="#read">Go to my book</a></div>${settings()}</section>`;
-    return `<section class="screen"><h1 tabindex="-1">Your top four</h1>
-      <div class="four">${[0, 1, 2, 3].map(i => s.top[i] ? `<div>${P.art(s.top[i], 1)}<span class="hidden">${P.books[s.top[i]].title}</span></div>` : '<div class="empty"><span class="hidden">Empty</span></div>').join('')}</div>
-      ${y.ids.length ? `<a class="btn" href="#year">See your ${y.year} card</a>` : ''}
-      <h2>Books you’ve read</h2>
-      <ul class="list">${ids.map(id => { const on = s.top.includes(id); return `<li><div><b>${P.books[id].title}</b><p>${stars(s.done[id].stars)}</p>${s.done[id].line ? `<p class="small">${esc(s.done[id].line)}</p>` : ''}</div><button class="link" id="top-${id}" data-act="top" data-id="${id}" ${!on && s.top.length > 3 ? 'disabled' : ''}>${on ? 'Remove from top four' : s.top.length > 3 ? 'Top four is full' : 'Add to top four'}</button></li>`; }).join('')}</ul>
+    const day = id => new Date(s.done[id].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return `<section class="screen wide"><h1 tabindex="-1">Your profile</h1>
+      <dl class="stats"><div><dd>${ids.length}</dd><dt>${ids.length === 1 ? 'book' : 'books'}</dt></div><div><dd>${ids.reduce((n, id) => n + P.books[id].issues, 0)}</dd><dt>issues</dt></div><div><dd>${y.ids.length}</dd><dt>this year</dt></div></dl>
+      <h2>Top four</h2>
+      <div class="shelf four">${[0, 1, 2, 3].map(i => s.top[i] ? tile(s.top[i]) : '<span class="empty"><span class="hidden">Empty</span></span>').join('')}</div>
+      ${ids.length ? `${y.ids.length ? `<a class="btn" href="#year">See your ${y.year} card</a>` : ''}
+      <h2>Diary</h2>
+      <ul class="diary">${ids.map(id => { const on = s.top.includes(id); return `<li><span class="date">${day(id)}</span>${P.cover(id)}<div><b>${P.books[id].title}</b><p>${stars(s.done[id].stars)}</p>${s.done[id].line ? `<p class="small">${esc(s.done[id].line)}</p>` : ''}<button class="link" id="top-${id}" data-act="top" data-id="${id}" ${!on && s.top.length > 3 ? 'disabled' : ''}>${on ? 'Remove from top four' : s.top.length > 3 ? 'Top four is full' : 'Add to top four'}</button></div></li>`; }).join('')}</ul>`
+      : '<p>Finish your first book and it goes here, with your review.</p><a class="btn go" href="#read">Go to my book</a>'}
       ${settings()}</section>`;
   };
   const settings = () => `<div class="foot"><div class="row"><button class="link" data-act="picks">Change what I love</button>${ui.reset ? '' : '<button class="link" data-act="askreset">Start over</button>'}</div>
@@ -154,25 +153,29 @@
 
   const drawCard = async () => {
     const y = P.year(s, new Date().getFullYear()), W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
-    await Promise.allSettled(['650 80px Archivo', '450 34px Archivo'].map(f => document.fonts.load(f)));
+    await Promise.allSettled(['650 80px Archivo', '450 34px Archivo', '600 80px "Source Serif 4"'].map(f => document.fonts.load(f)));
     const font = (w, px) => { g.font = `${w} ${px}px Archivo, Arial, sans-serif`; };
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
-    g.fillStyle = '#EAF4F9'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#14202E'; font(650, 88); g.fillText(`My ${y.year}`, 60, 140); g.fillText('in comics', 60, 232);
-    font(450, 40); g.fillText(`${plural(y.ids.length, 'book')}, ${plural(y.issues, 'issue')}`, 60, 306);
-    const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length, X = 60, Y = 350, FW = 960, FH = 640;
-    const cells = { 1: [[0, 0, 1, 1]], 2: [[0, 0, 1, .5], [0, .5, 1, .5]], 3: [[0, 0, 1, .5], [0, .5, .42, .5], [.42, .5, .58, .5]], 4: [[0, 0, .58, .5], [.58, 0, .42, .5], [0, .5, .42, .5], [.42, .5, .58, .5]] }[n];
-    g.fillStyle = '#fff'; g.fillRect(X - 12, Y - 12, FW + 24, FH + 24);
+    g.fillStyle = '#15191E'; g.fillRect(0, 0, W, H);
+    const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
+    const picture = async id => { const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
+    const place = (img, x, t, w, h) => { const k = Math.max(w / 800, h / 600); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - 800 * k) / 2, t + (h - 600 * k) / 2, 800 * k, 600 * k); g.restore(); };
+    place(await picture(y.best), 0, 0, W, 560);
+    const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(21,25,30,.35)'); fade.addColorStop(1, '#15191E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
+    g.fillStyle = '#fff'; g.font = '600 96px "Source Serif 4", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
+    g.fillStyle = '#B4C0CC'; font(450, 40); g.fillText(`${plural(y.ids.length, 'book')}, ${plural(y.issues, 'issue')}`, 60, 566);
     for (let i = 0; i < n; i++) {
-      const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(P.artFile(show[i])); await img.decode();
-      const [a, b, w, h] = cells[i], x = X + a * FW + 6, t = Y + b * FH + 6, cw = w * FW - 12, ch = h * FH - 12, k = Math.max(cw / 800, ch / 600);
-      g.save(); g.beginPath(); g.rect(x, t, cw, ch); g.clip(); g.drawImage(img, x + (cw - 800 * k) / 2, t + (ch - 600 * k) / 2, 800 * k, 600 * k); g.restore();
-      g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeRect(x, t, cw, ch);
+      const id = show[i], w = 225, x = 60 + i * 245, [, , , band, ink] = P.palette[id];
+      place(await picture(id), x, 640, w, 338);
+      g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; font(700, 24);
+      wrap(P.books[id].title.split(/: | by /)[0], x + 14, 671, w - 24, 27, 2);
+      g.fillStyle = '#2EC866'; font(450, 30); g.fillText('★'.repeat(s.done[id].stars), x, 1022);
     }
-    g.fillStyle = '#14202E'; font(450, 32); g.fillText('Favourite', 60, 1074); font(650, 46);
-    const end = wrap(P.books[y.best].title, 60, 1128, 960, 54, 2);
-    const line = s.done[y.best].line; if (line) { font(450, 32); wrap(`“${line}”`, 60, end + 50, 960, 40, 2); }
-    font(650, 30); g.fillText('Panel One', 60, 1306);
+    g.fillStyle = '#B4C0CC'; font(450, 32); g.fillText('Favourite', 60, 1110);
+    g.fillStyle = '#fff'; g.font = '600 46px "Source Serif 4", Georgia, serif';
+    const end = wrap(P.books[y.best].title, 60, 1164, 960, 54, 1);
+    const line = s.done[y.best].line; if (line) { g.fillStyle = '#B4C0CC'; font(450, 32); wrap(`“${line}”`, 60, end + 48, 960, 40, 2); }
+    g.fillStyle = '#fff'; font(650, 30); g.fillText('Panel One', 60, 1310);
     const box = $('#card'); if (!box) return;
     const img = new Image(); img.alt = yearText(); img.src = c.toDataURL('image/png'); box.replaceChildren(img);
   };
@@ -188,7 +191,6 @@
     if (starting) countPicks();
     else if ($('#card')) drawCard().catch(() => { if ($('#card')) $('#card').innerHTML = `<p>${esc(yearText())}</p>`; });
     if (focus) { $(focus)?.focus({ preventScroll: focus === 'h1' }); if (focus === 'h1') scrollTo(0, 0); }
-    ui.inked = null;
   };
   const go = v => { if (location.hash === '#' + v || (v === 'read' && !location.hash)) draw('h1'); else location.hash = v; };
   const clear = () => Object.assign(ui, { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false });
@@ -206,13 +208,13 @@
     way: d => { ui.way = ui.way === d.way ? null : d.way; draw('#way-' + d.way); },
     now: () => { clear(); draw('h1'); },
     skip: () => { delete s.step[P.current(s)]; P.skip(s); clear(); save(); draw('h1'); },
-    step: d => { const max = P.books[d.id].issues; ui.from = amount(d.id); ui.inked = d.id; s.progress[d.id] = Math.min(max, Math.max(0, (s.progress[d.id] ?? 0) + Number(d.n))); s.step[d.id] = 'reading'; save(); draw('#next'); },
+    step: d => { const max = P.books[d.id].issues; s.progress[d.id] = Math.min(max, Math.max(0, (s.progress[d.id] ?? 0) + Number(d.n))); s.step[d.id] = 'reading'; save(); draw('#next'); },
     form: () => { ui.form = true; ui.error = ''; draw('h1'); },
     noform: () => { ui.form = false; ui.error = ''; draw('h1'); },
     askbuddy: () => { ui.buddy = true; draw('.faces button'); },
     alone: d => { delete s.along[d.id]; ui.buddy = false; save(); draw('#ask'); },
-    buddy: d => { s.along[d.id] = d.f; ui.buddy = false; save(); if (view() === 'read') draw('[data-act=alone]'); else draw(`[data-act=goto][data-id=${d.id}]`); say(`You’re reading ${P.books[d.id].title} with ${P.friends[d.f].name}.`, true); },
-    goto: d => { ui.jump = d.id; if (!s.order.includes(d.id)) { s.path = P.pathOf(d.id); s.order = [...P.paths[s.path].books]; save(); } location.hash = 'read'; },
+    buddy: d => { s.along[d.id] = d.f; ui.buddy = false; save(); if (view() === 'read') draw('[data-act=alone]'); else draw(`.top [data-act=goto]`); say(`You’re reading ${P.books[d.id].title} with ${P.friends[d.f].name}.`, true); },
+    goto: d => { ui.jump = d.id; go('read'); },
     newpath: () => { P.startPath(s); clear(); save(); draw('h1'); },
     top: d => { const i = s.top.indexOf(d.id); i < 0 ? s.top.length < 4 && s.top.push(d.id) : s.top.splice(i, 1); save(); draw('#top-' + d.id); },
     copy: async () => { try { await navigator.clipboard.writeText(yearText()); say('Copied.'); } catch { say(yearText()); } },
@@ -236,9 +238,8 @@
     e.preventDefault();
     const f = e.target, id = f.dataset.id, n = Number(f.elements.stars.value), isNew = !s.done[id];
     if (!n) { s.draft[id] = { stars: 0, line: f.elements.line.value }; ui.error = 'Choose a star rating to save your review.'; draw('#star1'); return; }
-    ui.from = amount(id);
     P.finish(s, id, n, f.elements.line.value);
-    clear(); ui.open = id; if (isNew) ui.inked = id;
+    clear(); ui.open = id;
     save(); draw('h1'); say(isNew ? 'Review saved. Friends’ reviews are unlocked.' : 'Review saved.', true);
   });
   addEventListener('hashchange', () => { clear(); ui.open = ui.jump ?? null; ui.jump = null; draw('h1'); });

@@ -1,5 +1,5 @@
-// Original panel drawings, one per book. The same drawing is shown as blue pencil until
-// the book is finished, then inked. Classes: a b c = path colours, k = black, w = white, l = line only.
+// Original cover drawings, one per book, each with its own palette.
+// Classes: a b c = the book's colours, k = black, w = white, l = line only.
 globalThis.P1 = globalThis.P1 || {};
 (() => {
   const r = (c, x, y, w, h, t = '') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" ${t}/>`;
@@ -54,18 +54,49 @@ globalThis.P1 = globalThis.P1 || {};
     miracle: bg('b') + each(6, i => `<g transform="rotate(${i % 2 ? 38 : -30} 200 150)">` + r('l', -60 + i * 100, 132, 76, 34, 'rx="17" stroke-width="11"') + '</g>') + p('l', 'M160 140V104q0 -44 40 -44t40 44V140', 'stroke-width="20"') + r('c', 128, 134, 144, 116, 'rx="10"') + o('k', 200, 180, 17) + p('k', 'M192 186h16l8 40h-32Z'),
   };
 
-  const wrap = (id, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${extra}>`;
-  const colors = id => P1.paths[P1.pathOf(id)].colors;
-
-  // Both layers, stacked. inked is 0 to 1: how much of the drawing is inked. from is where the reveal starts.
-  P1.art = (id, inked, extra = '', from = 0) => {
-    const [a, b, c] = colors(id);
-    return `<span class="art ${extra}" style="--a:${a};--b:${b};--c:${c};--done:${inked * 100}%;--from:${from * 100}%" aria-hidden="true">${wrap(id, 'class="pencil"')}${scene[id]}</svg>${wrap(id, 'class="ink"')}${scene[id]}</svg></span>`;
+  // [a, b, c, title band, title text]
+  const palette = {
+    miles: ['#E8352E', '#FFC93C', '#1F2A6B', '#E8352E', '#fff'],
+    msmarvel: ['#FFC93C', '#12A5A0', '#D7263D', '#FFC93C', '#000'],
+    runaways: ['#5B3A8C', '#FFE08A', '#FF8E72', '#5B3A8C', '#fff'],
+    raven: ['#F7A8C4', '#FFE14D', '#5B2A86', '#F7A8C4', '#000'],
+    youngavengers: ['#D7263D', '#F4A300', '#0E6BA8', '#0E4F7D', '#fff'],
+    invincible: ['#2FA866', '#FFD21F', '#1E78D6', '#1E78D6', '#fff'],
+    umbrella: ['#E4572E', '#7FB7BE', '#22313F', '#22313F', '#fff'],
+    blackhammer: ['#F2D0A4', '#588157', '#C8553D', '#F2D0A4', '#000'],
+    irredeemable: ['#F2B880', '#FF2E2E', '#2E86DE', '#B3121D', '#fff'],
+    watchmen: ['#FFD400', '#222222', '#D7263D', '#000', '#FFD400'],
+    yearone: ['#FFC145', '#3A4A63', '#D7263D', '#FFC145', '#000'],
+    owls: ['#FFB703', '#8C2F39', '#D7263D', '#F1E4D1', '#000'],
+    halloween: ['#FF8A1F', '#3C2A6B', '#D7263D', '#000', '#FF8A1F'],
+    batwoman: ['#D00032', '#222222', '#D00032', '#D00032', '#fff'],
+    gcpd: ['#C98B4B', '#2A6F73', '#D7263D', '#E9DFC8', '#000'],
+    allstar: ['#FFD43B', '#C1121F', '#38A3E0', '#C1121F', '#fff'],
+    thor: ['#FFE066', '#274690', '#C1121F', '#C1121F', '#fff'],
+    supergirl: ['#FF7A6B', '#0B7A75', '#F4D35E', '#FF7A6B', '#000'],
+    surfer: ['#F72585', '#3A0CA3', '#4CC9F0', '#4CC9F0', '#000'],
+    saga: ['#FFD166', '#0F4C5C', '#EF476F', '#FFF3DC', '#000'],
+    hawkeye: ['#6C3BAA', '#222222', '#D7263D', '#fff', '#4B2482'],
+    daredevil: ['#FFD166', '#FFD166', '#B80C26', '#000', '#fff'],
+    widow: ['#E01E37', '#222222', '#E01E37', '#E8E8E8', '#000'],
+    vision: ['#FFD93D', '#7CC98A', '#E8505B', '#1D5B45', '#fff'],
+    miracle: ['#1E78D6', '#F9C80E', '#D7263D', '#0E6B3A', '#fff'],
   };
-  // A standalone inked picture for the year card.
+  P1.palette = palette;
+  const svg = (id, extra) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${extra}>`;
+  const vars = id => { const [a, b, c, t, u] = palette[id]; return `--a:${a};--b:${b};--c:${c};--t:${t};--u:${u}`; };
+
+  P1.art = id => `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${scene[id]}</svg></span>`;
+
+  // A 2:3 cover with the title set on a colour band.
+  P1.cover = (id, extra = '') => {
+    const [main, sub] = P1.books[id].title.split(/: | by /);
+    return `<span class="cover ${extra}" style="${vars(id)}" aria-hidden="true"><b>${main}${sub ? `<i>${sub}</i>` : ''}</b><span class="pic">${svg(id, '')}${scene[id]}</svg></span></span>`;
+  };
+  // A standalone picture for the year card.
   P1.artFile = id => {
-    const [a, b, c] = colors(id);
-    return wrap(id, 'width="800" height="600"') + `<style>svg{stroke-width:3;stroke-linejoin:round}*{stroke:#000}.a{fill:${a}}.b{fill:${b}}.c{fill:${c}}.k{fill:#000}.w{fill:#fff}.l{fill:none}</style>${scene[id]}</svg>`;
+    const [a, b, c] = palette[id];
+    return svg(id, 'width="800" height="600"') + `<style>svg{stroke-width:3;stroke-linejoin:round}*{stroke:#000}.a{fill:${a}}.b{fill:${b}}.c{fill:${c}}.k{fill:#000}.w{fill:#fff}.l{fill:none}</style>${scene[id]}</svg>`;
   };
   P1.scenes = Object.keys(scene);
 })();
