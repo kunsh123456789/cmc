@@ -404,4 +404,13 @@ globalThis.P1 = globalThis.P1 || {};
     else if (s.picks.length) P.startPath(s);
     return s;
   };
+
+  // What each issue is really called: '#404', or null for a book where we only count.
+  P.issueNo = (id, n) => { const f = P.starts[id] ?? 1; return P.books[id].issues < 2 || f === false ? null : Array.isArray(f) ? f[n - 1] : `#${f + n - 1}`; };
+  // 'Batman (1940) #404–407'
+  P.holding = id => P.holds[id] ?? (P.issueNo(id, 1) && `${P.books[id].find.replace(/,? (from )?issues? .*$/, '')} ${P.issueNo(id, 1)}–${P.issueNo(id, P.books[id].issues).slice(1)}`);
+
+  // Writers and artists, with their books. Their names link to a page once we have two.
+  P.creators = {};
+  for (const [id, b] of Object.entries(P.books)) for (const name of b.by.split(/, | and /)) if (name !== 'others') { const k = P.norm(name).replace(/ /g, '-'); (P.creators[k] ??= { name, books: [] }).books.push(id); }
 })();

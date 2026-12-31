@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['site/data', 'test/samples', 'site/library', 'site/more', 'site/covers', 'site/engine', 'site/art']) require(`../${f}.js`);
+for (const f of ['site/data', 'test/samples', 'site/library', 'site/more', 'site/fan', 'site/covers', 'site/engine', 'site/art']) require(`../${f}.js`);
 const P = globalThis.P1;
 const start = (...picks) => { const s = P.fresh(); s.picks = picks; P.startPath(s); return s; };
 
@@ -268,4 +268,20 @@ test('merging two devices keeps books, lists and likes from both', () => {
   const m = P.merge(a, b);
   assert.deepEqual(Object.keys(m.done).sort(), ['allstar', 'saga']);
   assert.deepEqual([m.faves, m.path], [['hush'], 'cosmic']);
+});
+
+test('every book has a note, honest issue numbers and creators we can link', () => {
+  for (const [id, b] of Object.entries(P.books)) {
+    assert.ok(P.eds[id], id);
+    if (Array.isArray(P.starts[id])) assert.equal(P.starts[id].length, b.issues, id);
+  }
+  for (const m of [P.eds, P.starts, P.holds]) for (const id of Object.keys(m)) assert.ok(P.books[id], id);
+  assert.equal(P.holding('yearone'), 'Batman (1940) #404–407');
+  assert.equal(P.holding('nightwing'), 'Nightwing (2016) #78–83');
+  assert.equal(P.holding('saga'), 'Saga #1–6');
+  assert.equal(P.issueNo('hush', 12), '#619');
+  assert.equal(P.issueNo('raven', 1), null);
+  const names = Object.values(P.creators).filter(c => c.books.length > 1).map(c => c.name);
+  for (const n of Object.keys(P.makers)) assert.ok(P.creators[P.norm(n).replace(/ /g, '-')], n);
+  assert.deepEqual(names.filter(n => !P.makers[n]), []);
 });
