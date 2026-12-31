@@ -1,5 +1,5 @@
 # Publishers' cover images. Run `npm run covers` to download them.
-site/covers/*.jpg
+site/covers/
 
 # Publishers' logos, downloaded by the same command.
 site/logos/

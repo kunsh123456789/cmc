@@ -48,12 +48,12 @@
   const TRY = ['spiderverse', 'invincible', 'batman22', 'guardians', 'wandavision', 'superman'];
   const match = () => {
     const t = P.titles.find(x => x.id === ui.try), [id, , why] = t.recs[0];
-    return `<div class="glow">${P.art(id)}</div>${P.cover(id)}<div><p class="kick">Start with</p><h3>${P.books[id].title}</h3><p>${why}</p>${ed(P.eds[id])}<button class="btn go" data-act="startwith" data-id="${t.id}">Start here</button></div>`;
+    return `<div class="glow">${P.art(id)}</div>${P.cover(id, 'large')}<div><p class="kick">Start with</p><h3>${P.books[id].title}</h3><p>${why}</p>${ed(P.eds[id])}<button class="btn go" data-act="startwith" data-id="${t.id}">Start here</button></div>`;
   };
   // A pile of real covers. The front one takes turns.
   const place = (i, n) => { const k = (((i - ui.slide) % n) + n) % n; return k < 3 ? `at${k}` : k === n - 1 ? 'gone' : 'off'; };
-  const pile = ids => { const l = ids.filter(id => P.photos[id]); return l.length < 4 ? '' : `<div class="pile" aria-hidden="true">${l.map((id, i) => `<img src="${P.photos[id]}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`; };
-  const glows = ids => `<div class="glow" aria-hidden="true">${ids.filter(id => P.photos[id]).map((id, i, l) => `<img src="${P.photos[id]}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`;
+  const pile = ids => { const l = ids.filter(id => P.photos[id]); return l.length < 4 ? '' : `<div class="pile" aria-hidden="true">${l.map((id, i) => `<img src="${P.photo(id, true)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`; };
+  const glows = ids => `<div class="glow" aria-hidden="true">${ids.filter(id => P.photos[id]).map((id, i, l) => `<img src="${P.photo(id, true)}" alt="" data-cover="${id}" class="${place(i, l.length)}">`).join('')}</div>`;
   const pause = () => `<button data-act="pause" id="pause" class="pause" aria-label="${ui.still ? 'Play' : 'Pause'} the moving covers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ui.still ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg></button>`;
   setInterval(() => {
     if (ui.still || document.hidden || !$('.pile')) return;
@@ -89,14 +89,14 @@
     const news = Object.keys(P.friends).flatMap(f => Object.keys(P.reviews).filter(id => !s.done[id] && id !== now && P.reviews[id].some(r => r[0] === f)).slice(0, 2).map(id => [f, id])).filter(([, id], i, l) => l.findIndex(x => x[1] === id) === i).slice(0, 6);
     const hero = now ? `<section class="hero"><div class="glow">${P.art(now)}</div><div class="wide2"><div><p class="kick">${going ? 'You’re reading' : 'Your next comic'}</p><h1 tabindex="-1">${b.title}</h1>
         ${going && b.issues > 1 ? `<div class="meter"><div class="bar"><i style="width:${n / b.issues * 100}%"></i></div><span>${n} of ${b.issues} issues</span></div>` : `<p class="lede">${b.fits ?? P.reason(s, now).text}</p>`}
-        <a class="btn go" href="#read">${going ? 'Keep reading' : 'See the book'}</a></div><a class="big" href="#read" tabindex="-1" aria-hidden="true">${P.cover(now)}</a></div></section>`
+        <a class="btn go" href="#read">${going ? 'Keep reading' : 'See the book'}</a></div><a class="big" href="#read" tabindex="-1" aria-hidden="true">${P.cover(now, 'large')}</a></div></section>`
       : `<section class="hero"><div class="glow">${P.art(s.order.at(-1))}</div><div class="wide2"><div><h1 tabindex="-1">You finished ${esc(P.track(s).name)}</h1>${P.anyLeft(s) ? '<button class="btn go" data-act="newpath">Start another path</button>' : '<a class="btn go" href="#path">Browse comics</a>'}</div></div></section>`;
     return `${hero}<div class="page">
       ${next.length ? sec('Up next', strip(next, id => tile(id, '', 'n')), { sub: `${esc(P.track(s).name)}${P.paths[s.path] ? '' : `, ${P.progressOf(s, s.path).read} of ${P.progressOf(s, s.path).total} read`}`, link: all(P.paths[s.path] ? '#path' : '#list/' + encodeURIComponent(s.path), P.paths[s.path] ? 'Browse more' : 'See the list') }) : ''}
       ${P.underway(s).some(id => id !== s.path) ? sec('Lists you’ve begun', rows(P.underway(s).slice(0, 4)), { link: all('#lists', 'All lists') }) : ''}
       ${news.length ? sec('Friends have read', strip(news, ([f, id]) => tile(id, `<span class="by">${face(f)}${who(f)}</span>`, 'f')), { link: all('#friends', 'See activity') }) : ''}
       <section class="sec feature">${glows(doom())}<div><p class="kick">${P.now.label}</p><h2>The comics behind ${P.now.title}</h2><p>${plural(doom().length, 'book')} that led up to it, in order.</p><a class="btn" href="#list/${P.now.list}">See the reading order</a></div>${pile(doom())}${pause()}</section>
-      ${starters()}${shopTalk()}</div>`;
+      ${freebies()}${starters()}${shopTalk()}</div>`;
   };
 
   /* ---------- picking ---------- */
@@ -106,6 +106,8 @@
       <div class="picks" role="group" aria-label="Films, shows and games">${P.titles.map(t => `<button class="pick" id="t-${t.id}" data-act="pick" data-id="${t.id}" aria-pressed="${s.picks.includes(t.id)}">${P.cover(t.recs[0][0]).replace('class="cover', 'class="cover thumb')}<span><b>${t.name}</b><span>${t.kind}</span></span></button>`).join('')}</div>
       <div class="dock"><button class="btn go" id="find" data-act="find">Find my comic</button><button class="link" data-act="cancelpicks">${s.path ? 'Keep my current path' : 'Back'}</button></div></section>`;
   const countPicks = () => { $('#find').disabled = !s.picks.length; $('#find').textContent = s.picks.length ? 'Find my comic' : 'Pick at least one'; };
+
+  const freebies = () => sec('Free to read online', strip(P.list(s, 'g-free').items.map(i => i.b), id => tile(id, `<span class="under">${P.free[id].what} on ${P.free[id].at.replace(' Comics', '')}</span>`, 'z')), { sub: 'Start today without paying. All from the publishers themselves.', link: all('#list/g-free', 'See the list'), arrows: true });
 
   /* ---------- a fan's touch ---------- */
   // A caption box, lettered like the ones in printed comics. Issue numbers get the bold italics a letterer would give them.
@@ -125,7 +127,7 @@
   const crumb = id => { const now = P.current(s); return id === now ? `<a class="link back" href="${P.paths[s.path] ? '#home' : '#list/' + encodeURIComponent(s.path)}">${esc(P.track(s).name)}, ${s.order.indexOf(id) + 1} of ${s.order.length}</a>` : now ? `<button class="link back" data-act="now">Back to my book</button>` : '<a class="link back" href="#path">Browse</a>'; };
   // Every step of a book keeps the same top: cover, title, steps. Only the part below changes.
   const screen = (id, on, body, after = '') => { const b = P.books[id]; return `<article class="book"><div class="glow">${P.art(id)}</div>
-    <div class="cols"><div class="poster">${P.cover(id)}</div><div class="head">${s.done[id] && ui.form ? '<button class="link back" data-act="noform">Back</button>' : crumb(id)}<h1 tabindex="-1">${b.title}</h1><p class="small">${b.edition}. ${byline(b)}.</p>${tools(id)}</div><div class="body">${steps(id, on)}${body}</div></div>${after}</article>`; };
+    <div class="cols"><div class="poster">${P.cover(id, 'large')}</div><div class="head">${s.done[id] && ui.form ? '<button class="link back" data-act="noform">Back</button>' : crumb(id)}<h1 tabindex="-1">${b.title}</h1><p class="small">${b.edition}. ${byline(b)}.</p>${tools(id)}</div><div class="body">${steps(id, on)}${body}</div></div>${after}</article>`; };
   // A cover that opens its book. Finished books show your stars underneath.
   const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span>${under}</button>`;
 
@@ -144,16 +146,17 @@
     Marvel: ['Marvel Comics app', 'https://www.marvel.com/comics', 'This is Marvel’s subscription app, run by Webtoon. It replaced Marvel Unlimited in late 2026.'],
     DC: ['DC Universe Infinite', 'https://www.dcuniverseinfinite.com/', 'This is DC’s own subscription app.'],
   };
-  const ways = b => {
+  const ways = (b, free) => {
     const d = DIGITAL[b.pub], range = b.issues > 1 && !/issues/.test(b.find) ? (d ? `, issues 1 to ${b.issues}` : `, ${b.edition.toLowerCase()}`) : '';
     return [
+      ...free ? [['free', 'Read it free', `${free.what} on ${free.at}`, `${free.what === 'Episodes' ? 'Marvel posts this one in free episodes, made to scroll on a phone.' : `${free.at} gives away the first issue. Read it here, then decide if you want the rest.`}${free.adult ? ' The page asks if you’re over 18 first.' : ''}`, `Read on ${free.at}`, free.url]] : [],
       ['library', 'Borrow it', 'Free with a library card', 'Search hoopla, or ask your library for the printed book.', 'Search hoopla', `https://www.hoopladigital.com/search?q=${encodeURIComponent(b.title)}`, ['Find it in a library near you', `https://search.worldcat.org/search?q=${encodeURIComponent(b.title)}`]],
       ['digital', d ? 'Subscribe' : 'Buy it digitally', d ? d[0] : 'Kindle store', `${d ? d[2] : `${b.pub} books aren’t in the Marvel or DC subscriptions.`} Look for <b>${b.find}</b>${range}.`, d ? `Open ${d[0]}` : 'Open the Kindle store', d ? d[1] : `https://www.amazon.com/s?k=${encodeURIComponent(b.title + ' ' + b.edition)}&i=digital-text`],
       ['shop', 'Buy it in print', 'From a comic shop', `Ask for <b>${b.title}</b>, ${b.edition}. Most shops can order it.`, 'Find a comic shop', 'https://www.comicshoplocator.com/', ['Or order from Bookshop.org', `https://bookshop.org/search?keywords=${encodeURIComponent(b.title + ' ' + b.edition)}`]],
     ];
   };
   const get = (id, b) => screen(id, 'get', `<h2>How do you want to read it?</h2>
-      <ul class="ways">${ways(b).map(([k, name, sub, text, label, url, other]) => { const on = ui.way === k; return `<li class="${on ? 'on' : ''}"><button id="way-${k}" data-act="way" data-way="${k}" aria-expanded="${on}"><b>${name}</b><span>${sub}</span></button>${on ? `<div><p>${text}</p><a class="btn" href="${url}">${label}</a>${other ? `<a class="link" href="${other[1]}">${other[0]}</a>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
+      <ul class="ways">${ways(b, P.free[id]).map(([k, name, sub, text, label, url, other]) => { const on = ui.way === k; return `<li class="${on ? 'on' : ''}"><button id="way-${k}" data-act="way" data-way="${k}" aria-expanded="${on}"><b>${name}</b><span>${sub}</span></button>${on ? `<div><p>${text}</p><a class="btn" href="${url}">${label}</a>${other ? `<a class="link" href="${other[1]}">${other[0]}</a>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
       <div class="acts"><button class="btn go" data-act="to" data-step="reading" data-id="${id}">I have it</button></div>`);
 
   const pace = (id, f) => { const at = P.friendProgress(s, id); return at >= P.books[id].issues ? ', who’s finished it' : at ? `, who’s read ${at} of ${P.books[id].issues}` : ', who hasn’t started yet'; };
@@ -241,7 +244,7 @@
       ${[['Films', /film/i], ['Shows', /^show/i], ['Games', /game/i]].map(([n, r]) => sec(n, screenCards(P.onScreen.filter(t => r.test(t.kind)).map(t => t.id)))).join('')}</section>`;
   const screenView = k => {
     const t = P.onScreen.find(x => x.id === k), [[id, , why], ...rest] = t.recs;
-    return `<section class="hero"><div class="glow">${P.art(id)}</div><div class="wide2"><div><a class="link back" href="#screens">Loved it on screen?</a><p class="kick">If you liked ${t.name}, start with</p><h1 tabindex="-1">${P.books[id].title}</h1><p class="lede">${why}</p><button class="btn go" data-act="goto" data-id="${id}">See the book</button>${ed(P.eds[id])}</div><button class="big" data-act="goto" data-id="${id}" tabindex="-1" aria-hidden="true">${P.cover(id)}</button></div></section>
+    return `<section class="hero"><div class="glow">${P.art(id)}</div><div class="wide2"><div><a class="link back" href="#screens">Loved it on screen?</a><p class="kick">If you liked ${t.name}, start with</p><h1 tabindex="-1">${P.books[id].title}</h1><p class="lede">${why}</p><button class="btn go" data-act="goto" data-id="${id}">See the book</button>${ed(P.eds[id])}</div><button class="big" data-act="goto" data-id="${id}" tabindex="-1" aria-hidden="true">${P.cover(id, 'large')}</button></div></section>
       ${rest.length ? `<div class="page">${sec('Then try', `<ul class="whys">${rest.map(([x, , w]) => `<li><button data-act="goto" data-id="${x}">${P.cover(x)}<span><b>${P.books[x].title}</b><span>${w}</span></span></button></li>`).join('')}</ul>`)}</div>` : ''}`;
   };
 
@@ -264,8 +267,9 @@
     if (mine && mode === 'edit') return editList(l);
     const theirs = l.owner ? `<p class="small">By <a href="#friend/${encodeURIComponent(l.owner)}">${who(l.owner)}</a></p>` : '';
     const src = l.about ? `<p>${l.about}</p>` : l.who || l.from ? `<p class="small">From ${l.video ? `“${l.video}” by ${l.who}` : l.from.who ? esc(l.from.who) : 'a video'}. <a href="${esc(l.url ?? l.from.url)}">Watch the video</a></p>` : '';
-    const row = (i, n) => { const inner = `<span class="num">${n + 1}</span>${itemCover(i)}<span><b>${itemName(i)}</b>${i.note ? `<span class="small">${i.note}</span>` : i.b ? `<span class="small">${P.books[i.b].by}</span>` : ''}${i.b ? s.done[i.b] ? stars(s.done[i.b].stars) : at.begun && i.b === at.next ? `<span class="next">${s.progress[i.b] ? `Reading, ${s.progress[i.b]} of ${P.books[i.b].issues} issues` : 'Up next'}</span>` : '' : i.note ? '' : '<span class="small">We don’t have this one yet.</span>'}</span>`;
-      return `<li${i.b && s.done[i.b] ? ' class="read"' : ''}>${i.b ? `<button data-act="goto" data-id="${i.b}">${inner}</button>` : `<div>${inner}</div>`}</li>`; };
+    const row = (i, n) => { const inner = `<span class="num">${n + 1}</span>${itemCover(i)}<span><b>${itemName(i)}</b>${i.note ? `<span class="small">${i.note}</span>` : i.b ? `<span class="small">${l.free ? `${P.free[i.b].what} on ${P.free[i.b].at}` : P.books[i.b].by}</span>` : ''}${i.b ? s.done[i.b] ? stars(s.done[i.b].stars) : at.begun && i.b === at.next ? `<span class="next">${s.progress[i.b] ? `Reading, ${s.progress[i.b]} of ${P.books[i.b].issues} issues` : 'Up next'}</span>` : '' : i.note ? '' : '<span class="small">We don’t have this one yet.</span>'}</span>`;
+      const read = i.free ? P.freeMore.find(x => x.id === i.free) ?? P.free[i.b] : l.free && P.free[i.b];
+      return `<li${i.b && s.done[i.b] ? ' class="read"' : ''}>${i.b ? `<button data-act="goto" data-id="${i.b}">${inner}</button>` : `<div>${inner}</div>`}${read ? `<a class="btn" href="${read.url}" aria-label="Read ${read.name ?? P.books[i.b].title} free on ${read.at}">Read free</a>` : ''}</li>`; };
     // Before you begin: one button. After: where you are, and the next book.
     const main = !books.length ? '' : !at.next ? `<div class="panel" id="progress"><p class="big-n">You finished this list</p>${bar(at)}<p class="small">${at.total} of ${at.total} comics read</p></div>`
       : !at.begun ? `<div class="begin"><button class="btn go" id="beginlist" data-act="beginlist" data-id="${id}">Begin this list</button>${at.read ? `<p class="small">You’ve already read ${at.read} of ${at.total}. They count.</p>` : ''}</div>`
@@ -275,6 +279,8 @@
     return `${books.length ? tint(books[0]) : ''}<section class="page slim"><a class="link back" href="#lists">Lists</a><h1 tabindex="-1">${esc(l.name)}</h1>${theirs}${src}
       ${main}
       ${l.items.length ? l.ranked || !(mine || l.owner) ? `<ol class="order">${l.items.map(row).join('')}</ol>` : `<div class="shelf grid">${l.items.map(i => i.b ? tile(i.b, s.done[i.b] ? `<span class="under">${stars(s.done[i.b].stars)}</span>` : '') : `<div>${itemCover(i)}<span class="name">${itemName(i)}</span></div>`).join('')}</div>` : '<p>This list is empty. Add your first comic.</p>'}
+      ${l.free ? `<h2>More free series</h2><ul class="more">${P.freeMore.map(x => `<li><span class="cover"><img src="covers/free-${x.id}.jpg" alt="" loading="lazy"></span><span><b>${x.name}</b><span class="small">${x.line}</span></span><a class="btn" href="${x.url}" aria-label="Read ${x.name} free on ${x.at}">Read free</a></li>`).join('')}</ul>
+        <p class="small">With a library card you can also borrow hundreds more free on <a href="https://www.hoopladigital.com/">hoopla</a>. Publishers can change what’s free at any time. We checked these on December 31, 2026.</p>` : ''}
       <div class="row left">${mine ? `<a class="${l.items.length ? 'link' : 'btn go'}" href="#list/${id}/edit">${l.items.length ? 'Edit list' : 'Add comics'}</a>` : `<button class="link" data-act="copylist" data-id="${id}">Make my own copy</button>`}</div>
       ${l.owner ? `<div class="row left"><a class="link" href="#suggest/${encodeURIComponent(id)}">Suggest a comic</a></div>` : ''}
       ${mine && P.suggested(s, l).length ? `<h2>Friends suggest</h2><ul class="found">${P.suggested(s, l).slice(0, 10).map(x => `<li>${P.cover(x.b)}<span><b>${P.books[x.b].title}</b><span class="small">From ${who(x.friend)}</span></span><button class="btn" data-act="accept" data-list="${id}" data-id="${x.b}" aria-label="Add ${P.books[x.b].title}">Add</button></li>`).join('')}</ul>` : ''}
@@ -327,23 +333,33 @@
   const event = e => {
     const n = `<b>${who(e.f)}</b>`, b = e.book && P.books[e.book].title, l = e.list && esc(P.list(s, e.list).name);
     const text = { read: () => `${n} finished ${b} ${stars(e.stars)}`, list: () => `${n} made a list, ${l}`, talk: () => `${n} commented on your ${e.list ? `list, ${l}` : `review of ${b}`}`,
-      like: () => `${n} liked your ${e.what}${b ? ` on ${b}` : l ? `, ${l}` : ''}`, suggest: () => `${n} suggested ${b} for ${l}`, along: () => `${n} wants to read ${b} with you` }[e.kind]();
-    return `<li class="${e.you && e.at > (ui.seen ?? s.seen) ? 'new' : ''}"><button ${e.list ? `data-act="openlist" data-id="${esc(e.list)}"` : `data-act="goto" data-id="${e.book}"`}>${face(e.f)}<span><span>${text}</span>${e.at ? `<span class="small">${ago(e.at)}</span>` : ''}</span>${e.book ? P.cover(e.book) : ''}</button></li>`;
+      like: () => `${n} liked your ${e.what}${b ? ` on ${b}` : l ? `, ${l}` : ''}`, fan: () => `${n} started following you`, suggest: () => `${n} suggested ${b} for ${l}`, along: () => `${n} wants to read ${b} with you` }[e.kind]();
+    return `<li class="${e.you && e.at > (ui.seen ?? s.seen) ? 'new' : ''}"><button ${e.kind === 'fan' ? `data-act="person" data-f="${esc(e.f)}"` : e.list ? `data-act="openlist" data-id="${esc(e.list)}"` : `data-act="goto" data-id="${e.book}"`}>${face(e.f)}<span><span>${text}</span>${e.at ? `<span class="small">${ago(e.at)}</span>` : ''}</span>${e.book ? P.cover(e.book) : ''}</button></li>`;
   };
   // Joining is a choice: nobody sees anything of yours until you do.
   const lonely = (h, p, body = '') => `<div class="lonely">${icon('people')}<h2>${h}</h2><p>${p}</p>${body}</div>`;
   const joinBox = () => !net.me ? lonely('Read with people you know', 'See what friends are reading, compare reviews once you’ve both finished, and read a book together. To use this, open Splash Page from its Claude link and sign in.')
     : net.trouble === 'readonly' || !net.canWrite ? lonely('You can look, but not post', 'This page’s owner hasn’t given you permission to post. Ask them to make you an editor.')
-    : !s.shared ? lonely('Read with people you know', 'Your name, reviews, lists, comments and favorites will be visible to everyone who can open this app. Your photo stays private.', `<form id="join">
+    : !s.shared ? lonely('Read with people you know', 'Your name, reviews, lists, comments, favorites and who you follow will be visible to everyone who can open this app. Your photo stays private.', `<form id="join">
         <div><label for="jname">Name to show</label><input type="text" id="jname" maxlength="30" autocomplete="nickname" value="${esc(ui.name ?? s.me.name)}"></div>${ui.error ? `<p class="err" role="alert">${ui.error}</p>` : ''}<button class="btn go">Join</button></form>`)
     : real() ? '' : lonely('You’re in. Now invite someone.', 'Use the Share button above this page to add a friend by email. What they read shows up here once they join.');
+  const followBtn = k => { const on = Object.hasOwn(s.following, k); return `<button class="soft fol" data-act="fan" data-f="${esc(k)}" aria-pressed="${on}" aria-label="${on ? 'Following' : 'Follow'} ${who(k)}">${on ? 'Following' : 'Follow'}</button>`; };
+  // Following and Followers, for you or for a friend.
+  const circle = kind => raw => {
+    const k = raw ? tidy(raw) : '', ids = kind === 'following' ? P.followingOf(s, k || undefined) : P.followersOf(s, k || undefined), sfx = k ? '/' + encodeURIComponent(k) : '';
+    const none = k ? kind === 'following' ? `${who(k)} isn’t following anyone yet.` : `Nobody follows ${who(k)} yet.` : kind === 'following' ? 'You aren’t following anyone yet.' : 'Nobody follows you yet.';
+    return `<section class="screen"><a class="link back" href="${k ? '#friend' + sfx : '#you'}">${k ? who(k) : 'Profile'}</a><h1 tabindex="-1">${kind === 'following' ? 'Following' : 'Followers'}</h1>
+      <nav class="tabs" aria-label="Following and followers">${[['following', 'Following'], ['followers', 'Followers']].map(([v, n]) => `<a href="#${v}${sfx}" ${v === kind ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+      ${ids.length ? `<ul class="circle">${ids.map(f => f === P.me ? `<li>${face()}<div><a href="#you"><b>You</b></a><p class="small">${plural(Object.keys(s.done).length, 'comic')} read</p></div></li>` : `<li>${face(f)}<div><a href="#friend/${encodeURIComponent(f)}"><b>${who(f)}</b></a><p class="small">${plural(Object.keys(P.friends[f].done).length, 'comic')} read</p></div>${followBtn(f)}</li>`).join('')}</ul>`
+        : `<p>${none}</p>${k ? '' : `<a class="btn go" href="#friends/people">${real() ? 'See who’s here' : s.shared ? 'Invite a friend' : 'Go to Friends'}</a>`}`}</section>`;
+  };
   const friendsView = tab => {
     const mine = Object.keys(s.done).sort((a, b) => s.done[a].at - s.done[b].at)[0] ?? s.order[0], now = P.current(s);
     const item = k => {
       const f = P.friends[k], along = Object.keys(s.along).find(id => s.along[id] === k && !s.done[id]);
       const read = [...new Set([...f.top, ...Object.keys(f.done)])].slice(0, 4);
       return `<li class="friend"><div class="top">${face(k)}<div><a href="#friend/${encodeURIComponent(k)}"><b>${who(k)}</b></a><p class="small">${along ? `Reading ${P.books[along].title} with you` : !f.start ? 'Just getting started' : f.start === mine ? 'Started with the same book as you' : `Started with ${P.books[f.start].title}`}</p></div>
-        ${along ? `<button class="link" data-act="goto" data-id="${along}">Open</button>` : now ? `<button class="link" data-act="buddy" data-id="${now}" data-f="${esc(k)}" aria-label="Read ${P.books[now].title} with ${who(k)}">Read together</button>` : ''}</div>
+        ${followBtn(k)}</div>${along ? `<button class="link" data-act="goto" data-id="${along}">Open your book together</button>` : now ? `<button class="link" data-act="buddy" data-id="${now}" data-f="${esc(k)}">Read ${P.books[now].title} together</button>` : ''}
         ${read.length ? `<div class="shelf four">${read.map(id => `<button class="tile" data-act="goto" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span></button>`).join('')}</div>` : ''}</li>`;
     };
     const same = P.startedWith(mine), feed = P.feed(s);
@@ -353,13 +369,12 @@
   };
   // The row of numbers on a profile. Yours link to the page behind each one.
   const tally = items => `<ul class="tallies">${items.map(([n, one, many, href]) => { const x = `<b>${n}</b><span>${n === 1 ? one : many}</span>`; return `<li>${href ? `<a href="${href}">${x}</a>` : `<div>${x}</div>`}</li>`; }).join('')}</ul>`;
-  const issuesIn = ids => ids.reduce((n, id) => n + P.books[id].issues, 0);
   const friendView = raw => {
     const k = decodeURIComponent(raw), f = P.friends[k], read = Object.keys(f.done).sort((a, b) => f.done[b].at - f.done[a].at);
     const rate = id => f.done[id].stars, lists = P.shared.filter(l => l.owner === k && l.items.length), top = f.top;
     const banner = top[0] ?? f.faves[0] ?? read[0], year = P.year(f, new Date().getFullYear()).ids.length;
-    return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><a class="link back" href="#friends/people">Friends</a><div class="me">${face(k)}<div><h1 tabindex="-1">${who(k)}</h1>${f.bio ? `<p>${esc(f.bio)}</p>` : ''}</div></div>
-      ${tally([[read.length, 'Comic', 'Comics'], [issuesIn(read), 'Issue', 'Issues'], [year, 'This year', 'This year'], [lists.length, 'List', 'Lists'], [f.faves.length, 'Favorite', 'Favorites']])}</div></section><section class="page">
+    return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><a class="link back" href="#friends/people">Friends</a><div class="me">${face(k)}<div><h1 tabindex="-1">${who(k)}</h1>${f.bio ? `<p>${esc(f.bio)}</p>` : ''}${P.followersOf(s).includes(k) ? '<p class="fy">Follows you</p>' : ''}</div>${followBtn(k)}</div>
+      ${tally([[read.length, 'Comic', 'Comics'], [year, 'This year', 'This year'], [lists.length, 'List', 'Lists'], [P.followingOf(s, k).length, 'Following', 'Following', '#following/' + encodeURIComponent(k)], [P.followersOf(s, k).length, 'Follower', 'Followers', '#followers/' + encodeURIComponent(k)]])}</div></section><section class="page">
       ${top.length ? `<h2>Top four</h2><div class="shelf four">${top.map(id => tile(id, '', 't')).join('')}</div>` : ''}
       ${read.length ? `<h2>Has read</h2><div class="shelf grid">${read.slice(0, 40).map(id => tile(id, `<span class="under">${stars(rate(id))}</span>`)).join('')}</div>` : ''}
       ${lists.length ? `<h2>Lists</h2>${rows(lists.map(l => l.id))}` : ''}
@@ -395,7 +410,7 @@
     const name = s.me.name.trim();
     const banner = s.top[0] ?? s.faves[0] ?? ids[0] ?? P.current(s);
     return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><div class="me">${face()}<div><h1 tabindex="-1">${name ? esc(name) : 'Your profile'}</h1>${s.me.bio ? `<p>${esc(s.me.bio)}</p>` : ''}</div><div class="row"><a class="soft" href="#edit">Edit profile</a><a class="soft" href="#settings">${icon('gear')}Settings</a></div></div>
-      ${tally([[ids.length, 'Comic', 'Comics', '#stats'], [issuesIn(ids), 'Issue', 'Issues', '#stats'], [y.ids.length, 'This year', 'This year', '#year'], [s.lists.length, 'List', 'Lists', '#lists'], [Object.keys(P.friends).length, 'Friend', 'Friends', '#friends/people']])}</div></section><div class="page">
+      ${tally([[ids.length, 'Comic', 'Comics', '#stats'], [y.ids.length, 'This year', 'This year', '#year'], [s.lists.length, 'List', 'Lists', '#lists'], [P.followingOf(s).length, 'Following', 'Following', '#following'], [P.followersOf(s).length, 'Follower', 'Followers', '#followers']])}</div></section><div class="page">
       ${ids.length ? '' : `<div class="lonely">${icon('book')}<h2>Your shelf starts here</h2><p>Finish a book and it shows up here with your rating and review.</p><a class="btn go" href="#read">Go to my book</a><a class="link" href="#import">Bring in books from Goodreads</a></div>`}
       ${goalBox(y)}${P.streak(s) > 1 ? `<p>You’ve read something ${P.streak(s)} weeks in a row.</p>` : ''}
       ${s.top.length ? sec('Top four', `<div class="shelf four">${s.top.map(id => tile(id, '', 't')).join('')}</div>`, { link: all('#edit', 'Change') }) : ''}
@@ -440,7 +455,7 @@
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
     g.fillStyle = '#14132E'; g.fillRect(0, 0, W, H);
     const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
-    const picture = async id => { const img = new Image(); img.src = P.photos[id] ?? 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
+    const picture = async id => { const img = new Image(); img.src = P.photo(id, true) ?? 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
     const place = (img, x, t, w, h) => { const iw = img.naturalWidth, end = /spencer/.test(img.src) ? 1 : .5, ih = img.naturalHeight, k = Math.max(w / iw, h / ih); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - iw * k) * end, t + (h - ih * k) / 2, iw * k, ih * k); g.restore(); };
     place(await picture(y.best), 0, 0, W, 560);
     const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(20,19,46,.3)'); fade.addColorStop(1, '#14132E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
@@ -464,7 +479,7 @@
 
   const privacyView = () => `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Privacy and house rules</h1>
       <h2>What we keep</h2><p>Your books, ratings, reviews, lists and profile. They’re saved in this browser and, if you’re signed in, in this page’s storage under your account. There are no ads and no tracking.</p>
-      <h2>Who can see it</h2><p>Nobody, until you join on the Friends page. After that, everyone who can open this app sees your name, reviews, lists, comments, likes and favorites. Your photo, and the people you hide, stay private.</p>
+      <h2>Who can see it</h2><p>Nobody, until you join on the Friends page. After that, everyone who can open this app sees your name, reviews, lists, comments, likes, favorites and who you follow. Your photo, and the people you hide, stay private.</p>
       <p>Reviews are hidden until someone finishes the book, but that’s a courtesy, not a vault. Don’t post secrets. Anyone the owner makes an editor can also change how the app works, so only join a page run by someone you trust.</p>
       <h2>House rules</h2><p>Be kind, keep spoilers behind the spoiler box, and only post your own words. The person who runs this page can remove anyone.</p>
       <h2>Leaving</h2><p>“Stop sharing” takes your page down for everyone else. “Delete everything” removes all of it.</p>
@@ -473,10 +488,11 @@
   const reportsView = () => `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Reports</h1>${net.reports.length ? `<ul class="ticks">${[...new Set(net.reports.map(r => r.who))].map(k => { const off = P.blockedNow().includes(k), n = net.reports.filter(r => r.who === k).length; return `<li><button data-act="block" data-f="${esc(k)}" data-on="${off ? '' : 1}"><span><b>${esc(P.nameOf(k))}</b><span class="small">Reported by ${plural(n, 'person').replace('persons', 'people')}</span></span><span class="tick">${off ? 'Let back in' : 'Remove'}</span></button></li>`; }).join('')}</ul>` : '<p>Nobody has been reported.</p>'}</section>`;
 
   /* ---------- drawing and events ---------- */
-  const VIEWS = { home: homeView, read: readView, path: pathView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
+  const VIEWS = { home: homeView, read: readView, path: pathView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
   const tidy = x => { try { return decodeURIComponent(x); } catch { return ''; } };
-  const NEEDS = { creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id) };
-  const TAB = { talk: 'home', creator: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
+  const known = id => !id || Object.hasOwn(P.friends, tidy(id));
+  const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id) };
+  const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
   const args = () => location.hash.slice(1).split('/').slice(1);
   const view = () => { const v = location.hash.slice(1).split('/')[0]; return !Object.hasOwn(VIEWS, v) ? 'home' : NEEDS[v] && !NEEDS[v](args()[0] ?? '') ? TAB[v] : v; };
   const draw = focus => {
@@ -555,6 +571,12 @@
     more: () => { const f = $('#review'), id = f.dataset.id; s.draft[id] = readForm(f); ui.more = true; draw('#long'); },
     spoil: d => { ui.spoil = d.key; draw(); },
     allreviews: () => { ui.all = true; draw(); },
+    person: d => { location.hash = 'friend/' + encodeURIComponent(d.f); },
+    fan: d => {
+      const on = !Object.hasOwn(s.following, d.f), n = P.friends[d.f].name; if (on) s.following[d.f] = Date.now(); else delete s.following[d.f];
+      save(); draw(`[data-act=fan][data-f="${CSS.escape(d.f)}"]`);
+      say(!on ? `You unfollowed ${n}` : s.shared ? `You’re following ${n}` : `You’re following ${n}. Join on the Friends page so they can see it.`);
+    },
     openlist: d => { location.hash = 'list/' + encodeURIComponent(d.id); },
     accept: d => { const l = P.list(s, d.list); if (!P.booksIn(l).includes(d.id)) l.items.push({ b: d.id }); P.resync(s, l.id); save(); draw('h1'); say(`Added ${P.books[d.id].title}.`); },
     suggest: d => { const id = tidy(args()[0]); (s.adds[id] ??= []).push({ b: d.id, at: Date.now() }); ui.q2 = ''; save(); draw('#q2'); say(`Suggested ${P.books[d.id].title}.`); },
@@ -568,6 +590,7 @@
     hide: async d => {
       if (d.report) try { await P.report(d.f); } catch { return say('That didn’t send. Try again in a moment.'); }
       if (!s.hidden.includes(d.f)) s.hidden.push(d.f);
+      delete s.following[d.f];
       const name = P.friends[d.f]?.name ?? 'They'; save(); P.refresh?.(); location.hash = 'friends/people'; say(`${name} is hidden.`);
     },
     unhide: () => { s.hidden = []; save(); P.refresh?.(); draw('h1'); },

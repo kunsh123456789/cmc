@@ -27,6 +27,13 @@
     squirrel: ['The Unbeatable Squirrel Girl: Squirrel Power', 'Volume 1', 'Ryan North and Erica Henderson', 'Marvel', 4, 'The Unbeatable Squirrel Girl (2015)', 'All ages', 'A computer science student with a squirrel’s powers talks villains out of it.', 'Nothing at all.'],
     capmarvel: ['Captain Marvel: Higher, Further, Faster, More', 'Volume 1', 'Kelly Sue DeConnick and David López', 'Marvel', 6, 'Captain Marvel (2014)', 'Teen', 'Carol Danvers takes a post in space and lands in a fight over a small planet.', 'Nothing past the film.'],
     oath: ['Doctor Strange: The Oath', 'Complete story', 'Brian K. Vaughan and Marcos Martin', 'Marvel', 5, 'Doctor Strange: The Oath (2006)', 'Teen', 'Someone shoots Doctor Strange over a cure that could save his friend.', 'Nothing past the film.'],
+    // Heroes people meet in Marvel Rivals.
+    jeff: ['It’s Jeff: Jeff-Verse', 'Collection', 'Kelly Thompson and Gurihiru', 'Marvel', 3, 'It’s Jeff (2023)', 'All ages', 'A baby land shark eats, naps and causes trouble all over the Marvel Universe.', 'Nothing at all.'],
+    magik: ['Magik: Unleashed', 'Volume 1', 'Ashley Allen and Germán Peralta', 'Marvel', 5, 'Magik (2025)', 'Older teen', 'Something old wakes up under the Alaskan ice, and Magik goes demon hunting.', 'She’s a mutant and a sorceress who rules a hell called Limbo.'],
+    peni: ['Edge of Spider-Verse', 'Complete story', 'David Hine, Jason Latour, Gerard Way and others', 'Marvel', 5, 'Edge of Spider-Verse (2014)', 'Teen', 'Five short stories about five different Spiders. Peni Parker and her robot get the last one.', 'Nothing. Each story starts fresh.'],
+    cloak: ['Cloak and Dagger: Child of Darkness, Child of Light', 'Complete story', 'Bill Mantlo and Rick Leonardi', 'Marvel', 4, 'Cloak and Dagger (1983)', 'Teen', 'Two runaways share one power: she throws light, and he is a door into the dark.', 'Nothing. It explains where they came from.'],
+    luna: ['War of the Realms: New Agents of Atlas', 'Complete story', 'Greg Pak and Gang Hyuk Lim', 'Marvel', 4, 'War of the Realms: New Agents of Atlas (2019)', 'Teen', 'Fire demons march on Asia, and Luna Snow joins the new team that stands in their way.', 'It’s part of a bigger war with Thor’s enemies. That’s all you need.'],
+    angela: ['Angela, Asgard’s Assassin: Priceless', 'Volume 1', 'Kieron Gillen, Marguerite Bennett, Phil Jimenez and Stephanie Hans', 'Marvel', 6, 'Angela: Asgard’s Assassin (2014)', 'Teen', 'Thor’s lost sister has something that two kingdoms want back.', 'She was raised by angels to hate Asgard, then found out she was born there.'],
     gotg: ['Guardians of the Galaxy: Legacy', 'Volume 1', 'Dan Abnett, Andy Lanning and Paul Pelletier', 'Marvel', 6, 'Guardians of the Galaxy (2008)', 'Teen', 'The run that put this team together, talking raccoon and all.', 'It follows a big space war. The book catches you up.'],
 
     papergirls: ['Paper Girls', 'Volume 1', 'Brian K. Vaughan and Cliff Chiang', 'Image', 5, 'Paper Girls', 'Older teen', 'Four girls on a paper round in 1988 ride into a war between time travelers.', 'Nothing. It starts here.'],
@@ -57,21 +64,32 @@
     capmarvel: { name: 'Captain Marvel', also: 'Carol Danvers', books: ['capmarvel'] },
     squirrel: { name: 'Squirrel Girl', also: 'Doreen Green', books: ['squirrel'] },
     gotg: { name: 'Guardians of the Galaxy', also: 'Star-Lord, Gamora, Rocket Raccoon, Groot, Drax', books: ['gotg'] },
+    jeff: { name: 'Jeff the Land Shark', also: 'Marvel Rivals', books: ['jeff'] },
+    magik: { name: 'Magik', also: 'Illyana Rasputina, X-Men, Marvel Rivals', books: ['magik'] },
+    peni: { name: 'Peni Parker', also: 'SP//dr, Marvel Rivals', books: ['peni'] },
+    cloak: { name: 'Cloak and Dagger', also: 'Tyrone Johnson, Tandy Bowen, Marvel Rivals', books: ['cloak'] },
+    luna: { name: 'Luna Snow', also: 'Seol Hee, Marvel Rivals', books: ['luna'] },
+    angela: { name: 'Angela', also: 'Aldrif, Thor’s sister, Marvel Rivals', books: ['angela'] },
+    mantis: { name: 'Mantis', also: 'Guardians of the Galaxy, Marvel Rivals', books: ['gotg'] },
+    warlock: { name: 'Adam Warlock', also: 'Marvel Rivals', books: ['gauntlet'] },
     turtles: { name: 'Ninja Turtles', also: 'TMNT, Leonardo, Raphael, Donatello, Michelangelo', books: ['ronin'] },
   });
-  put(P1.publishers.marvel.teams, { avengers: ['ultimates', 'civil', 'gauntlet', 'marvels', 'capmarvel', 'hulk', 'planethulk', 'gotg'], xmen: ['newx', 'godloves', 'oldlogan', 'deadpool'], defenders: ['oath'], young: ['squirrel'] });
+  put(P1.publishers.marvel.teams, { avengers: ['ultimates', 'civil', 'gauntlet', 'marvels', 'capmarvel', 'hulk', 'planethulk', 'gotg', 'angela', 'luna'], xmen: ['newx', 'godloves', 'oldlogan', 'deadpool', 'magik'], defenders: ['oath'], spider: ['peni'], street: ['cloak'], young: ['squirrel', 'jeff', 'cloak'] });
   put(P1.publishers.dc.teams, { batman: ['whiteknight', 'mirror', 'redhood', 'darkknight', 'harleen', 'absbat'], superman: ['birthright', 'identity', 'smashes'], league: ['frontier', 'farsector'] });
   put(P1.publishers.image.teams, { other: ['papergirls', 'descender', 'monstress', 'truth'] });
   P1.publishers.idw = { name: 'IDW', pub: 'IDW', teams: {} };
 
   const own = (id, name, about, books) => ({ id, name, about, items: books.map(b => ({ b })) });
+  const rivals = [['jeff', 'For Jeff the Land Shark players. WEBTOON has another series of his, free.', 'jeff'], ['luna', 'For Luna Snow players'], ['magik', 'For Magik players'], ['peni', 'For Peni Parker players'], ['cloak', 'For Cloak and Dagger players'], ['squirrel', 'For Squirrel Girl players', 'squirrel'], ['angela', 'For Angela players'], ['gotg', 'For Mantis players. She’s on this team.'], ['gauntlet', 'For Adam Warlock players. He runs the plan against Thanos.'], ['ironfist', 'For Iron Fist players. The game’s hero is Lin Lie, but this is the book that opened up the Iron Fist story.'], ['moonknight', 'For Moon Knight players']];
   P1.guides.splice(2, 0,
+    { id: 'g-rivals', name: 'Straight from Marvel Rivals', about: 'You know them from the game. Here’s a first comic for the heroes who don’t get the spotlight. Start with whoever you play.', items: rivals.map(([b, note, free]) => ({ b, note, free })) },
     own('g-bat', 'Get into Batman', 'Our order, from his first year to his last case. Stop whenever you like.', ['yearone', 'halloween', 'hush', 'redhood', 'mirror', 'owls', 'whiteknight', 'darkknight']),
     own('g-x', 'Get into the X-Men', 'Our order. It opens with two modern books, then goes back for the classics.', ['astonishing', 'newx', 'phoenix', 'dofp', 'godloves', 'housex']),
     own('g-av', 'Get into the Avengers', 'Our order. Every book here fed one of the films.', ['ultimates', 'winter', 'extremis', 'civil', 'gauntlet', 'planethulk']));
 
   // Films, shows and games that aren't in the "what have you loved?" picker. Same shape as P1.titles.
   P1.screens = [
+    { id: 'rivals', name: 'Marvel Rivals', kind: 'Game', recs: [['jeff', 3, 'The game made him a star. This book collects his own comics, and most of them have no words.'], ['magik', 2, 'It is Magik on her own, sword and all, in a new series from 2025.'], ['luna', 1, 'It is where Luna Snow first joined the comics.']] },
     { id: 'doomsday', name: 'Avengers: Doomsday', kind: 'Film', recs: [['bookofdoom', 3, 'It tells you who Doctor Doom is, in his own words.'], ['secretwars', 2, 'Doom wins and rules what’s left. It is the biggest Doom story there is.']] },
     { id: 'fantastic', name: 'The Fantastic Four: First Steps', kind: 'Film', recs: [['fullcircle', 3, 'It has the same bright, retro look, in one short adventure.'], ['ff', 2, 'The long version: a family of explorers who can’t stop fixing things.']] },
     { id: 'infinity', name: 'Avengers: Infinity War and Endgame', kind: 'Films', recs: [['gauntlet', 3, 'It is the comic behind both films. The snap happens early here.'], ['civil', 1, 'It is how the comics broke the Avengers apart.']] },
@@ -97,11 +115,11 @@
   ];
 
   P1.moods = {
-    light: { name: 'Funny and light', books: ['msmarvel', 'hawkeye', 'surfer', 'squirrel', 'deadpool', 'daredevil', 'spencer', 'ultimate', 'fullcircle', 'nightwing', 'asm', 'bnd', 'once', 'astonishing', 'capmarvel', 'youngavengers'] },
-    dark: { name: 'Dark and tense', books: ['yearone', 'halloween', 'owls', 'joke', 'mirror', 'redhood', 'watchmen', 'irredeemable', 'spawn', 'walking', 'hulk', 'children', 'locke', 'moonknight', 'ddmiller', 'ddbendis', 'zdarsky', 'guardian', 'fear', 'endofdays', 'oldlogan', 'harleen', 'darkknight', 'jessica', 'wonder', 'extremis', 'monstress', 'truth', 'absbat', 'godloves', 'bookofdoom'] },
-    big: { name: 'Huge and epic', books: ['thor', 'secretwars', 'sw84', 'newav', 'time', 'avworld', 'housex', 'kingdom', 'gauntlet', 'civil', 'jl', 'planethulk', 'phoenix', 'lantern', 'ultimates', 'saga', 'ff', 'titans', 'gotg', 'invincible', 'monstress', 'frontier', 'doom', 'dofp', 'newx', 'panther'] },
+    light: { name: 'Funny and light', books: ['jeff', 'msmarvel', 'hawkeye', 'surfer', 'squirrel', 'deadpool', 'daredevil', 'spencer', 'ultimate', 'fullcircle', 'nightwing', 'asm', 'bnd', 'once', 'astonishing', 'capmarvel', 'youngavengers'] },
+    dark: { name: 'Dark and tense', books: ['magik', 'cloak', 'yearone', 'halloween', 'owls', 'joke', 'mirror', 'redhood', 'watchmen', 'irredeemable', 'spawn', 'walking', 'hulk', 'children', 'locke', 'moonknight', 'ddmiller', 'ddbendis', 'zdarsky', 'guardian', 'fear', 'endofdays', 'oldlogan', 'harleen', 'darkknight', 'jessica', 'wonder', 'extremis', 'monstress', 'truth', 'absbat', 'godloves', 'bookofdoom'] },
+    big: { name: 'Huge and epic', books: ['luna', 'angela', 'thor', 'secretwars', 'sw84', 'newav', 'time', 'avworld', 'housex', 'kingdom', 'gauntlet', 'civil', 'jl', 'planethulk', 'phoenix', 'lantern', 'ultimates', 'saga', 'ff', 'titans', 'gotg', 'invincible', 'monstress', 'frontier', 'doom', 'dofp', 'newx', 'panther'] },
     warm: { name: 'Heartfelt', books: ['allstar', 'blue', 'yellow', 'supergirl', 'identity', 'smashes', 'miles', 'hickman', 'raven', 'marvels', 'miracle', 'vision', 'blackhammer', 'descender', 'saga', 'birthright', 'tomorrow', 'ronin', 'runaways'] },
-    puzzle: { name: 'Mystery and crime', books: ['halloween', 'gcpd', 'hush', 'jessica', 'batwoman', 'winter', 'farsector', 'moonknight', 'oath', 'widow', 'mirror', 'endofdays', 'watchmen', 'truth', 'whiteknight', 'ironfist', 'wolverine', 'ddbendis'] },
+    puzzle: { name: 'Mystery and crime', books: ['peni', 'halloween', 'gcpd', 'hush', 'jessica', 'batwoman', 'winter', 'farsector', 'moonknight', 'oath', 'widow', 'mirror', 'endofdays', 'watchmen', 'truth', 'whiteknight', 'ironfist', 'wolverine', 'ddbendis'] },
     odd: { name: 'Strange', books: ['umbrella', 'defenders', 'miracle', 'papergirls', 'redson', 'gwen', 'blackhammer', 'vision', 'hellboy', 'radiant', 'flash', 'truth', 'surfer', 'once'] },
   };
 }

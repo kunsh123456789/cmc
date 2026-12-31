@@ -22,7 +22,8 @@ npm test
 - `site/fan.js`: the fan's voice. An editor's note for each comic (`P1.eds`), the real issue numbers each book holds (`P1.starts`, `P1.holds`), a line about each writer and artist with two or more books (`P1.makers`), and shop talk (`P1.terms`). A new book needs a note, and a start number if it doesn't begin at #1.
 - `site/social.js`: saves to the reader's Claude account and shares with other readers, when the app is opened as a Claude artifact. Anywhere else it does nothing and data stays in the browser.
 - `site/engine.js`: the rules (search, lists, reading pasted video descriptions, recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
-- `site/covers.js`: which books have a real cover. The images aren't in this repository. Run `npm run covers` to download them to `site/covers/`. The same command gets the publishers' logos (`site/logos/`, listed in `P1.logos`). They all belong to their publishers. Get permission or a licensed source before a public launch.
+- `P1.free` and `P1.freeMore` in `site/library.js`: comics that are free to read on their publisher's own page. Every link was opened on December 31, 2026. Check them again now and then, because publishers take free reads down.
+- `site/covers.js`: which books have a real cover. The images aren't in this repository. `tools/covers.json` says where each one comes from. Run `npm run covers` (needs Python with Pillow) to download them: a small copy in `site/covers/` for shelves and a large one in `site/covers/big/`. The same command gets the publishers' logos (`site/logos/`, listed in `P1.logos`). They all belong to their publishers. Get permission or a licensed source before a public launch.
 - `site/art.js`: an original drawing and palette for each book, shown when a book has no cover image.
 - `site/app.js`, `site/app.css`: the interface.
 
@@ -51,4 +52,5 @@ See `LAUNCH.md` for the checklist and a script for testing with real fans.
 ## Lists and profiles
 
 - "Begin this list" starts a reading list and shows its progress (`s.begun`, `P.progressOf`). Books already read count. You can have several lists on the go.
-- Profiles show a row of numbers: comics, issues, this year, lists, and friends (or favorites on a friend's page). All are counted from real reading.
+- Profiles show a row of numbers: comics, this year, lists, following and followers. All are counted from what people really did. Followers are the people whose shared page says they follow you, so someone you hide stops counting.
+- Five covers have no larger version that we could find: Radiant Black, The New Teen Titans, Black Widow, New X-Men, and God Loves, Man Kills.

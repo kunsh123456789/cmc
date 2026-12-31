@@ -2,7 +2,7 @@
 globalThis.P1 = globalThis.P1 || {};
 (() => {
   const P = P1;
-  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], begun: {}, notes: {}, likes: {}, adds: {}, asked: {}, hidden: [], weeks: [], goal: 0, seen: 0, at: 0, sync: '', shared: false, comic: false, me: { name: '', bio: '', color: P.inks[0], photo: '' } });
+  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], begun: {}, notes: {}, likes: {}, adds: {}, asked: {}, hidden: [], following: {}, weeks: [], goal: 0, seen: 0, at: 0, sync: '', shared: false, comic: false, me: { name: '', bio: '', color: P.inks[0], photo: '' } });
   P.inks = ['#5A5596', '#E8352E', '#2B4FC7', '#0B7A55', '#A3216B', '#C2410C'];
 
   P.pathOf = id => Object.keys(P.paths).find(k => P.paths[k].books.includes(id));
@@ -229,7 +229,7 @@ globalThis.P1 = globalThis.P1 || {};
   P.publicOf = s => {
     const done = Object.fromEntries(Object.entries(s.done).sort((a, b) => b[1].at - a[1].at).slice(0, 300));
     const out = { v: 1, name: s.me.name, bio: s.me.bio, color: s.me.color, top: s.top, faves: s.faves.slice(0, 200), done, progress: s.progress, along: s.along, asked: s.asked,
-      lists: s.lists.slice(0, 40), notes: Object.fromEntries(Object.entries(s.notes).map(([k, l]) => [P.global(k), l])), likes: s.likes, adds: s.adds, at: s.at };
+      lists: s.lists.slice(0, 40), notes: Object.fromEntries(Object.entries(s.notes).map(([k, l]) => [P.global(k), l])), likes: s.likes, adds: s.adds, following: s.following, at: s.at };
     for (const id of Object.keys(done).reverse()) { if (P.bytes(out) < 200000) break; const { more, ...rest } = done[id]; done[id] = rest; } // stay under the storage limit
     return out;
   };
@@ -237,8 +237,11 @@ globalThis.P1 = globalThis.P1 || {};
   P.person = raw => {
     const r = P.restore(JSON.stringify({ ...raw, v: 1, order: [], path: null, picks: [], me: { name: raw?.name, bio: raw?.bio, color: raw?.color } }));
     const first = Object.keys(r.done).sort((a, b) => r.done[a].at - r.done[b].at)[0];
-    return { real: true, name: r.me.name.trim() || 'Someone', bio: r.me.bio, color: r.me.color, start: first, top: r.top, faves: r.faves, done: r.done, progress: r.progress, along: r.along, asked: r.asked, lists: r.lists, notes: r.notes, likes: r.likes, adds: r.adds, at: r.at };
+    return { real: true, name: r.me.name.trim() || 'Someone', bio: r.me.bio, color: r.me.color, start: first, top: r.top, faves: r.faves, done: r.done, progress: r.progress, along: r.along, asked: r.asked, lists: r.lists, notes: r.notes, likes: r.likes, adds: r.adds, following: r.following, at: r.at };
   };
+  // Who follows whom, among people you can see. Leave the id out for you. You appear in friends' lists under P.me.
+  P.followingOf = (s, id) => Object.keys(id ? P.friends[id].following ?? {} : s.following).filter(f => f !== id && (Object.hasOwn(P.friends, f) || (id && f === P.me)));
+  P.followersOf = (s, id) => [...id && P.me && Object.hasOwn(s.following, id) ? [P.me] : [], ...Object.keys(P.friends).filter(f => f !== id && Object.hasOwn(P.friends[f].following ?? {}, id ?? P.me ?? ''))];
   // docs: [id, data] for everyone who joined. Hidden people disappear along with all they wrote.
   P.setPeople = (s, docs, blocked = []) => {
     const others = docs.filter(([id]) => id !== P.me && !blocked.includes(id) && !s.hidden.includes(id) && /^[\w\-.~:@+]{1,200}$/.test(id));
@@ -268,6 +271,7 @@ globalThis.P1 = globalThis.P1 || {};
         if (who ? who === P.me : mine(k)) out.push({ f, kind: 'like', key, what: who ? 'comment' : k.kind === 'l' ? 'list' : 'review', ...ref(k), at, you: true });
       }
       for (const [g, l] of Object.entries(x.adds)) if (g.startsWith(P.me + '~')) for (const a of l) out.push({ f, kind: 'suggest', list: g.split('~').at(-1), book: a.b, at: a.at, you: true });
+      if (P.me && Object.hasOwn(x.following, P.me)) out.push({ f, kind: 'fan', at: x.following[P.me], you: true });
       for (const [id, who] of Object.entries(x.along)) if (who === P.me && !x.done[id]) out.push({ f, kind: 'along', book: id, at: x.asked[id] ?? 0, you: true });
     }
     return out.filter(e => !e.list || P.list(s, e.list)).sort((a, b) => b.at - a.at).slice(0, 60);
@@ -277,7 +281,7 @@ globalThis.P1 = globalThis.P1 || {};
   // Two copies of your data, from two devices that have never met: keep everything from both.
   P.merge = (a, b) => {
     const [n, o] = a.at >= b.at ? [a, b] : [b, a], both = k => ({ ...o[k], ...n[k] }), uniq = k => [...new Set([...n[k], ...o[k]])];
-    const out = { ...n, done: both('done'), progress: both('progress'), begun: both('begun'), notes: both('notes'), likes: both('likes'), adds: both('adds'), faves: uniq('faves'), weeks: uniq('weeks').sort((x, y) => x - y), hidden: uniq('hidden'),
+    const out = { ...n, done: both('done'), progress: both('progress'), begun: both('begun'), notes: both('notes'), likes: both('likes'), adds: both('adds'), following: both('following'), faves: uniq('faves'), weeks: uniq('weeks').sort((x, y) => x - y), hidden: uniq('hidden'),
       lists: [...n.lists, ...o.lists.filter(l => !n.lists.some(x => x.id === l.id))], top: uniq('top').slice(0, 4), me: n.me.name ? n.me : o.me.name ? o.me : n.me, goal: n.goal || o.goal, shared: a.shared || b.shared };
     if (!out.path && o.path) { out.path = o.path; out.order = o.order; }
     return out;
@@ -405,6 +409,7 @@ globalThis.P1 = globalThis.P1 || {};
     s.likes = Object.fromEntries(ents(d.likes).filter(([k, t]) => goodKey(k.split('|')[0]) && t > 0).slice(-2000));
     s.adds = Object.fromEntries(ents(d.adds).map(([k, l]) => [k, list(l).filter(a => book(a?.b)).map(a => ({ b: a.b, at: Number(a.at) || 0 })).slice(0, 50)]).filter(([k, l]) => k.length < 300 && l.length));
     s.hidden = list(d.hidden).filter(x => typeof x === 'string').slice(0, 500);
+    s.following = Object.fromEntries(ents(d.following).filter(([k, t]) => /^[\w\-.~:@+]{1,200}$/.test(k) && k !== '__proto__' && t > 0).slice(0, 1000));
     s.weeks = list(d.weeks).filter(Number.isInteger);
     s.begun = Object.fromEntries(ents(d.begun).filter(([k, t]) => /^[\w\-.~:@+]{1,260}$/.test(k) && t > 0).slice(0, 200));
     s.goal = Number.isInteger(d.goal) && d.goal > 0 && d.goal <= 999 ? d.goal : 0;

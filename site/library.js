@@ -117,6 +117,8 @@ P1.guides = [
   // Our own picks. These have "about" in place of a video.
   { id: 'g-start', name: 'Great first comics', about: 'Books that people often read first, picked by us. Start anywhere.',
     items: ['yearone', 'ultimate', 'allstar', 'msmarvel', 'hawkeye', 'invincible', 'saga', 'halloween', 'miles', 'watchmen'].map(b => ({ b })) },
+  { id: 'g-free', name: 'Free to read online', about: 'You can start every one of these today without paying, on the publishers’ own pages. Image gives away first issues, and Marvel posts episodes on WEBTOON.', free: true,
+    items: ['invincible', 'panther', 'squirrel', 'papergirls', 'zdarsky', 'saga', 'avworld', 'walking', 'descender', 'spawn', 'monstress'].map(b => ({ b })) },
   { id: 'g-doom', name: 'The road to Doomsday', about: 'The comics behind Avengers: Doomsday, which opened on December 18, 2026. Films change a lot, but these are where its ideas come from, so they may give parts away.',
     items: ['bookofdoom', 'sw84', 'newav', 'time', 'secretwars', 'doom'].map(b => ({ b })) },
   { id: 'g-drake', name: 'Get into Spider-Man', who: 'Comic Drake', video: 'Where to Start Reading Spider-Man!', url: 'https://www.youtube.com/watch?v=1l7KLvhzgl0',
@@ -127,6 +129,23 @@ P1.guides = [
     items: [{ b: 'allstar' }, { b: 'redson' }, { b: 'tomorrow' }, { b: 'kingdom' }] },
   { id: 'g-dare', name: 'Get into Daredevil', who: 'Maddogg Comics', video: 'Where To Start: Daredevil', url: 'https://www.youtube.com/watch?v=k1WQuqY29_g',
     items: [{ b: 'ddmiller' }, { b: 'fear' }, { b: 'yellow' }, { b: 'guardian' }, { b: 'zdarsky', note: 'The video covers the whole run. This is where it starts.' }, { b: 'daredevil', note: 'The video covers the whole run. This is where it starts.' }, { b: 'endofdays' }, { b: 'ddbendis', note: 'The video covers the whole run. This is its first big story.' }] },
+];
+
+// Where to read a book free, legally, from its publisher. Each link was opened and its pages checked on December 31, 2026.
+// adult: the page asks if you're over 18 first.
+const image = (page, adult) => ({ what: 'Issue #1', at: 'Image Comics', url: `https://imagecomics.com/read/${page}`, adult });
+const webtoon = (page, no) => ({ what: 'Episodes', at: 'WEBTOON', url: `https://www.webtoons.com/en/${page}/list?title_no=${no}` });
+P1.free = {
+  invincible: image('invincible', true), papergirls: image('paper-girls'), saga: image('saga', true), walking: image('the-walking-dead', true), descender: image('descender', true), spawn: image('spawn'), monstress: image('monstress', true),
+  panther: webtoon('graphic-novel/black-panther-a-nation-under-our-feet', 9681), squirrel: webtoon('graphic-novel/the-unbeatable-squirrel-girl', 9293), zdarsky: webtoon('super-hero/daredevil', 10004), avworld: webtoon('graphic-novel/avengers', 8478),
+};
+// Free series we don't have as books.
+P1.freeMore = [
+  { id: 'wayne', name: 'Batman: Wayne Family Adventures', line: 'Batman tries to be a dad to a houseful of sidekicks. Short, funny and easy to start.', ...webtoon('slice-of-life/batman-wayne-family-adventures', 3180) },
+  { id: 'jeff', name: 'Jeff the Land Shark', line: 'A baby shark with legs, straight from Marvel Rivals.', ...webtoon('super-hero/jeff-the-land-shark', 10560) },
+  { id: 'milesmorales', name: 'Miles Morales: Spider-Man', line: 'Miles’s later adventures, by Saladin Ahmed.', ...webtoon('super-hero/miles-morales-spider-man', 10008) },
+  { id: 'loki', name: 'Loki: Agent of Asgard', line: 'Loki runs secret missions for Asgard and tries to be better than his reputation.', ...webtoon('super-hero/loki-agent-of-asgard', 10753) },
+  { id: 'ultx', name: 'Ultimate X-Men', line: 'Peach Momoko’s X-Men: a teenage girl in Japan finds out she has powers.', ...webtoon('super-hero/ultimate-x-men', 10112) },
 ];
 
 // What the home page features. Change this when the next big film or show arrives.

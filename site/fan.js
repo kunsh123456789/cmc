@@ -3,6 +3,12 @@ globalThis.P1 = globalThis.P1 || {};
 
 // Editor's notes, shown in a caption box. One thing worth looking for or knowing, with no spoilers for the book.
 P1.eds = {
+  jeff: 'Gurihiru, who draws Jeff, is two people: Sasaki and Kawano. They work under one name.',
+  magik: 'Illyana is Colossus’s little sister. She was pulled into Limbo as a child and came back years older, moments later.',
+  peni: 'Gerard Way of My Chemical Romance wrote the Peni story. Spider-Gwen makes her first appearance in here too, in #2.',
+  cloak: 'Cloak and Dagger first turned up in a Spider-Man comic, Spectacular Spider-Man #64. This is the first series of their own.',
+  luna: 'Luna Snow started in a mobile game, Marvel Future Fight, before she was ever in a comic.',
+  angela: 'Angela began in Spawn #9 in 1993, as a character by Neil Gaiman. Marvel brought her over twenty years later.',
   miles: 'Miles first appeared in Ultimate Fallout #4 in 2011. Collectors now pay far more for that one issue than you’ll pay for this whole book.',
   msmarvel: 'Read the backgrounds. Adrian Alphona hides jokes on signs, food packets and shopfronts all the way through.',
   runaways: 'Adrian Alphona drew this ten years before Ms. Marvel. Read them side by side to see how much his art loosened up.',
@@ -116,6 +122,7 @@ P1.eds = {
 // Which issues each book holds. A number is the first issue; a list spells out every one; false means we only show a count.
 // Books that aren't here start at issue 1.
 P1.starts = {
+  jeff: false,
   yearone: 404, batwoman: 854, hush: 608, mirror: 871, phoenix: 129, newx: 114, nightwing: 78, ddbendis: 26, planethulk: 92,
   asm: ['Amazing Fantasy #15', ...Array.from({ length: 10 }, (_, i) => `#${i + 1}`)],
   dofp: ['#138', '#139', '#140', '#141', '#142', '#143', 'Annual #4'],
@@ -124,11 +131,16 @@ P1.starts = {
   housex: ['House #1', 'Powers #1', 'House #2', 'Powers #2', 'Powers #3', 'House #3', 'House #4', 'Powers #4', 'House #5', 'Powers #5', 'House #6', 'Powers #6'],
   time: false, redhood: false, astonishing: false,
 };
-P1.holds = { asm: 'Amazing Fantasy #15 and Amazing Spider-Man (1963) #1–10', dofp: 'Uncanny X-Men (1963) #138–143 and Annual #4', oldlogan: 'Wolverine (2003) #66–72 and Giant-Size Old Man Logan #1',
+P1.holds = { jeff: 'It’s Jeff #1, It’s Jeff: Jeff-Verse #1 and Venom War: It’s Jeff #1', asm: 'Amazing Fantasy #15 and Amazing Spider-Man (1963) #1–10', dofp: 'Uncanny X-Men (1963) #138–143 and Annual #4', oldlogan: 'Wolverine (2003) #66–72 and Giant-Size Old Man Logan #1',
   tomorrow: 'Superman (1939) #423 and Action Comics (1938) #583', housex: 'House of X #1–6 and Powers of X #1–6 (2019)', astonishing: 'Astonishing X-Men (2004) #1–24 and Giant-Size #1' };
 
 // One line about the people with more than one book here.
 P1.makers = {
+  'Kieron Gillen': 'He was a music and games critic first, and it shows: his gods and monsters are all very aware of their own legend.',
+  'Gerard Way': 'He sang for My Chemical Romance and wrote The Umbrella Academy. Peni Parker is his and Jake Wyatt’s creation.',
+  'Jason Latour': 'He wrote the first Spider-Gwen story, with Robbi Rodriguez drawing. She was so popular that she got her own series within months.',
+  'Gurihiru': 'Two artists, Sasaki and Kawano, who work as one. Their pages are bright, round and easy to read at any age.',
+  'Greg Pak': 'He wrote Planet Hulk, and he has brought a lot of Asian heroes to the front of Marvel’s books.',
   'Brian Michael Bendis': 'People in his comics talk like people do: over each other, and at the worst moment.',
   'Brian K. Vaughan': 'He writes last pages that make it impossible to stop. Clear your evening.',
   'Adrian Alphona': 'Loose, odd and full of tiny jokes. Always check the background.',

@@ -309,3 +309,30 @@ test('comic mode is kept, and only a real true turns it on', () => {
   assert.equal(P.restore(JSON.stringify({ v: 1, comic: true })).comic, true);
   assert.equal(P.restore(JSON.stringify({ v: 1, comic: 'yes' })).comic, false);
 });
+
+test('following: counted from what people share, never from anyone you hid', () => {
+  const ana = P.fresh(), ben = P.fresh(), cat = P.fresh();
+  try {
+    ben.following = { 'u:ana': 5, 'u:cat': 6, 'u:gone': 7 }; cat.following = { 'u:ana': 8 }; ana.following = { 'u:ben': 9 };
+    const docs = [['u:ana', P.publicOf(ana)], ['u:ben', P.publicOf(ben)], ['u:cat', P.publicOf(cat)]];
+    P.me = 'u:ana'; P.setPeople(ana, docs);
+    assert.deepEqual(P.followersOf(ana).sort(), ['u:ben', 'u:cat']);
+    assert.deepEqual(P.followingOf(ana), ['u:ben']);
+    assert.deepEqual(P.followingOf(ana, 'u:ben').sort(), ['u:ana', 'u:cat']);
+    assert.deepEqual(P.followersOf(ana, 'u:ben'), ['u:ana']);
+    assert.deepEqual(P.followersOf(ana, 'u:cat'), ['u:ben']);
+    assert.equal(P.feed(ana).filter(e => e.kind === 'fan').length, 2);
+    assert.equal(P.unseen(ana), 2);
+    ana.hidden = ['u:cat']; P.setPeople(ana, docs);
+    assert.deepEqual(P.followersOf(ana), ['u:ben']);
+    assert.deepEqual(P.restore(JSON.stringify(ana)).following, { 'u:ben': 9 });
+    assert.deepEqual(P.restore(JSON.stringify({ v: 1, following: { '<b>': 1, ok: 'x', fine: 2 } })).following, { fine: 2 });
+  } finally { P.me = null; P.setPeople(P.fresh(), []); }
+});
+
+test('every free read is a real book on the list, with a publisher link', () => {
+  const ids = P.booksIn(P.list(P.fresh(), 'g-free'));
+  assert.deepEqual([...ids].sort(), Object.keys(P.free).sort());
+  for (const x of [...Object.values(P.free), ...P.freeMore]) assert.match(x.url, /^https:\/\/(imagecomics\.com\/read|www\.webtoons\.com\/en)\//);
+  assert.equal(P.booksIn(P.list(P.fresh(), 'g-rivals')).length, 11);
+});
