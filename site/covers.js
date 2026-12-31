@@ -11,6 +11,7 @@ P1.photos = Object.fromEntries([
   'ddmiller', 'fear', 'yellow', 'guardian', 'zdarsky', 'ddbendis', 'astonishing', 'housex', 'wolverine', 'panther',
   'bookofdoom', 'sw84', 'newav', 'time', 'secretwars', 'doom', 'avworld', 'ff', 'fullcircle', 'defenders', 'jessica',
   'ironfist', 'phoenix', 'dofp', 'jl', 'flash', 'titans', 'nightwing', 'radiant', 'spawn', 'walking', 'hellboy',
+  'absbat', 'birthright', 'capmarvel', 'children', 'civil', 'darkknight', 'deadpool', 'descender', 'farsector', 'frontier', 'gauntlet', 'godloves', 'gotg', 'harleen', 'hulk', 'identity', 'locke', 'marvels', 'mirror', 'monstress', 'newx', 'oath', 'oldlogan', 'once', 'papergirls', 'planethulk', 'redhood', 'ronin', 'smashes', 'squirrel', 'truth', 'ultimates', 'whiteknight',
   'winter', 'moonknight', 'wonder', 'hush', 'joke', 'extremis', 'lantern',
 ].map(id => [id, `covers/${id}.jpg`]));
 P1.wrap = ['spencer'];

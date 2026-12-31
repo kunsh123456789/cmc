@@ -13,6 +13,7 @@ const OPEN_LIBRARY = {
   bookofdoom: 536360, sw84: 536175, newav: 8459928, time: 12575200, secretwars: 8460133, doom: 13857149, avworld: 8459958, ff: 8812887,
   defenders: 14571742, jessica: 12186679, ironfist: 1464868, phoenix: 536343, jl: 15270947, flash: 12996351, titans: 798818,
   nightwing: 12649586, radiant: 14553230, spawn: 7770912, walking: 844763, hellboy: 6327883,
+  absbat: 15113626, birthright: 748915, capmarvel: 8460057, children: 12705637, civil: 536325, darkknight: 798170, deadpool: 12179087, descender: 12649533, farsector: 12788841, frontier: 15271587, gauntlet: 536403, godloves: 2626170, gotg: 8459457, harleen: 12649860, hulk: 8813267, identity: 749089, locke: 6671226, marvels: 950586, mirror: 12903997, monstress: 8746080, newx: 535573, oath: 1464808, oldlogan: 8459439, once: 10840859, papergirls: 10456615, planethulk: 1464815, redhood: 14822258, ronin: 12410259, smashes: 15270250, squirrel: 8460109, truth: 10833148, ultimates: 950581, whiteknight: 15270265,
 };
 const url = Object.fromEntries(Object.entries(OPEN_LIBRARY).map(([k, id]) => [k, `https://covers.openlibrary.org/b/id/${id}-L.jpg?default=false`]));
 url.umbrella = 'https://covers.openlibrary.org/b/isbn/9781593079789-L.jpg?default=false';

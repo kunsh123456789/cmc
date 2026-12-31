@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['data', 'library', 'covers', 'engine', 'art']) require(`../site/${f}.js`);
+for (const f of ['data', 'library', 'more', 'covers', 'engine', 'art']) require(`../site/${f}.js`);
 const P = globalThis.P1;
 const start = (...picks) => { const s = P.fresh(); s.picks = picks; P.startPath(s); return s; };
 
@@ -117,14 +117,14 @@ test('search finds characters by any name, however it is typed', () => {
   for (const q of ['spiderman', 'Spider-Man', 'spider man', 'peter parker', 'SPIDEY']) assert.ok(P.search(s, q).people.includes('spiderman'), q);
   assert.equal(P.search(s, 'xmen').people[0], 'xmen');
   assert.equal(P.search(s, 'tchalla').people[0], 'panther');
-  assert.ok(P.search(s, 'gillen').books.length === 0 && P.search(s, 'kirkman').books.includes('invincible'));
+  assert.ok(P.search(s, 'zzgillen').books.length === 0 && P.search(s, 'kirkman').books.includes('invincible'));
   assert.ok(P.search(s, 'doomsday').lists.includes('g-doom'));
-  assert.deepEqual(P.search(s, '  -- '), { people: [], books: [], lists: [] });
+  assert.deepEqual(P.search(s, '  -- '), { people: [], books: [], lists: [], screens: [] });
 });
 
 test('a pasted video description becomes a list', () => {
-  const got = P.readPaste(`My top Batman comics!\nSubscribe: https://example.com\n0:00 Intro\n0:45 - Batman: Year One by Frank Miller\n3:10 The Long Halloween\n5:00 Batman Hush\n6:30 Batman: White Knight\n8:00 Outro`);
-  assert.deepEqual(got, [{ b: 'yearone' }, { t: 'The Long Halloween' }, { b: 'hush' }, { t: 'Batman: White Knight' }].map((x, i) => i === 1 ? { b: 'halloween' } : x));
+  const got = P.readPaste(`My top Batman comics!\nSubscribe: https://example.com\n0:00 Intro\n0:45 - Batman: Year One by Frank Miller\n3:10 The Long Halloween\n5:00 Batman Hush\n6:30 Batman: Earth One\n8:00 Outro`);
+  assert.deepEqual(got, [{ b: 'yearone' }, { t: 'The Long Halloween' }, { b: 'hush' }, { t: 'Batman: Earth One' }].map((x, i) => i === 1 ? { b: 'halloween' } : x));
   assert.deepEqual(P.readPaste('1. Saga\n2. All-Star Superman\n3. Clone Saga'), [{ b: 'saga' }, { b: 'allstar' }, { t: 'Clone Saga' }]);
   assert.deepEqual(P.readPaste('Kingdom Come by Waid and Ross\nSuperman: Red Son\nSuperman: Red Son'), [{ b: 'kingdom' }, { b: 'redson' }]);
   assert.equal(P.matchBook("Amazing Spider-Man: Kraven's Last Hunt"), null);
@@ -177,14 +177,95 @@ test('comments stay locked with the reviews, and can be added, deleted and saved
   assert.ok(P.comment(s, 'l:g-doom', 'x'.repeat(400)));
   assert.equal(P.comments(s, key).at(-1).text, 'Same here');
   const back = P.restore(JSON.stringify({ ...s, notes: { ...s.notes, 'r:msmarvel:maya': [{ text: 'locked' }], 'l:nope': [{ text: 'x' }], 'r:miles:me': [null, { text: 4 }] } }));
-  assert.deepEqual(Object.keys(back.notes).sort(), ['l:g-doom', key]);
+  assert.equal(P.comments(back, 'r:msmarvel:maya'), null);
+  assert.equal(back.notes['r:miles:me'], undefined);
   assert.equal(back.notes['l:g-doom'][0].text.length, 300);
   P.uncomment(back, key, 0);
   assert.equal(P.comments(back, key).length, n);
-  for (const bad of ['', 'r', 'r:miles', 'r:miles:zzz', 'r:__proto__:me', 'l:g-doom:x', 'r:miles:maya:x']) assert.equal(P.comments(back, bad), null, bad);
+  for (const bad of ['', 'r', 'r:miles', 'r:miles:zzz', 'r:__proto__:me', 'l:g-doom:x', 'r:miles:maya:x', 'c:msmarvel:1', 'c:miles:0', 'c:miles:99']) assert.equal(P.comments(back, bad), null, bad);
   for (const k of Object.keys(P.notes)) {
     const [kind, id, who] = k.split(':');
     assert.ok(kind === 'l' ? P.list(s, id) : P.reviews[id].some(r => r[0] === who), k);
     for (const [f] of P.notes[k]) assert.ok(P.friends[f], k);
   }
+});
+
+test('every comic can be found by mood, and screen pages and orders name real books', () => {
+  const all = Object.keys(P.books), moods = Object.values(P.moods);
+  for (const id of all) assert.ok(moods.some(m => m.books.includes(id)), id);
+  for (const m of moods) for (const id of m.books) assert.ok(P.books[id], id);
+  for (const t of P.onScreen) for (const [id, w, why] of t.recs) assert.ok(P.books[id] && w && why, t.id);
+  assert.equal(new Set(P.onScreen.map(t => t.id)).size, P.onScreen.length);
+  const part = (k, o) => assert.equal(Object.keys(o).reduce((n, v) => n + P.filter(all, { [k]: v }).length, 0), all.length, k);
+  part('length', P.lengths); part('age', P.ages); part('kind', P.kinds);
+  assert.deepEqual(P.filter(['saga', 'redson'], { kind: 'whole' }), ['redson']);
+  for (const id of all) { const l = P.similar(id); assert.ok(l.length >= 3 && !l.includes(id), id); }
+  assert.ok(P.similar('halloween').includes('hush'));
+});
+
+test('issue chat opens as you read', () => {
+  const s = start('spiderverse');
+  s.progress.miles = 2;
+  assert.deepEqual(['c:miles:1', 'c:miles:2', 'c:miles:3'].map(k => P.canTalk(s, k)), [true, true, false]);
+});
+
+test('streak counts weeks in a row, and an unfinished week does not break it', () => {
+  const s = P.fresh(), day = 864e5, monday = new Date(2026, 11, 28, 12).getTime();
+  assert.equal(P.week(monday), P.week(monday + 6 * day)); assert.notEqual(P.week(monday), P.week(monday - day));
+  P.log(s, monday - 14 * day); P.log(s, monday - 7 * day); P.log(s, monday - 6 * day);
+  assert.equal(P.streak(s, monday), 2);
+  P.log(s, monday); assert.equal(P.streak(s, monday), 3);
+  assert.equal(P.streak(s, monday + 21 * day), 0);
+});
+
+test('a Goodreads export brings in the right books', () => {
+  const s = P.fresh();
+  const r = P.readExport(s, 'Title,Author,My Rating,Date Read,Exclusive Shelf,My Review\r\n"Saga, Volume 1 (Saga, #1)",BKV,5,2024/03/01,read,"Loved it, ""truly""<br/>yes"\n"Saga, Volume 2",BKV,4,,read,\nBatman: Year One,FM,0,,read,\nWatchmen,AM,0,,to-read,\nEmma,JA,5,,read,\n');
+  assert.deepEqual(r.rated.map(x => [x.id, x.stars, x.line]), [['saga', 5, 'Loved it, "truly" yes']]);
+  assert.deepEqual([r.unrated, r.want, r.missed], [['yearone'], ['watchmen'], 2]);
+  P.bringIn(s, r);
+  assert.equal(new Date(s.done.saga.at).getFullYear(), 2024);
+  assert.equal(s.lists.length, 2);
+  assert.equal(P.readExport(s, 'nothing here'), null);
+});
+
+test('two real people see each other, and only what they should', () => {
+  const ana = P.fresh(), ben = P.fresh(), as = (id, s, docs) => { P.me = id; P.setPeople(s, docs); };
+  try {
+    ana.me.name = 'Ana'; ben.me.name = '<b>Ben';
+    P.finish(ana, 'saga', 5, 'Ana line', 1000, 'Long one', true);
+    const l = P.makeList(ana, { name: 'Ana list', items: [{ b: 'saga' }] });
+    P.me = 'u:ana'; const A = P.publicOf(ana);
+    assert.ok(!JSON.stringify(A).includes('photo'));
+    as('u:ben', ben, [['u:ana', A], ['u:ben', {}]]);
+    assert.deepEqual(Object.keys(P.friends), ['u:ana']);
+    assert.ok(!JSON.stringify(P.reviewsFor(ben, 'saga')).includes('Ana line'));
+    P.finish(ben, 'saga', 3, 'ok', 2000);
+    assert.equal(P.reviewsFor(ben, 'saga').items[0].more, 'Long one');
+    const lid = `u:ana~${l.id}`;
+    assert.ok(P.comment(ben, 'r:saga:u:ana', 'Nice', 3000)); assert.ok(P.comment(ben, 'l:' + lid, 'Good list', 3001));
+    P.like(ben, 'r:saga:u:ana', 3002); ben.adds[lid] = [{ b: 'hush', at: 3003 }]; ben.along.hush = 'u:ana'; ben.asked.hush = 3004;
+    const B = P.publicOf(P.restore(JSON.stringify(ben)));
+    as('u:ana', ana, [['u:ben', B]]);
+    assert.deepEqual(P.comments(ana, 'r:saga:me').map(x => x.text), ['Nice']);
+    assert.deepEqual(P.comments(ana, 'l:' + l.id).map(x => x.text), ['Good list']);
+    assert.equal(P.likes(ana, P.global('r:saga:me')), 1);
+    assert.deepEqual(P.suggested(ana, l), [{ friend: 'u:ben', b: 'hush' }]);
+    assert.deepEqual(P.feed(ana).filter(e => e.you).map(e => e.kind), ['along', 'suggest', 'like', 'talk', 'talk']);
+    assert.equal(P.unseen(ana), 5); ana.seen = 4000; assert.equal(P.unseen(ana), 0);
+    // Junk from someone else must not break the page.
+    for (const bad of [null, 5, 'x', { done: 'x', lists: [null, { id: 'l1', items: [{ b: '__proto__' }] }], notes: { a: 1 }, likes: { x: 'y' }, adds: { a: [null] }, along: [1], color: 'red;}' }]) { P.setPeople(ana, [['z', bad]]); P.feed(ana); assert.ok(P.inks.includes(P.friends.z.color)); }
+    ana.hidden = ['u:ben'];
+    assert.equal(P.setPeople(ana, [['u:ben', B]]), false);
+    assert.ok(P.friends.maya);
+  } finally { P.me = null; P.setPeople(P.fresh(), []); }
+});
+
+test('merging two devices keeps books, lists and likes from both', () => {
+  const a = start('superman'), b = P.fresh();
+  P.finish(a, 'allstar', 5, 'a', 10); a.at = 5; b.at = 9;
+  P.finish(b, 'saga', 4, 'b', 20); b.faves = ['hush'];
+  const m = P.merge(a, b);
+  assert.deepEqual(Object.keys(m.done).sort(), ['allstar', 'saga']);
+  assert.deepEqual([m.faves, m.path], [['hush'], 'cosmic']);
 });
