@@ -133,26 +133,37 @@ P1.guides = [
 
 // Where to read a book free, legally, from its publisher. Each link was opened and its pages checked on December 31, 2026.
 // adult: the page asks if you're over 18 first.
-const image = (page, adult) => ({ what: 'Issue #1', at: 'Image Comics', url: `https://imagecomics.com/read/${page}`, adult });
-const webtoon = (page, no) => ({ what: 'Episodes', at: 'WEBTOON', url: `https://www.webtoons.com/en/${page}/list?title_no=${no}` });
+const image = (page, adult) => ({ what: 'Issue #1', first: 'issue #1', at: 'Image Comics', url: `https://imagecomics.com/read/${page}`, adult });
+// url opens the first page of episode 1. rest is the list of every episode.
+const webtoon = (page, no, ep = 'episode-1') => ({ what: 'Episodes', first: 'episode 1', at: 'WEBTOON', url: `https://www.webtoons.com/en/${page}/${ep}/viewer?title_no=${no}&episode_no=1`, rest: `https://www.webtoons.com/en/${page}/list?title_no=${no}` });
 P1.free = {
   invincible: image('invincible', true), papergirls: image('paper-girls'), saga: image('saga', true), walking: image('the-walking-dead', true), descender: image('descender', true), spawn: image('spawn'), monstress: image('monstress', true),
   panther: webtoon('graphic-novel/black-panther-a-nation-under-our-feet', 9681), squirrel: webtoon('graphic-novel/the-unbeatable-squirrel-girl', 9293), zdarsky: webtoon('super-hero/daredevil', 10004), avworld: webtoon('graphic-novel/avengers', 8478),
 };
 // Free series we don't have as books.
 P1.freeMore = [
-  { id: 'wayne', name: 'Batman: Wayne Family Adventures', line: 'Batman tries to be a dad to a houseful of sidekicks. Short, funny and easy to start.', ...webtoon('slice-of-life/batman-wayne-family-adventures', 3180) },
+  { id: 'wayne', name: 'Batman: Wayne Family Adventures', line: 'Batman tries to be a dad to a houseful of sidekicks. Short, funny and easy to start.', ...webtoon('slice-of-life/batman-wayne-family-adventures', 3180, 'ep-1-moving-in') },
   { id: 'jeff', name: 'Jeff the Land Shark', line: 'A baby shark with legs, straight from Marvel Rivals.', ...webtoon('super-hero/jeff-the-land-shark', 10560) },
   { id: 'milesmorales', name: 'Miles Morales: Spider-Man', line: 'Miles’s later adventures, by Saladin Ahmed.', ...webtoon('super-hero/miles-morales-spider-man', 10008) },
   { id: 'loki', name: 'Loki: Agent of Asgard', line: 'Loki runs secret missions for Asgard and tries to be better than his reputation.', ...webtoon('super-hero/loki-agent-of-asgard', 10753) },
   { id: 'ultx', name: 'Ultimate X-Men', line: 'Peach Momoko’s X-Men: a teenage girl in Japan finds out she has powers.', ...webtoon('super-hero/ultimate-x-men', 10112) },
 ];
 
+// The free comics at the top of Home, in order, with one line each. An id is a book in P1.free, or a series in P1.freeMore.
+P1.freeTop = [
+  ['panther', 'T’Challa is king of Wakanda, and his own people are turning on him.'],
+  ['milesmorales', 'Miles is balancing school, family and saving Brooklyn.'],
+  ['jeff', 'A baby shark with legs, straight from Marvel Rivals.'],
+  ['wayne', 'Batman tries to be a dad to a houseful of sidekicks.'],
+  ['invincible', 'Mark finally gets powers like his dad, the strongest hero on Earth.'],
+  ['squirrel', 'She talks to squirrels, starts college and beats villains nobody else can.'],
+  ['papergirls', 'Four girls on a paper round in 1988 ride into a war between time travelers.'],
+  ['zdarsky', 'One bad night as Daredevil, and now the police want him.'],
+];
+
 // What the home page features. Change this when the next big film or show arrives.
 P1.now = { list: 'g-doom', label: 'In theaters now', title: 'Avengers: Doomsday' };
 
-// The covers in the opening pile on the welcome page.
-P1.slides = ['supergirl', 'halloween', 'secretwars', 'saga', 'wolverine', 'miles', 'owls', 'phoenix'];
 // Round pictures for characters: [cover, how far down to look].
 P1.faces = {
   batman: ['absbat', 7], xmen: ['newx', 24], spiderman: ['ultimate', 17], superman: ['allstar', 24], daredevil: ['zdarsky', 12], wonderwoman: ['wonder', 20],

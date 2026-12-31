@@ -341,3 +341,11 @@ test('every book has a real cover, with a source to fetch it from', () => {
   const sources = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/covers.json'), 'utf8'));
   assert.deepEqual(Object.keys(P.books).filter(id => !P.photos[id] || !sources[id]), []);
 });
+
+test('the free comics on Home open straight on page one', () => {
+  for (const [id, line] of P.freeTop) {
+    const x = P.free[id] ?? P.freeMore.find(f => f.id === id);
+    assert.ok(x && line, id);
+    assert.match(x.url, /imagecomics\.com\/read\/|viewer\?title_no=\d+&episode_no=1$/, id);
+  }
+});

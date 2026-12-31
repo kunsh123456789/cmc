@@ -66,37 +66,53 @@
   const all = (href, text = 'See all') => `<a class="link" href="${href}">${text}</a>`;
   const strip = (ids, make) => `<div class="shelf rowof">${ids.map(make).join('')}</div>`;
   // New visitors start reading a list from the book they tap. Readers open the book.
-  const row = (list, fresh, pre) => strip(P.booksIn(P.list(s, list)), id => fresh ? `<button class="tile" data-act="begin" data-list="${list}" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span></button>` : tile(id, s.done[id] ? `<span class="under">${stars(s.done[id].stars)}</span>` : '', pre));
+  const row = (list, fresh, pre) => strip(P.booksIn(P.list(s, list)), id => fresh ? `<button class="tile" data-act="begin" data-list="${list}" data-id="${id}">${P.cover(id)}${P.free[id] ? '<span class="tag">Free</span>' : ''}<span class="name">${P.books[id].title}</span></button>` : tile(id, s.done[id] ? `<span class="under">${stars(s.done[id].stars)}</span>` : '', pre));
   const starters = fresh => sec('Great first comics', row('g-start', fresh, 's'), { sub: 'No homework needed for any of these.', link: fresh ? '' : all('#list/g-start'), arrows: true });
   const doom = () => P.booksIn(P.list(s, P.now.list));
 
-  const welcomeView = () => { const covers = P.slides; return `<section class="hero welcome">${glows(covers)}<div class="wide2"><div><h1 tabindex="-1">You know the heroes. Read your first comic.</h1>
-      <p class="lede">Tell us the films, shows and games you love. We’ll match you with one comic to start, and show you how to get it.</p>
-      <button class="btn go" data-act="picks">Find my comic</button></div>${pile(covers)}</div>${pause()}</section>
+  // The free comic at the top of Home. It changes by itself until you touch it.
+  const freeOne = id => ({ id, ...P.free[id] ?? P.freeMore.find(x => x.id === id), book: !!P.free[id] });
+  const freeName = x => x.book ? P.books[x.id].title : x.name;
+  const freeCover = (x, size = '') => x.book ? P.cover(x.id, size) : `<span class="cover real ${size}" aria-hidden="true"><img src="covers/${size ? 'big/' : ''}free-${x.id}.jpg" alt=""></span>`;
+  // For someone new to the app, the first free comic is one that matches what they picked, or haven't read yet.
+  const freePick = () => { const ids = P.freeTop.map(x => x[0]), liked = P.titles.filter(t => s.picks.includes(t.id)).flatMap(t => t.recs.map(r => r[0])); return ui.free ??= ids.find(id => liked.includes(id) && !s.done[id]) ?? ids.find(id => !s.done[id] || !P.free[id]); };
+  const readFree = (x, cls = 'btn go', text = `Read ${x.first} free`) => `<a class="${cls}" href="${x.url}" ${x.book ? `data-free="${x.id}"` : ''} aria-label="${text}: ${freeName(x)}, on ${x.at}">${text}</a>`;
+  const freeText = x => `<h2>${freeName(x)}</h2><p>${P.freeTop.find(t => t[0] === x.id)[1]}</p>${readFree(x)}<p class="small">Opens on ${x.at}. ${x.adult ? 'It asks if you’re over 18 first.' : 'No account needed.'}</p>`;
+  const freeArt = x => `<a class="big" href="${x.url}" ${x.book ? `data-free="${x.id}"` : ''} tabindex="-1" aria-hidden="true">${freeCover(x, 'large')}</a>`;
+  const freeHero = (h1, bars = '', extra = '') => { const x = freeOne(freePick()); return `<section class="hero free" id="free"><div class="glow">${freeCover(x)}</div>${bars}<div class="wide2"><div><h1 tabindex="-1">${h1}</h1><div class="pickfree">${freeText(x)}</div>
+      <div class="thumbs" role="group" aria-label="Free comics">${P.freeTop.map(([id]) => { const f = freeOne(id); return `<button data-act="showfree" data-id="${id}" aria-pressed="${id === x.id}" aria-label="${freeName(f)}">${freeCover(f)}</button>`; }).join('')}</div>
+      <div class="row left">${extra}<a class="link" href="#list/g-free">All ${Object.keys(P.free).length + P.freeMore.length} free comics</a>${pause()}</div></div><div class="freeart">${freeArt(x)}</div></div></section>`; };
+  const showFree = id => { const x = freeOne(ui.free = id), box = $('#free'); $('.pickfree').innerHTML = freeText(x); $('.freeart').innerHTML = freeArt(x); box.querySelector('.glow').innerHTML = freeCover(x); for (const b of box.querySelectorAll('.thumbs button')) b.setAttribute('aria-pressed', b.dataset.id === id); };
+  setInterval(() => { if (ui.still || ui.held || document.hidden || !$('#free')) return; const ids = P.freeTop.map(x => x[0]); showFree(ids[(ids.indexOf(ui.free) + 1) % ids.length]); }, 7000);
+  for (const e of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(e, x => { if (x.target.closest?.('#free .wide2') && x.target.tagName !== 'H1') ui.held = true; });
+
+  const welcomeView = () => `${freeHero('Read your first comic free, right now')}
     <div class="page">
+      <section class="sec want"><h2>Want one picked for you?</h2><p>Tell us the films, shows and games you love. We’ll match you with one comic to start.</p><button class="btn" data-act="picks">Find my comic</button></section>
       ${sec(`The comics behind ${P.now.title}`, row(P.now.list, true, 'd'), { sub: `${P.now.label}. Here’s what led up to it, in order.` })}
       <section class="sec feature match" aria-labelledby="tryname"><div><h2 id="tryname">Which one did you love?</h2>
         <div class="chips" role="group" aria-labelledby="tryname">${TRY.map(k => `<button class="chip" id="try-${k}" data-act="try" data-id="${k}" aria-pressed="${ui.try === k}">${P.titles.find(t => t.id === k).name}</button>`).join('')}</div></div>
         <div id="match" aria-live="polite">${match()}</div></section>
       ${starters(true)}
-      <section class="sec"><h2>How it works</h2><ol class="how"><li><b>Say what you love</b>Pick a few films, shows or games.</li><li><b>Get one comic</b>One good match, why we chose it, and what to know first.</li><li><b>Find a copy</b>Your library, an app or a comic shop, with the exact book to ask for.</li><li><b>Keep going</b>Track issues, leave a review, and we’ll line up the next one.</li></ol></section>
-      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers and logos belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div>`; };
+      <section class="sec"><h2>How it works</h2><ol class="how"><li><b>Say what you love</b>Pick a few films, shows or games.</li><li><b>Get one comic</b>One good match, why we chose it, and what to know first.</li><li><b>Read it</b>Free online when the publisher allows it. If not, your library, an app or a comic shop.</li><li><b>Keep going</b>Track issues, leave a review, and we’ll line up the next one.</li></ol></section>
+      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers and logos belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div>`;
 
   /* ---------- home, for readers ---------- */
   const homeView = () => {
-    const now = P.current(s), b = P.books[now], n = s.progress[now] ?? 0, step = now && P.stepOf(s, now), going = step === 'reading';
+    const now = P.current(s);
     const next = s.order.filter(id => id !== now && !s.done[id]);
     const news = Object.keys(P.friends).flatMap(f => Object.keys(P.reviews).filter(id => !s.done[id] && id !== now && P.reviews[id].some(r => r[0] === f)).slice(0, 2).map(id => [f, id])).filter(([, id], i, l) => l.findIndex(x => x[1] === id) === i).slice(0, 6);
-    const hero = now ? `<section class="hero"><div class="glow">${P.art(now)}</div><div class="wide2"><div><p class="kick">${going ? 'You’re reading' : 'Your next comic'}</p><h1 tabindex="-1">${b.title}</h1>
-        ${going && b.issues > 1 ? `<div class="meter"><div class="bar"><i style="width:${n / b.issues * 100}%"></i></div><span>${n} of ${b.issues} issues</span></div>` : `<p class="lede">${b.fits ?? P.reason(s, now).text}</p>`}
-        <a class="btn go" href="#read">${going ? 'Keep reading' : 'See the book'}</a></div><a class="big" href="#read" tabindex="-1" aria-hidden="true">${P.cover(now, 'large')}</a></div></section>`
-      : `<section class="hero"><div class="glow">${P.art(s.order.at(-1))}</div><div class="wide2"><div><h1 tabindex="-1">You finished ${esc(P.track(s).name)}</h1>${P.anyLeft(s) ? '<button class="btn go" data-act="newpath">Start another path</button>' : '<a class="btn go" href="#path">Browse comics</a>'}</div></div></section>`;
+    // What you're reading stays one tap away, above the free comics.
+    const also = Object.keys(s.step).filter(id => id !== now && P.books[id] && !s.done[id] && s.step[id] === 'reading').slice(-1);
+    const bar = id => { const n = s.progress[id] ?? 0, k = P.books[id], on = P.stepOf(s, id) === 'reading'; return `<div class="nowbar"><span class="mini">${P.cover(id)}</span><div><p class="small">${on ? 'You’re reading' : 'Your next comic'}</p><b>${k.title}</b>${on && k.issues > 1 ? `<div class="bar" role="img" aria-label="${n} of ${k.issues} issues read"><i style="width:${n / k.issues * 100}%"></i></div>` : ''}</div>${id === now ? `<a class="btn" href="#read">${on ? 'Keep reading' : 'See the book'}</a>` : `<button class="btn" data-act="goto" data-id="${id}">Keep reading</button>`}</div>`; };
+    const bars = `<div class="nowbars">${now ? bar(now) : `<div class="nowbar"><div><b>You finished ${esc(P.track(s).name)}</b></div>${P.anyLeft(s) ? '<button class="btn" data-act="newpath">Start another path</button>' : '<a class="btn" href="#path">Browse comics</a>'}</div>`}${also.map(bar).join('')}</div>`;
+    const hero = freeHero('Free to read right now', bars);
     return `${hero}<div class="page">
       ${next.length ? sec('Up next', strip(next, id => tile(id, '', 'n')), { sub: `${esc(P.track(s).name)}${P.paths[s.path] ? '' : `, ${P.progressOf(s, s.path).read} of ${P.progressOf(s, s.path).total} read`}`, link: all(P.paths[s.path] ? '#path' : '#list/' + encodeURIComponent(s.path), P.paths[s.path] ? 'Browse more' : 'See the list') }) : ''}
       ${P.underway(s).some(id => id !== s.path) ? sec('Lists you’ve begun', rows(P.underway(s).slice(0, 4)), { link: all('#lists', 'All lists') }) : ''}
       ${news.length ? sec('Friends have read', strip(news, ([f, id]) => tile(id, `<span class="by">${face(f)}${who(f)}</span>`, 'f')), { link: all('#friends', 'See activity') }) : ''}
       <section class="sec feature">${glows(doom())}<div><p class="kick">${P.now.label}</p><h2>The comics behind ${P.now.title}</h2><p>${plural(doom().length, 'book')} that led up to it, in order.</p><a class="btn" href="#list/${P.now.list}">See the reading order</a></div>${pile(doom())}${pause()}</section>
-      ${freebies()}${starters()}${shopTalk()}</div>`;
+      ${starters()}${shopTalk()}</div>`;
   };
 
   /* ---------- picking ---------- */
@@ -107,7 +123,6 @@
       <div class="dock"><button class="btn go" id="find" data-act="find">Find my comic</button><button class="link" data-act="cancelpicks">${s.path ? 'Keep my current path' : 'Back'}</button></div></section>`;
   const countPicks = () => { $('#find').disabled = !s.picks.length; $('#find').textContent = s.picks.length ? 'Find my comic' : 'Pick at least one'; };
 
-  const freebies = () => sec('Free to read online', strip(P.list(s, 'g-free').items.map(i => i.b), id => tile(id, `<span class="under">${P.free[id].what} on ${P.free[id].at.replace(' Comics', '')}</span>`, 'z')), { sub: 'Start today without paying. All from the publishers themselves.', link: all('#list/g-free', 'See the list'), arrows: true });
 
   /* ---------- a fan's touch ---------- */
   // A caption box, lettered like the ones in printed comics. Issue numbers get the bold italics a letterer would give them.
@@ -129,7 +144,7 @@
   const screen = (id, on, body, after = '') => { const b = P.books[id]; return `<article class="book"><div class="glow">${P.art(id)}</div>
     <div class="cols"><div class="poster">${P.cover(id, 'large')}</div><div class="head">${s.done[id] && ui.form ? '<button class="link back" data-act="noform">Back</button>' : crumb(id)}<h1 tabindex="-1">${b.title}</h1><p class="small">${b.edition}. ${byline(b)}.</p>${tools(id)}</div><div class="body">${steps(id, on)}${body}</div></div>${after}</article>`; };
   // A cover that opens its book. Finished books show your stars underneath.
-  const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span>${under}</button>`;
+  const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}${P.free[id] ? '<span class="tag">Free</span>' : ''}<span class="name">${P.books[id].title}</span>${under}</button>`;
 
   const meet = (id, b) => {
     const why = P.reason(s, id), same = P.startedWith(id), now = P.current(s), first = P.paths[s.path] && !s.order.some(x => s.done[x]);
@@ -138,8 +153,8 @@
       ${ed(P.eds[id])}
       <dl class="facts"><div><dt>${P.holding(id) ? 'Collects' : 'Length'}</dt><dd>${P.holding(id)?.replaceAll('–', '\u2060–\u2060') ?? b.len ?? (b.issues > 1 ? `${b.issues} issues` : 'One graphic novel')}${P.holding(id) ? `<span class="small">${b.issues} issues</span>` : ''}</dd></div><div><dt>Suits</dt><dd>${b.age}</dd></div><div><dt>Know first</dt><dd>${b.before}</dd></div></dl>
       ${same.length ? `<p class="who">${same.map(face).join('')}<span>${names(same)} started here too</span></p>` : ''}
-      <div class="acts"><button class="btn go" data-act="to" data-step="get" data-id="${id}">Get this book</button>
-      <button class="btn" data-act="form">I’ve already read it</button>${canSkip ? `<button class="link" data-act="skip">${first ? 'Suggest another' : 'Save for later'}</button>` : ''}</div>`, alike(id));
+      <div class="acts">${P.free[id] ? readFree(freeOne(id)) : ''}<button class="btn${P.free[id] ? '' : ' go'}" data-act="to" data-step="get" data-id="${id}">${P.free[id] ? 'Get the whole book' : 'Get this book'}</button>
+      <button class="${P.free[id] ? 'link' : 'btn'}" data-act="form">I’ve already read it</button>${canSkip ? `<button class="link" data-act="skip">${first ? 'Suggest another' : 'Save for later'}</button>` : ''}</div>`, alike(id));
   };
 
   const DIGITAL = {
@@ -149,7 +164,7 @@
   const ways = (b, free) => {
     const d = DIGITAL[b.pub], range = b.issues > 1 && !/issues/.test(b.find) ? (d ? `, issues 1 to ${b.issues}` : `, ${b.edition.toLowerCase()}`) : '';
     return [
-      ...free ? [['free', 'Read it free', `${free.what} on ${free.at}`, `${free.what === 'Episodes' ? 'Marvel posts this one in free episodes, made to scroll on a phone.' : `${free.at} gives away the first issue. Read it here, then decide if you want the rest.`}${free.adult ? ' The page asks if you’re over 18 first.' : ''}`, `Read on ${free.at}`, free.url]] : [],
+      ...free ? [['free', 'Read it free', `${free.what} on ${free.at}`, `${free.rest ? 'Marvel posts this one in free episodes, made to scroll on a phone.' : `${free.at} gives away the first issue. Read it here, then decide if you want the rest.`}${free.adult ? ' The page asks if you’re over 18 first.' : ''}`, `Read ${free.first} free`, free.url]] : [],
       ['library', 'Borrow it', 'Free with a library card', 'Search hoopla, or ask your library for the printed book.', 'Search hoopla', `https://www.hoopladigital.com/search?q=${encodeURIComponent(b.title)}`, ['Find it in a library near you', `https://search.worldcat.org/search?q=${encodeURIComponent(b.title)}`]],
       ['digital', d ? 'Subscribe' : 'Buy it digitally', d ? d[0] : 'Kindle store', `${d ? d[2] : `${b.pub} books aren’t in the Marvel or DC subscriptions.`} Look for <b>${b.find}</b>${range}.`, d ? `Open ${d[0]}` : 'Open the Kindle store', d ? d[1] : `https://www.amazon.com/s?k=${encodeURIComponent(b.title + ' ' + b.edition)}&i=digital-text`],
       ['shop', 'Buy it in print', 'From a comic shop', `Ask for <b>${b.title}</b>, ${b.edition}. Most shops can order it.`, 'Find a comic shop', 'https://www.comicshoplocator.com/', ['Or order from Bookshop.org', `https://bookshop.org/search?keywords=${encodeURIComponent(b.title + ' ' + b.edition)}`]],
@@ -170,6 +185,7 @@
       ${one ? `<p class="why">${b.len ? 'This is one big book.' : 'This is one complete story.'} Come back when you’ve finished it.</p>` : `<div class="issues"><p class="why">${all ? 'That’s every issue.' : n ? `${n} of ${b.issues} issues read` : `${b.issues} issues to read`}</p>${b.issues <= 14 && P.issueNo(id, 1) ? `<div class="dots" role="img" aria-label="${n} of ${b.issues} issues read">${Array.from({ length: b.issues }, (_, i) => `<i class="${i < n ? 'on' : ''}">${P.issueNo(id, i + 1)}</i>`).join('')}</div>` : `<div class="bar" role="img" aria-label="${n} of ${b.issues} issues read"><i style="width:${n / b.issues * 100}%"></i></div>`}</div>`}
       <div class="acts">${one || all ? '<button class="btn go" id="next" data-act="form">I finished it</button>' : `<button class="btn go" id="next" data-act="step" data-n="1" data-id="${id}">I’ve read ${P.issueNo(id, n + 1) ?? `issue ${n + 1}`}</button>`}
       ${one || all ? '' : '<button class="btn" data-act="form">I finished it</button>'}${n ? `<button class="link" data-act="step" data-n="-1" data-id="${id}">Undo</button>` : ''}</div>
+      ${P.free[id] && !all ? `<div class="row left">${n ? P.free[id].rest ? `<a class="soft" href="${P.free[id].rest}">More free episodes on WEBTOON</a>` : `<button class="soft" data-act="to" data-step="get" data-id="${id}">That was the free issue. Get the rest</button>` : readFree(freeOne(id), 'soft', `Open ${P.free[id].first}`)}</div>` : ''}
       ${buddy}
       ${n && !one ? `<div class="chat">${talk(`c:${id}:${n}`, P.issueNo(id, n) ?? `issue ${n}`, `Add a note about ${P.issueNo(id, n) ?? `issue ${n}`}`)}</div>` : ''}
       ${by.length ? `<p class="small">${and(by.map(esc))} reviewed this. You can read ${by.length > 1 ? 'their reviews' : 'the review'} once you finish.</p>` : ''}`);
@@ -548,6 +564,7 @@
     newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     fave: (d, el) => { const i = s.faves.indexOf(d.id); i < 0 ? s.faves.unshift(d.id) : s.faves.splice(i, 1); el.setAttribute('aria-pressed', i < 0); save(); say(i < 0 ? 'Added to your favorites.' : 'Removed from your favorites.'); },
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+    showfree: d => { ui.held = true; showFree(d.id); },
     pause: () => { ui.still = !ui.still; draw('#pause'); },
     begin: d => { P.follow(s, d.list, d.id); clear(); save(); go('read'); },
     comic: () => { s.comic = !s.comic; save(); draw('#comic'); say(s.comic ? 'Comic mode is on' : 'Comic mode is off'); },
@@ -657,6 +674,9 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('#nav a')) ui.q = '';
+    // Opening a free comic also puts it on your page, so it's waiting when you come back. The link itself opens as usual.
+    const free = e.target.closest('a[data-free]')?.dataset.free;
+    if (free && !s.done[free]) { if (!s.path) P.follow(s, 'g-free', free); s.step[free] = 'reading'; save(); setTimeout(() => draw(), 600); return; }
     const el = e.target.closest('[data-act]');
     // Tapping Read while already there returns to your current book.
     if (!el) { if (e.target.closest('a[href="#read"]') && view() === 'read' && s.path) { clear(); draw('h1'); } return; }

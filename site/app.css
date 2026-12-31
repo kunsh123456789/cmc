@@ -129,7 +129,30 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:40px;max-
 .big .cover{box-shadow:0 30px 60px #000b;transition:transform .3s}
 .big:hover .cover{transform:scale(1.02)}
 .meter{display:grid;gap:10px;width:min(360px,100%);font-weight:500}
-.welcome .wide2{min-height:620px;grid-template-columns:minmax(0,1fr) 480px}
+/* free comics, at the top of Home */
+.free .wide2{min-height:540px;grid-template-columns:minmax(0,1fr) auto;padding-block:32px 56px}
+.free .glow .cover{position:absolute;inset:0;aspect-ratio:auto;background:none}
+.free .big{width:330px}
+.pickfree{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:176px}
+.pickfree h2{font-size:24px}
+.pickfree .btn{min-height:56px;padding:14px 36px;border-radius:28px;font-size:19px}
+.pickfree .small{color:#ECE9FC}
+.thumbs{display:flex;gap:10px;width:100%;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+.thumbs button{flex:0 0 58px;border-radius:4px;opacity:.65;transition:opacity .2s}
+.thumbs button:hover,.thumbs button[aria-pressed=true]{opacity:1}
+.thumbs button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.nowbars{position:relative;z-index:7;max-width:calc(var(--wide) + 2*var(--gap));margin:20px auto 0;padding-inline:var(--gap);display:grid;gap:10px}
+.nowbar{display:flex;align-items:center;gap:16px;padding:10px 16px 10px 10px;border-radius:14px;background:#100F26b3}
+.nowbar>div{flex:1;min-width:0}
+.nowbar b{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowbar .bar{margin-top:6px;max-width:260px}
+.nowbar .btn{flex:none;margin:0;min-height:44px;padding:8px 20px}
+.mini{flex:none;width:44px}
+.tile{position:relative}
+.tag{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:12px;background:#fff;color:#100F26;font-size:13px;font-weight:700;line-height:20px;box-shadow:0 2px 8px #0006}
+.want{align-items:flex-start}
+.free .pause{position:static;margin:0}
+
 .pile{position:relative;height:440px;width:480px}
 .pile img{position:absolute;left:0;top:0;height:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px;box-shadow:0 24px 50px #000a;transition:transform .9s cubic-bezier(.3,.8,.3,1),opacity .7s,filter .9s;opacity:0;transform:translateX(230px) scale(.6)}
 .pile .at0{opacity:1;transform:none;z-index:4}
@@ -443,7 +466,6 @@ label.btn{align-self:flex-start}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:959px){
-  .welcome .wide2{grid-template-columns:minmax(0,1fr) 340px;gap:32px;min-height:520px}
   .pile{height:320px;width:340px}
   .pile .at1{transform:translateX(86px) scale(.86)}
   .pile .at2{transform:translateX(152px) scale(.74)}
@@ -480,10 +502,15 @@ label.btn{align-self:flex-start}
   .big{width:190px}
   .meter{width:100%}
   .hero>.glow::after{background:linear-gradient(0deg,#100F26 8%,#100F2659 70%,#100F2680)}
-  .welcome .pile{height:300px;width:280px}
-  .welcome .pile .at1{transform:translateX(56px) scale(.86)}
-  .welcome .pile .at2{transform:translateX(104px) scale(.74)}
-  .welcome .pause{top:64px;right:12px;bottom:auto}
+  .free .wide2{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:16px 28px;gap:16px}
+  .free .big{width:150px}
+  .pickfree{align-items:stretch;min-height:0}
+  .thumbs button{flex-basis:46px}
+  .nowbars{margin-top:10px}
+  .nowbar{gap:12px;padding-right:10px}
+  .nowbar .btn{padding:8px 14px;font-size:15px}
+  .mini{width:32px}
+  .free .row.left{justify-content:center}
   .shelf.rowof{gap:14px}
   .shelf.rowof>*{flex-basis:128px;width:128px}
   .shelf{grid-template-columns:repeat(3,1fr);gap:20px 12px}
@@ -722,3 +749,11 @@ label.btn{align-self:flex-start}
   .brands .marvel img{width:86px}
 }
 @media(prefers-reduced-motion:reduce){.comic .turn{animation:none}}
+
+.comic .nowbar{border-radius:0;border:2.5px solid #fff;background:#000}
+.comic .nowbars{padding-inline:40px;margin-top:24px}
+.comic .tag{border-radius:0;border:2px solid #111;background:var(--yellow)}
+.comic .thumbs .cover{box-shadow:none;border-radius:0}
+@media(max-width:699px){.comic .nowbars{padding-inline:16px;margin-top:14px}}
+@media(max-width:699px){.comic .nowbar .small{display:none}.comic .nowbar .btn{padding-inline:12px;font-size:14px}}
+@media(max-width:359px),(max-height:700px) and (max-width:699px){.free:has(.nowbar) .big{width:84px}.free:has(.nowbar) h1{font-size:28px}.free .big{width:120px}.free .pickfree h2{font-size:20px}}
