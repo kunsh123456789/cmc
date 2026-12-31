@@ -67,6 +67,9 @@
   const strip = (ids, make) => `<div class="shelf rowof">${ids.map(make).join('')}</div>`;
   // New visitors start reading a list from the book they tap. Readers open the book.
   const row = (list, fresh, pre) => strip(P.booksIn(P.list(s, list)), id => fresh ? `<button class="tile" data-act="begin" data-list="${list}" data-id="${id}">${P.cover(id)}${P.free[id] ? '<span class="tag">Free</span>' : ''}<span class="name">${P.books[id].title}</span></button>` : tile(id, s.done[id] ? `<span class="under">${stars(s.done[id].stars)}</span>` : '', pre));
+  const wallGo = () => `<button class="wallgo" id="wallgo" data-act="wall"><span aria-hidden="true">${['yearone', 'lifestory', 'absbat'].map(id => `<i style="${P.wall.tiny(id)}"></i>`).join('')}</span>See every comic</button>`;
+  // A strip of the wall, drifting by. Tap any cover and the whole wall opens around it.
+  const wallStrip = () => `<section class="drift ${ui.still ? 'stopped' : ''}" aria-labelledby="drifth"><div class="lanes" aria-hidden="true"><div class="tilt">${P.wall.strip()}</div></div><div class="say2"><h2 id="drifth">${Object.keys(P.books).length} comics,<br>one giant wall</h2>${wallGo()}</div>${pause()}</section>`;
   const starters = fresh => sec('Great first comics', row('g-start', fresh, 's'), { sub: 'No homework needed for any of these.', link: fresh ? '' : all('#list/g-start'), arrows: true });
   const doom = () => P.booksIn(P.list(s, P.now.list));
 
@@ -88,7 +91,7 @@
   setInterval(() => { if (ui.still || ui.held || document.hidden || !$('#free')) return; const ids = P.freeTop.map(x => x[0]); showFree(ids[(ids.indexOf(ui.free) + 1) % ids.length]); }, 7000);
   for (const e of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(e, x => { if (x.target.closest?.('#free .wide2') && x.target.tagName !== 'H1') ui.held = true; });
 
-  const welcomeView = () => `${freeHero('Read your first comic free, right now')}
+  const welcomeView = () => `${freeHero('Read your first comic free, right now')}${wallStrip()}
     <div class="page">
       <section class="sec want"><h2>Want one picked for you?</h2><p>Tell us the films, shows and games you love. We’ll match you with one comic to start.</p><button class="btn" data-act="picks">Find my comic</button></section>
       ${sec(`The comics behind ${P.now.title}`, row(P.now.list, true, 'd'), { sub: `${P.now.label}. Here’s what led up to it, in order.` })}
@@ -109,7 +112,7 @@
     const bar = id => { const n = s.progress[id] ?? 0, k = P.books[id], on = P.stepOf(s, id) === 'reading'; return `<div class="nowbar"><span class="mini">${P.cover(id)}</span><div><p class="small">${on ? 'You’re reading' : 'Your next comic'}</p><b>${k.title}</b>${on && k.issues > 1 ? `<div class="bar" role="img" aria-label="${n} of ${k.issues} issues read"><i style="width:${n / k.issues * 100}%"></i></div>` : ''}</div>${id === now ? `<a class="btn" href="#read">${on ? 'Keep reading' : 'See the book'}</a>` : `<button class="btn" data-act="goto" data-id="${id}">Keep reading</button>`}</div>`; };
     const bars = `<div class="nowbars">${now ? bar(now) : `<div class="nowbar"><div><b>You finished ${esc(P.track(s).name)}</b></div>${P.anyLeft(s) ? '<button class="btn" data-act="newpath">Start another path</button>' : '<a class="btn" href="#path">Browse comics</a>'}</div>`}${also.map(bar).join('')}</div>`;
     const hero = freeHero('Free to read right now', bars);
-    return `${hero}<div class="page">
+    return `${hero}${wallStrip()}<div class="page">
       ${next.length ? sec('Up next', strip(next, id => tile(id, '', 'n')), { sub: `${esc(P.track(s).name)}${P.paths[s.path] ? '' : `, ${P.progressOf(s, s.path).read} of ${P.progressOf(s, s.path).total} read`}`, link: all(P.paths[s.path] ? '#path' : '#list/' + encodeURIComponent(s.path), P.paths[s.path] ? 'Browse more' : 'See the list') }) : ''}
       ${P.underway(s).some(id => id !== s.path) ? sec('Lists you’ve begun', rows(P.underway(s).slice(0, 4)), { link: all('#lists', 'All lists') }) : ''}
       ${news.length ? sec('Friends have read', strip(news, ([f, id]) => tile(id, `<span class="by">${face(f)}${who(f)}</span>`, 'f')), { link: all('#friends', 'See activity') }) : ''}
@@ -251,7 +254,7 @@
   const FILTERS = [['mood', 'Mood', () => Object.fromEntries(Object.entries(P.moods).map(([k, m]) => [k, m.name]))], ['length', 'Length', () => P.lengths], ['age', 'Age', () => P.ages], ['kind', 'Kind', () => P.kinds]];
   const sifted = () => { const ids = P.filter(Object.keys(P.books), ui.filter); return ids.length ? `<h2>${plural(ids.length, 'comic')}</h2>${shelf(ids, 'grid')}` : '<p>Nothing matches all of those. Try taking one off.</p>'; };
   const filters = () => { const n = Object.values(ui.filter).filter(Boolean).length; return `${ui.filters ? `<div class="sift">${FILTERS.map(([k, name, o]) => `<label>${name}<select id="f-${k}" data-filter="${k}"><option value="">Any</option>${Object.entries(o()).map(([v, n]) => `<option value="${v}" ${ui.filter[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}${n ? '<button class="link" data-act="nofilter">Clear filters</button>' : ''}</div>` : ''}`; };
-  const pathView = () => `<section class="page"><div class="top"><h1 tabindex="-1">Browse</h1><button class="wallgo" id="wallgo" data-act="wall"><span aria-hidden="true">${['yearone', 'lifestory', 'absbat'].map(id => `<i style="${P.wall.tiny(id)}"></i>`).join('')}</span>See every comic</button></div>
+  const pathView = () => `<section class="page"><div class="top"><h1 tabindex="-1">Browse</h1>${wallGo()}</div>
       <div role="search" class="finder"><label class="hidden" for="q">Search characters, comics and lists</label><input type="search" id="q" placeholder="Search a character, comic or writer" autocomplete="off" value="${esc(ui.q)}"><button class="soft" id="filters" data-act="filters" aria-expanded="${ui.filters}">${icon('sift')}Filters${Object.values(ui.filter).filter(Boolean).length ? ` (${Object.values(ui.filter).filter(Boolean).length})` : ''}</button></div>${filters()}
       <p class="hidden" role="status" id="count"></p><div id="results" class="stack">${under()}</div></section>`;
   const wallView = () => '<h1 tabindex="-1" class="hidden">Every comic</h1>';
@@ -528,17 +531,26 @@
     }
     for (const a of document.querySelectorAll('#nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     $('#main').innerHTML = welcome ? welcomeView() : starting ? startView() : VIEWS[v](...args());
+    // Closing the wall puts you back where you were on the page underneath.
+    const back = ui.at !== undefined && v === ui.under && focus === 'h1' ? ui.at : null;
+    if (v !== 'wall') ui.at = undefined;
     // The wall lies over the page and looks after itself, so a redraw underneath doesn't disturb it.
-    if (v === 'wall' && !starting) { P.wall.open(ui.from); ui.from = null; focus = null; } else P.wall.close();
+    if (v === 'wall' && !ui.picking) { P.wall.open(ui.from, { shut: ui.under ?? 'path', pick: wallPick }); ui.from = null; focus = null; } else P.wall.close();
     const news = starting ? 0 : P.unseen(s);
     $('#badge').hidden = !news || v === 'friends'; $('#badge').textContent = news > 9 ? '9+' : news; $('#badge').setAttribute('aria-label', `, ${news} new`);
     $('#mine').innerHTML = face();
     // Opening Friends marks its news as seen. The lines stay highlighted until you leave.
     if (v !== 'friends') ui.seen = null; else if (!starting && news) { ui.seen ??= s.seen; s.seen = Date.now(); save(); }
+    if (back !== null) { $('#wallgo')?.focus({ preventScroll: true }); scrollTo(0, back); return; }
     if (welcome) return focus === 'h1' ? ($('h1').focus({ preventScroll: true }), scrollTo(0, 0)) : undefined;
     if (starting) countPicks();
     else if ($('#card')) drawCard().catch(() => { if ($('#card')) $('#card').innerHTML = `<p>${esc(yearText())}</p>`; });
     if (focus) { $(focus)?.focus({ preventScroll: focus === 'h1' }); if (focus === 'h1') scrollTo(0, 0); }
+  };
+  // Someone new who picks a comic from the wall starts on a list that has it, with that comic first.
+  const wallPick = id => {
+    if (!s.path) { const l = P.guides.find(g => P.booksIn(g).includes(id)); P.follow(s, l?.id ?? 'g-popular', id); save(); }
+    ui.under = 'path'; ui.at = undefined; location.hash = 'read/' + id;
   };
   const go = v => { if (location.hash === '#' + v || (v === 'home' && !location.hash)) draw('h1'); else location.hash = v; };
   const clear = () => Object.assign(ui, { all: false, open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, dead: null, talk: null, note: '', more: false, spoil: null, name: null, sure: null });
@@ -570,10 +582,10 @@
     goto: d => { clear(); go('read/' + d.id); },
     newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     fave: (d, el) => { const i = s.faves.indexOf(d.id); i < 0 ? s.faves.unshift(d.id) : s.faves.splice(i, 1); el.setAttribute('aria-pressed', i < 0); save(); say(i < 0 ? 'Added to your favorites.' : 'Removed from your favorites.'); },
-    wall: (d, el) => { const r = el.querySelector('span').getBoundingClientRect(); ui.from = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; go('wall'); },
+    wall: (d, el) => { const r = (el.querySelector('span') ?? el).getBoundingClientRect(); ui.from = { x: r.x + r.width / 2, y: r.y + r.height / 2, id: d.id }; ui.under = view(); ui.at = scrollY; go('wall'); },
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
     showfree: d => { ui.held = true; showFree(d.id); },
-    pause: () => { ui.still = !ui.still; draw('#pause'); },
+    pause: (d, el) => { const all = () => [...document.querySelectorAll('.pause')], i = all().indexOf(el); ui.still = !ui.still; draw(); all()[i]?.focus({ preventScroll: true }); },
     begin: d => { P.follow(s, d.list, d.id); clear(); save(); go('read'); },
     comic: () => { s.comic = !s.comic; save(); draw('#comic'); say(s.comic ? 'Comic mode is on' : 'Comic mode is off'); },
     beginlist: d => { if (!P.follow(s, d.id)) return; clear(); save(); draw('#progress'); say('List begun. Your progress shows here and on Home.'); },

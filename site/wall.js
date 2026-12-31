@@ -38,7 +38,11 @@
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const warmUp = () => { if (warm) return; warm = true; for (let i = 0; i * P.sheets.cols * P.sheets.rows < P.sheets.ids.length; i++) new Image().src = `covers/wall-${i}.webp`; };
 
-  const open = from => {
+  // The strip of moving covers on Home. Neighbouring rows glide opposite ways, picking up where they were after a redraw.
+  const strip = () => { const S = P.sheets.strip; return [0, 1, 2, 3, 4].map(r => { const secs = 70 + r * 9, one = S.slice(r * 15, r * 15 + 15).map((id, c) => `<i data-act="wall" data-id="${id}" style="background-position:${spot(r * 15 + c, 15, 5)}"></i>`).join(''); return `<div class="lane" style="animation-duration:${secs}s;animation-delay:-${(performance.now() / 1000 % secs).toFixed(2)}s">${one.repeat(3)}</div>`; }).join(''); };
+
+  // from: where the covers fly out of, and maybe which cover to land on. does.pick(id) opens a comic; does.shut is where Close goes.
+  const open = (from, does) => {
     if (el) return;
     warmUp();
     const ids = P.sheets.ids.filter(id => P.books[id]);
@@ -46,7 +50,7 @@
     el = document.createElement('div');
     el.className = 'wall';
     el.innerHTML = `<div class="stage" tabindex="0" role="group" aria-label="Every comic, side by side. Use the arrow keys to move, Enter to open a comic and Escape to close." aria-describedby="wallname"><div class="plane"></div></div>
-      <a class="shut" href="#path"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</a><p class="wallname" id="wallname" role="status"></p>`;
+      <a class="shut" href="#${does.shut}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</a><p class="wallname" id="wallname" role="status"></p>`;
     document.body.append(el);
     document.documentElement.classList.add('walled');
     const under = [...document.body.children].filter(x => x !== el && !x.inert && !/^(SCRIPT|NOSCRIPT)$/.test(x.tagName));
@@ -103,11 +107,10 @@
     const leave = t => {
       if (gone) return;
       gone = true;
-      const to = '#read/' + t.id;
-      if (still()) { location.hash = to; return; }
+      if (still()) { does.pick(t.id); return; }
       t.style.zIndex = 9999;
       for (const o of tiles.values()) if (o !== t) o.animate({ opacity: [1, .15] }, { duration: 240, fill: 'forwards' });
-      t.animate({ transform: [getComputedStyle(t).transform, `translate(${w / 2 - ((t.c + .5) * W - x)}px,${h / 2 - ((t.r + .5) * H - y)}px) scale(${Math.min(3, h * .7 / H)})`] }, { duration: 280, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished.then(() => { location.hash = to; }, () => {});
+      t.animate({ transform: [getComputedStyle(t).transform, `translate(${w / 2 - ((t.c + .5) * W - x)}px,${h / 2 - ((t.r + .5) * H - y)}px) scale(${Math.min(3, h * .7 / H)})`] }, { duration: 280, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished.then(() => does.pick(t.id), () => {});
     };
 
     stage.addEventListener('dragstart', e => e.preventDefault());
@@ -138,7 +141,7 @@
       e.preventDefault(); leave(t);
     });
     const keys = e => {
-      if (e.key === 'Escape') { e.preventDefault(); location.hash = 'path'; return; }
+      if (e.key === 'Escape') { e.preventDefault(); location.hash = does.shut; return; }
       const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (e.target.closest?.('.shut')) return;
       if (e.key === 'Enter' && pick) { e.preventDefault(); leave(tiles.get(pick.c + ',' + pick.r)); return; }
@@ -154,6 +157,7 @@
 
     measure();
     const back = last && !from;
+    if (from?.id) { let near = Infinity; for (let r = -12; r <= 12; r++) for (let c = -15; c <= 15; c++) if (cover(c, r) === from.id && Math.hypot(c, r * 1.5) < near) { near = Math.hypot(c, r * 1.5); last = { cx: c + .5, cy: r + .5 }; } }
     x = (last ? last.cx : .5) * W - w / 2; y = (last ? last.cy : .5) * H - h / 2;
     tell(null); lay(); stage.focus({ preventScroll: true });
     if (still()) return;
@@ -182,5 +186,5 @@
     old.inert = true; old.animate({ opacity: [1, 0], transform: ['none', 'scale(1.06)'] }, { duration: 200, easing: 'ease-out' }).finished.finally(() => old.remove());
   };
 
-  P.wall = { open, close, warmUp, plan, bestStep, tiny };
+  P.wall = { open, close, strip, warmUp, plan, bestStep, tiny };
 }
