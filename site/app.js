@@ -217,7 +217,8 @@
         : more ? `<p>You’ve read all of ${esc(P.track(s).name)}.</p><button class="btn go" data-act="newpath">Start another path</button>` : '<p>You’ve read every path we have.</p>'}</div>`, alike(id));
   };
 
-  const shown = () => ui.open ?? P.current(s) ?? s.order.at(-1);
+  // Each book has its own address, #read/<id>. Plain #read is the book you're on now.
+  const shown = () => (view() === 'read' && args()[0]) || (ui.open ?? P.current(s) ?? s.order.at(-1));
   const readView = () => { const id = shown(), b = P.books[id]; return ui.form ? form(id, b) : { meet, get, reading, done: finished }[P.stepOf(s, id)](id, b); };
 
   /* ---------- comics ---------- */
@@ -508,7 +509,7 @@
   const VIEWS = { home: homeView, read: readView, path: pathView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
   const tidy = x => { try { return decodeURIComponent(x); } catch { return ''; } };
   const known = id => !id || Object.hasOwn(P.friends, tidy(id));
-  const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id) };
+  const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id), read: id => !id || Object.hasOwn(P.books, id) };
   const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
   const args = () => location.hash.slice(1).split('/').slice(1);
   const view = () => { const v = location.hash.slice(1).split('/')[0]; return !Object.hasOwn(VIEWS, v) ? 'home' : NEEDS[v] && !NEEDS[v](args()[0] ?? '') ? TAB[v] : v; };
@@ -550,8 +551,8 @@
     meet: () => { ui.way = null; to(shown(), 'meet'); },
     toget: () => to(shown(), 'get'),
     way: d => { ui.way = ui.way === d.way ? null : d.way; draw('#way-' + d.way); },
-    now: () => { clear(); draw('h1'); },
-    skip: () => { delete s.step[P.current(s)]; P.skip(s); clear(); save(); draw('h1'); },
+    now: () => { clear(); go('read'); },
+    skip: () => { delete s.step[P.current(s)]; P.skip(s); clear(); save(); view() === 'read' ? go('read') : draw('h1'); },
     step: d => { const max = P.books[d.id].issues; s.progress[d.id] = Math.min(max, Math.max(0, (s.progress[d.id] ?? 0) + Number(d.n))); s.step[d.id] = 'reading'; if (d.n > 0) P.log(s); ui.talk = null; save(); draw('#next'); },
     form: () => { ui.form = true; ui.error = ''; draw('h1'); },
     noform: () => { ui.form = false; ui.error = ''; draw('h1'); },
@@ -561,7 +562,7 @@
     like: d => { const on = P.like(s, d.key); save(); draw('#like-' + CSS.escape(d.key.replace(/[^\w-]/g, '-'))); say(on ? 'Liked.' : 'Like removed.', true); },
     talk: d => { ui.talk = ui.talk === d.key ? null : d.key; ui.note = ''; ui.error = ''; draw('#' + talkId(d.key)); },
     unnote: d => { P.uncomment(s, d.key, Number(d.i)); save(); draw('#note'); say('Comment deleted.', true); },
-    goto: d => { ui.jump = d.id; go('read'); },
+    goto: d => { clear(); go('read/' + d.id); },
     newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     fave: (d, el) => { const i = s.faves.indexOf(d.id); i < 0 ? s.faves.unshift(d.id) : s.faves.splice(i, 1); el.setAttribute('aria-pressed', i < 0); save(); say(i < 0 ? 'Added to your favorites.' : 'Removed from your favorites.'); },
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
@@ -680,7 +681,7 @@
     if (free && !s.done[free]) { if (!s.path) P.follow(s, 'g-free', free); s.step[free] = 'reading'; save(); setTimeout(() => draw(), 600); return; }
     const el = e.target.closest('[data-act]');
     // Tapping Read while already there returns to your current book.
-    if (!el) { if (e.target.closest('a[href="#read"]') && view() === 'read' && s.path) { clear(); draw('h1'); } return; }
+    if (!el) { if (e.target.closest('a[href="#read"]') && location.hash === '#read' && s.path) { clear(); draw('h1'); } return; }
     if (el.tagName === 'A') e.preventDefault();
     acts[el.dataset.act](el.dataset, el);
   });
@@ -705,7 +706,7 @@
     clear(); ui.open = id;
     save(); draw('h1'); say(isNew ? 'Review saved. Friends’ reviews are unlocked.' : 'Review saved.', true);
   });
-  addEventListener('hashchange', () => { if (!location.hash.startsWith('#edit') && !location.hash.startsWith('#newlist')) { ui.prof = null; ui.paste = null; } ui.q2 = ''; ui.slot = null; clear(); ui.open = ui.jump ?? null; ui.jump = null; draw('h1'); });
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#edit') && !location.hash.startsWith('#newlist')) { ui.prof = null; ui.paste = null; } ui.q2 = ''; ui.slot = null; clear(); draw('h1'); });
 
   draw();
 
