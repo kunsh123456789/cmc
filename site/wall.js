@@ -77,7 +77,7 @@
     };
     // The covers near the pointer swell, like a magnifying glass passing over them.
     const swell = () => {
-      const reach = W * 2.3, most = touch ? .8 : 1;
+      const reach = W * 1.9, most = .3;
       let top = null, near = Infinity;
       for (const t of tiles.values()) {
         const dx = (t.c + .5) * W - x - lens.x, dy = (t.r + .5) * H - y - lens.y, d = Math.hypot(dx, dy / 1.25), f = Math.max(0, 1 - d / reach), s = 1 + most * lens.on * f * f * (3 - 2 * f);
