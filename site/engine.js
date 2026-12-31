@@ -208,11 +208,11 @@ globalThis.P1 = globalThis.P1 || {};
   P.likes = (s, key) => P.likers(key).length + (s.likes[key] ? 1 : 0);
 
   /* ----- real people ----- */
-  // Until someone real is here, the sample friends stand in.
-  const sample = { friends: P.friends, reviews: P.reviews, notes: P.notes };
-  P.sample = sample; P.me = null; P.shared = [];
+  // What was here before anyone joined: nobody, except in the tests.
+  const before = { friends: P.friends, reviews: P.reviews, notes: P.notes };
+  P.me = null; P.shared = [];
   P.bytes = x => new TextEncoder().encode(JSON.stringify(x)).length;
-  // What everyone else can see of you. Never includes your photo, drafts, likes of samples or what you've hidden.
+  // What everyone else can see of you. Never includes your photo, drafts, what you've hidden.
   P.publicOf = s => {
     const done = Object.fromEntries(Object.entries(s.done).sort((a, b) => b[1].at - a[1].at).slice(0, 300));
     const out = { v: 1, name: s.me.name, bio: s.me.bio, color: s.me.color, top: s.top, faves: s.faves.slice(0, 200), done, progress: s.progress, along: s.along, asked: s.asked,
@@ -229,7 +229,7 @@ globalThis.P1 = globalThis.P1 || {};
   // docs: [id, data] for everyone who joined. Hidden people disappear along with all they wrote.
   P.setPeople = (s, docs, blocked = []) => {
     const others = docs.filter(([id]) => id !== P.me && !blocked.includes(id) && !s.hidden.includes(id) && /^[\w\-.~:@+]{1,200}$/.test(id));
-    if (!others.length) { Object.assign(P, sample); P.shared = []; return false; }
+    if (!others.length) { Object.assign(P, before); P.shared = []; return false; }
     P.friends = Object.fromEntries(others.map(([id, d]) => [id, P.person(d)]));
     P.reviews = {}; P.notes = {}; P.shared = [];
     for (const [f, x] of Object.entries(P.friends)) {

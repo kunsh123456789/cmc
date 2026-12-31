@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Splash Page</title>
-<meta name="claude:search" content="An app that finds superhero film, show and game fans their first comic. It goes one screen at a time: pick what you love, meet one comic, get it, read it, review it. A welcome page shows how it works. Deep indigo pages with yellow, pink and cyan, and colourful poster-style covers, five-book paths, star ratings, spoiler-locked friend reviews, character search, lists you make yourself, reading orders taken from YouTube videos, pages for films, shows and games, filters by mood and length, friends with real shared reviews, comments, likes and an activity feed, reading goals and streaks, Goodreads import, and a profile you can edit with a top four, favorites, a diary, stats and a year card. Similar in style to Letterboxd, for comics.">
-<meta name="theme-color" content="#14132E">
+<meta name="claude:search" content="An app that finds superhero film, show and game fans their first comic. It goes one screen at a time: pick what you love, meet one comic, get it, read it, review it. A welcome page shows how it works. Deep indigo pages lit by the colours of real comic covers, five-book paths, star ratings, spoiler-locked friend reviews, character search, lists you make yourself, reading orders taken from YouTube videos, pages for films, shows and games, filters by mood and length, friends with real shared reviews, comments, likes and an activity feed, reading goals and streaks, Goodreads import, and a profile you can edit with a top four, favorites, a diary, stats and a year card. Similar in style to Letterboxd, for comics.">
+<meta name="theme-color" content="#100F26">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFD60A' d='M4 0h24v32H4z'/%3E%3Cpath fill='%23FF5C9E' d='m16 4 2.7 6.4 6.5-2.6-2.6 6.5L29 17l-6.4 2.7 2.6 6.5-6.5-2.6L16 30l-2.7-6.4-6.5 2.6 2.6-6.5L3 17l6.4-2.7-2.6-6.5 6.5 2.6z'/%3E%3Ccircle cx='16' cy='17' r='3.4' fill='%2314132E'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
@@ -14,12 +14,11 @@
 <header>
   <a class="logo" href="#home"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="#FFD60A" d="M4 0h24v32H4z"/><path fill="#FF5C9E" d="m16 4 2.7 6.4 6.5-2.6-2.6 6.5L29 17l-6.4 2.7 2.6 6.5-6.5-2.6L16 30l-2.7-6.4-6.5 2.6 2.6-6.5L3 17l6.4-2.7-2.6-6.5 6.5 2.6z"/><circle cx="16" cy="17" r="3.4" fill="#14132E"/></svg>Splash Page</a>
   <nav aria-label="Main" id="nav" hidden>
-    <a href="#home">Home</a>
-    <a href="#read">Read</a>
-    <a href="#path">Comics</a>
-    <a href="#lists">Lists</a>
-    <a href="#friends">Friends</a>
-    <a href="#you">You</a>
+    <a href="#home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/></svg><span>Home</span></a>
+    <a href="#path"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.600 15.600 21 21"/></svg><span>Browse</span></a>
+    <a href="#lists"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></svg><span>Lists</span></a>
+    <a href="#friends"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.100.8 3.500 2.800 3.500 5.500"/></svg><span>Friends</span><i id="badge" class="badge" hidden></i></a>
+    <a href="#you"><i id="mine" class="mine"></i><span>You</span></a>
   </nav>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -32,7 +31,6 @@
 <script src="engine.js"></script>
 <script src="social.js"></script>
 <script src="art.js"></script>
-<script src="splash.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

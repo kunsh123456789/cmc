@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['data', 'library', 'more', 'covers', 'engine', 'art']) require(`../site/${f}.js`);
+for (const f of ['site/data', 'test/samples', 'site/library', 'site/more', 'site/covers', 'site/engine', 'site/art']) require(`../${f}.js`);
 const P = globalThis.P1;
 const start = (...picks) => { const s = P.fresh(); s.picks = picks; P.startPath(s); return s; };
 

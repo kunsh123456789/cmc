@@ -115,7 +115,7 @@ P1.characters = {
 // b: a book we have. t: something the video names that we don't have. note: where our edition differs.
 P1.guides = [
   // Our own picks. These have "about" in place of a video.
-  { id: 'g-start', name: 'Popular starter comics', about: 'Books that people often read first, picked by us. Start anywhere.',
+  { id: 'g-start', name: 'Great first comics', about: 'Books that people often read first, picked by us. Start anywhere.',
     items: ['yearone', 'ultimate', 'allstar', 'msmarvel', 'hawkeye', 'invincible', 'saga', 'halloween', 'miles', 'watchmen'].map(b => ({ b })) },
   { id: 'g-doom', name: 'The road to Doomsday', about: 'The comics behind Avengers: Doomsday, which opened on December 18, 2026. Films change a lot, but these are where its ideas come from, so they may give parts away.',
     items: ['bookofdoom', 'sw84', 'newav', 'time', 'secretwars', 'doom'].map(b => ({ b })) },
@@ -132,16 +132,13 @@ P1.guides = [
 // What the home page features. Change this when the next big film or show arrives.
 P1.now = { list: 'g-doom', label: 'In theaters now', title: 'Avengers: Doomsday' };
 
-// Real covers that take turns as the big picture on the home page: [book, art by, which part to show].
-P1.slides = [
-  ['supergirl', 'Bilquis Evely', '50% 30%'],
-  ['wolverine', 'Frank Miller', '50% 42%'],
-  ['secretwars', 'Alex Ross', '50% 62%'],
-  ['halloween', 'Tim Sale', '0% 40%'],
-  ['saga', 'Fiona Staples', '50% 12%'],
-  ['owls', 'Greg Capullo', '50% 60%'],
-  ['phoenix', 'John Byrne', '50% 30%'],
-];
+// The covers in the opening pile on the welcome page.
+P1.slides = ['supergirl', 'halloween', 'secretwars', 'saga', 'wolverine', 'miles', 'owls', 'phoenix'];
+// Round pictures for characters: [cover, how far down to look].
+P1.faces = {
+  batman: ['absbat', 7], xmen: ['newx', 24], spiderman: ['ultimate', 17], superman: ['allstar', 24], daredevil: ['zdarsky', 12], wonderwoman: ['wonder', 20],
+  wolverine: ['wolverine', 12], joker: ['joke', 5], miles: ['miles', 4], deadpool: ['deadpool', 24], hulk: ['hulk', 12], panther: ['panther', 18], harley: ['harleen', 9],
+};
 
 // Publishers on the Comics page, and the teams inside each one.
 P1.publishers = {
