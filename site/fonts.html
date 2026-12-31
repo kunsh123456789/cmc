@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splash Page fonts</title>
+<meta name="claude:search" content="A font picker for Splash Page, a comics app. Choose from 40 title fonts and 33 text fonts, mix and match, and see each pair on the app's real home page, book page and list. Has ready-made pairs, a surprise button and a button to copy the choice.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Luckiest+Guy&amp;family=Bungee&amp;family=Titan+One&amp;family=Carter+One&amp;family=Lilita+One&amp;family=Anton&amp;family=Archivo+Black&amp;family=Bowlby+One&amp;family=Dela+Gothic+One&amp;family=Passion+One&amp;family=Alfa+Slab+One&amp;family=Bricolage+Grotesque:wght@700&amp;family=Space+Grotesk:wght@700&amp;family=Unbounded:wght@700&amp;family=Syne:wght@700&amp;family=Outfit:wght@700&amp;family=Sora:wght@700&amp;family=Familjen+Grotesk:wght@700&amp;family=Schibsted+Grotesk:wght@700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Oswald:wght@600&amp;family=Barlow+Condensed:wght@700&amp;family=Big+Shoulders+Display:wght@800&amp;family=League+Gothic&amp;family=Antonio:wght@700&amp;family=Fjalla+One&amp;family=Fraunces:wght@600&amp;family=DM+Serif+Display&amp;family=Playfair+Display:wght@700&amp;family=Abril+Fatface&amp;family=Gloock&amp;family=Instrument+Serif&amp;family=Rozha+One&amp;family=Righteous&amp;family=Limelight&amp;family=Shrikhand&amp;family=Chango&amp;family=Rammetto+One&amp;family=Staatliches&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=DM+Sans:wght@400;600&amp;family=Manrope:wght@400;600&amp;family=Figtree:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;600&amp;family=Public+Sans:wght@400;600&amp;family=Work+Sans:wght@400;600&amp;family=Albert+Sans:wght@400;600&amp;family=Onest:wght@400;600&amp;family=Hanken+Grotesk:wght@400;600&amp;family=Nunito:wght@400;600&amp;family=Quicksand:wght@400;600&amp;family=Rubik:wght@400;600&amp;family=Lexend:wght@400;600&amp;family=Poppins:wght@400;600&amp;family=Karla:wght@400;600&amp;family=Varela+Round&amp;family=IBM+Plex+Sans:wght@400;600&amp;family=Chivo:wght@400;600&amp;family=Archivo:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;family=Red+Hat+Text:wght@400;600&amp;family=Source+Serif+4:wght@400;600&amp;family=Literata:wght@400;600&amp;family=Lora:wght@400;600&amp;family=Newsreader:wght@400;600&amp;family=Merriweather:wght@400;700&amp;family=Bitter:wght@400;600&amp;family=Comic+Neue:wght@400;700&amp;family=Patrick+Hand&amp;family=Space+Mono:wght@400;700&amp;family=DM+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;600&amp;display=swap">
+<style>
+:root{--bg:#14132E;--raise:#24224B;--line:#3F3B75;--text:#F6F4FF;--quiet:#B9B4DC;--yellow:#FFD60A;--pink:#FF5C9E;--cyan:#2CD5F5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);color-scheme:dark;font:16px/1.5 "Instrument Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin-inline:auto;padding:24px 20px 60px}
+.wrap>h1{font-size:28px;font-weight:600;line-height:1.2}
+.wrap>p{color:var(--quiet);margin-top:4px}
+.show{display:grid;gap:14px;margin-top:20px}
+.t{font-family:var(--t);font-weight:var(--tw);line-height:1.1;text-wrap:balance}
+.panel{font-family:var(--b);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.hero{position:relative;min-height:330px;display:flex;align-items:end;background:url(covers/supergirl.jpg) 100% 32%/62% no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#14132E 38%,#14132E99 60%,#14132E33)}
+.hero>div{position:relative;padding:28px;max-width:470px}
+.hero .t{font-size:calc(46px*var(--s))}
+.hero p{margin-top:12px;font-size:17px}
+.go{display:inline-block;background:var(--yellow);color:var(--bg);font-weight:600;border-radius:6px;padding:12px 24px;margin-top:18px}
+.book{padding:20px;display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:start}
+.book img,.rows img{width:100%;border-radius:4px;display:block;aspect-ratio:2/3;object-fit:cover}
+.book .t{font-size:calc(28px*var(--s))}
+.q{color:var(--quiet);font-size:15px}
+.book .why{margin-top:10px;font-size:17px}
+.rows{padding:20px}
+.rows .t{font-size:calc(24px*var(--s));margin-bottom:8px}
+.rows li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rows b{font-weight:600;display:block;line-height:1.3}
+.bar{position:sticky;top:0;z-index:3;background:var(--cyan);color:var(--bg);margin:22px -20px 0;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.bar p{font-weight:600;flex:1 1 200px}
+.bar button{background:var(--bg);color:#fff;border-radius:6px;padding:10px 16px;min-height:44px;font-weight:600}
+.cols{display:grid;gap:32px;margin-top:28px}
+h2{font-size:24px;font-weight:600;line-height:1.2}
+h3{font-size:15px;font-weight:600;color:var(--quiet);margin:20px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:92px;width:100%}
+.opt:hover{border-color:var(--quiet)}
+.opt[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.opt span{font-size:23px;line-height:1.1}
+.opt small{font-size:13px;color:var(--quiet)}
+.opt[aria-pressed=true] small{color:var(--bg)}
+.texts .opt span{font-size:16px;line-height:1.35}
+@media(min-width:860px){.show{grid-template-columns:1.5fr 1fr 1fr}.cols{grid-template-columns:1fr 1fr;gap:44px}.book{grid-template-columns:90px 1fr}}
+@media(max-width:859px){.show{grid-auto-flow:column;grid-auto-columns:88%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}.panel{scroll-snap-align:start}.hero{background-size:90%}.hero .t{font-size:calc(36px*var(--s))}.opts{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main class="wrap" id="demo">
+  <h1>Pick your fonts</h1><p>Tap one title font and one text font. The screens below change as you go.</p>
+  <div class="show">
+    <section class="panel hero"><div><p class="t">You know the heroes. Read your first comic.</p><p>Tell us the films, shows and games you love. We’ll give you one comic to start with.</p><span class="go">Find my comic</span></div></section>
+    <section class="panel book"><img src="covers/secretwars.jpg" alt=""><div><p class="t">Secret Wars</p><p class="q">Complete story. Jonathan Hickman and Esad Ribić.</p><p class="why">The universe has ended, and Doctor Doom rules what is left as a god.</p><span class="go">Get this book</span></div></section>
+    <section class="panel rows"><p class="t">Get into Superman</p><ul><li><img src="covers/allstar.jpg" alt=""><span><b>All-Star Superman</b><span class="q">12 issues, 1 of 4</span></span></li><li><img src="covers/redson.jpg" alt=""><span><b>Superman: Red Son</b><span class="q">3 issues, 2 of 4</span></span></li><li><img src="covers/kingdom.jpg" alt=""><span><b>Kingdom Come</b><span class="q">4 issues, 4 of 4</span></span></li></ul></section>
+  </div>
+  <div class="bar"><p id="now" role="status"></p><button id="mix">Surprise me</button><button id="copy">Copy my choice</button></div>
+  <h3>Pairs that work well</h3><div class="opts" id="pairs"></div>
+  <div class="cols"><section><h2>Title fonts</h2><div id="titles"></div></section><section class="texts"><h2>Text fonts</h2><div id="texts"></div></section></div>
+</main>
+<script>
+{
+  // name, or [name, weight, size next to the others]
+  const TITLES = {
+    'Comic book': ['Bangers', 'Luckiest Guy', ['Bungee', 400, .82], 'Titan One', 'Carter One', 'Lilita One', ['Rammetto One', 400, .8], ['Chango', 400, .8]],
+    'Tall like a poster': [['Bebas Neue', 400, 1.25], ['Oswald', 600], ['Barlow Condensed', 700, 1.15], ['Big Shoulders Display', 800, 1.15], ['League Gothic', 400, 1.35], ['Antonio', 700, 1.05], ['Fjalla One', 400], ['Staatliches', 400, 1.2]],
+    'Big and heavy': [['Anton', 400, 1.1], ['Archivo Black', 400, .88], ['Bowlby One', 400, .82], ['Dela Gothic One', 400, .84], ['Passion One', 400, 1.2], ['Alfa Slab One', 400, .86]],
+    'Clean and modern': [['Bricolage Grotesque', 700], ['Space Grotesk', 700, .95], ['Unbounded', 700, .78], ['Syne', 700, .95], ['Outfit', 700], ['Sora', 700, .9], ['Familjen Grotesk', 700], ['Schibsted Grotesk', 700, .95]],
+    'Storybook and magazine': [['Fraunces', 600], 'DM Serif Display', ['Playfair Display', 700], 'Abril Fatface', ['Gloock', 400, .95], ['Instrument Serif', 400, 1.2], ['Rozha One', 400, 1.05]],
+    'Old Hollywood and retro': ['Righteous', 'Limelight', 'Shrikhand'],
+  };
+  const TEXTS = {
+    'Clean': ['Inter', 'DM Sans', 'Manrope', 'Figtree', 'Plus Jakarta Sans', 'Public Sans', 'Work Sans', 'Albert Sans', 'Onest', 'Hanken Grotesk'],
+    'Friendly and round': ['Nunito', 'Quicksand', 'Rubik', 'Lexend', 'Poppins', 'Karla', 'Varela Round'],
+    'A bit of character': ['IBM Plex Sans', 'Chivo', 'Archivo', 'Barlow', 'Atkinson Hyperlegible', 'Red Hat Text'],
+    'Like a book': ['Source Serif 4', 'Literata', 'Lora', 'Newsreader', 'Merriweather', 'Bitter'],
+    'Comic lettering': ['Comic Neue', 'Patrick Hand'],
+    'Typewriter': ['Space Mono', 'DM Mono'],
+  };
+  const PAIRS = [['Bangers', 'Nunito'], ['Anton', 'Inter'], ['Bebas Neue', 'DM Sans'], ['Bricolage Grotesque', 'Figtree'], ['Big Shoulders Display', 'Barlow'], ['Lilita One', 'Quicksand'], ['Archivo Black', 'Archivo'], ['Abril Fatface', 'Lora'], ['Unbounded', 'Onest'], ['Righteous', 'Poppins']];
+  const $ = i => document.getElementById(i), T = Object.values(TITLES).flat().map(x => typeof x === 'string' ? [x, 400, 1] : [x[0], x[1], x[2] ?? 1]), B = Object.values(TEXTS).flat();
+  const find = n => T.find(t => t[0] === n);
+  let pick = { t: 'Bangers', b: 'Nunito' };
+  try { const d = JSON.parse(localStorage.getItem('splash-page-fonts')); if (find(d.t) && B.includes(d.b)) pick = { t: d.t, b: d.b }; } catch {}
+  const opt = (k, n, big, w = 400) => `<button class="opt" data-${k}="${n}"><span style="font-family:'${n}';font-weight:${w}">${big}</span><small>${n}</small></button>`;
+  $('titles').innerHTML = Object.entries(TITLES).map(([g, l]) => `<h3>${g}</h3><div class="opts">${l.map(x => { const [n, w] = find(typeof x === 'string' ? x : x[0]); return opt('t', n, 'Splash Page', w); }).join('')}</div>`).join('');
+  $('texts').innerHTML = Object.entries(TEXTS).map(([g, l]) => `<h3>${g}</h3><div class="opts">${l.map(n => opt('b', n, 'One comic to start with.')).join('')}</div>`).join('');
+  $('pairs').innerHTML = PAIRS.map(([t, b]) => `<button class="opt" data-t="${t}" data-b="${b}"><span style="font-family:'${t}';font-weight:${find(t)[1]}">Splash Page</span><small style="font-family:'${b}'">${t} with ${b}</small></button>`).join('');
+  const show = () => {
+    const [n, w, s] = find(pick.t), st = $('demo').style;
+    st.setProperty('--t', `"${n}"`); st.setProperty('--tw', w); st.setProperty('--s', s); st.setProperty('--b', `"${pick.b}"`);
+    for (const o of document.querySelectorAll('.opt')) o.setAttribute('aria-pressed', (!o.dataset.t || o.dataset.t === pick.t) && (!o.dataset.b || o.dataset.b === pick.b));
+    $('now').textContent = `${pick.t} titles, ${pick.b} text`;
+    try { localStorage.setItem('splash-page-fonts', JSON.stringify(pick)); } catch {}
+  };
+  document.addEventListener('click', async e => {
+    const o = e.target.closest('.opt');
+    if (o) { pick = { t: o.dataset.t ?? pick.t, b: o.dataset.b ?? pick.b }; show(); }
+    if (e.target.id === 'mix') { const any = l => l[Math.floor(Math.random() * l.length)]; pick = { t: any(T)[0], b: any(B) }; show(); }
+    if (e.target.id === 'copy') { const text = `Use ${pick.t} for titles and ${pick.b} for text.`; try { await navigator.clipboard.writeText(text); $('now').textContent = 'Copied. Paste it into our chat.'; } catch { $('now').textContent = `Tell Claude: ${text}`; } }
+  });
+  show();
+}
+</script>
+</body>
+</html>

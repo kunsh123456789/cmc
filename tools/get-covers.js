@@ -6,10 +6,17 @@ const OPEN_LIBRARY = {
   watchmen: 7774899, yearone: 6462744, owls: 7249247, halloween: 7416663, batwoman: 6453401, thor: 8459964,
   supergirl: 13195853, surfer: 11933227, vision: 13291155, miracle: 14553304, raven: 8747183, blackhammer: 15121268,
   saga: 12679639, allstar: 14652411, daredevil: 8459957, hawkeye: 12739822,
+  asm: 8548473, ultimate: 535551, blue: 535727, bnd: 13522253, spencer: 8813298, hickman: 14841591, gwen: 9934860, redson: 15272201,
+  tomorrow: 798140, kingdom: 798157, ddmiller: 13454865, fear: 535417, yellow: 535599, guardian: 535513, ddbendis: 535645,
+  astonishing: 13900965, housex: 9409849, wolverine: 8459970, panther: 8185377, winter: 15271645, moonknight: 8459726,
+  wonder: 7861362, hush: 7272035, joke: 2737891, extremis: 13826903, lantern: 12188121,
+  bookofdoom: 536360, sw84: 536175, newav: 8459928, time: 12575200, secretwars: 8460133, doom: 13857149, avworld: 8459958, ff: 8812887,
+  defenders: 14571742, jessica: 12186679, ironfist: 1464868, phoenix: 536343, jl: 15270947, flash: 12996351, titans: 798818,
+  nightwing: 12649586, radiant: 14553230, spawn: 7770912, walking: 844763, hellboy: 6327883,
 };
 const url = Object.fromEntries(Object.entries(OPEN_LIBRARY).map(([k, id]) => [k, `https://covers.openlibrary.org/b/id/${id}-L.jpg?default=false`]));
 url.umbrella = 'https://covers.openlibrary.org/b/isbn/9781593079789-L.jpg?default=false';
-for (const [k, isbn] of [['miles', '9780785197782'], ['widow', '9780785188193'], ['gcpd', '9781401220372']]) url[k] = `https://books.google.com/books/content?vid=ISBN${isbn}&printsec=frontcover&img=1&zoom=1&fife=w400-h650`;
+for (const [k, isbn] of [['miles', '9780785197782'], ['widow', '9780785188193'], ['gcpd', '9781401220372'], ['zdarsky', '9781302914981'], ['dofp', '9780785164531'], ['fullcircle', '9781419761676']]) url[k] = `https://books.google.com/books/content?vid=ISBN${isbn}&printsec=frontcover&img=1&zoom=1&fife=w400-h650`;
 
 (async () => {
   const dir = path.join(__dirname, '../site/covers'); fs.mkdirSync(dir, { recursive: true });

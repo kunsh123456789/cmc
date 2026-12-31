@@ -83,22 +83,29 @@ globalThis.P1 = globalThis.P1 || {};
     miracle: ['#1E78D6', '#F9C80E', '#D7263D', '#0E6B3A', '#fff'],
   };
   P1.palette = palette;
+  // Books without their own drawing share one, in one of a few ink sets.
+  const SPARE = [['#FFD60A', '#FF5C9E', '#2CD5F5', '#14132E', '#fff'], ['#FF5C9E', '#FFD60A', '#24224B', '#FF5C9E', '#000'], ['#2CD5F5', '#E8352E', '#FFD60A', '#FFD60A', '#000'], ['#E8352E', '#FFD60A', '#fff', '#E8352E', '#fff'], ['#7CC98A', '#2B4FC7', '#FFD60A', '#2B4FC7', '#fff']];
+  P1.colors = id => palette[id] ?? SPARE[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % SPARE.length];
+  const spare = '<path class="a" d="M0 0h400v300H0z"/><path class="c" d="M200 150 20 0h70zM200 150 160 0h80zM200 150 310 0h70zM200 150 400 60v60zM200 150 400 190v60zM200 150 330 300h-70zM200 150 140 300H70zM200 150 0 250v-60zM200 150 0 120V60z"/><path class="b" d="M200 45l28 58 62-20-20 60 62 26-62 24 18 62-60-24-28 52-28-52-60 24 18-62-62-24 62-26-20-60 62 20z"/>';
+  const draw = id => scene[id] ?? spare;
   const svg = (id, extra) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${extra}>`;
-  const vars = id => { const [a, b, c, t, u] = palette[id]; return `--a:${a};--b:${b};--c:${c};--t:${t};--u:${u}`; };
+  const vars = id => { const [a, b, c, t, u] = P1.colors(id); return `--a:${a};--b:${b};--c:${c};--t:${t};--u:${u}`; };
 
+  // A cover for something on a list that we don't have.
+  P1.blank = t => `<span class="cover blank" aria-hidden="true"><b>${t}</b></span>`;
   const photo = id => P1.photos?.[id];
-  P1.art = id => photo(id) ? `<span class="art blur" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>` : `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${scene[id]}</svg></span>`;
+  P1.art = id => photo(id) ? `<span class="art blur" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>` : `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${draw(id)}</svg></span>`;
 
   // A 2:3 cover with the title set on a colour band.
   P1.cover = (id, extra = '') => {
-    if (photo(id)) return `<span class="cover real ${extra}" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>`;
+    if (photo(id)) return `<span class="cover real ${extra}" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"${P1.wrap.includes(id) ? ' class="wrap"' : ''}></span>`;
     const [main, sub] = P1.books[id].title.split(/: | by /);
-    return `<span class="cover ${extra}" style="${vars(id)}" aria-hidden="true"><b>${main}${sub ? `<i>${sub}</i>` : ''}</b><span class="pic">${svg(id, '')}${scene[id]}</svg></span></span>`;
+    return `<span class="cover ${extra}" style="${vars(id)}" aria-hidden="true"><b>${main}${sub ? `<i>${sub}</i>` : ''}</b><span class="pic">${svg(id, '')}${draw(id)}</svg></span></span>`;
   };
   // A standalone picture for the year card.
   P1.artFile = id => {
-    const [a, b, c] = palette[id];
-    return svg(id, 'width="800" height="600"') + `<style>svg{stroke-width:3;stroke-linejoin:round}*{stroke:#000}.a{fill:${a}}.b{fill:${b}}.c{fill:${c}}.k{fill:#000}.w{fill:#fff}.l{fill:none}</style>${scene[id]}</svg>`;
+    const [a, b, c] = P1.colors(id);
+    return svg(id, 'width="800" height="600"') + `<style>svg{stroke-width:3;stroke-linejoin:round}*{stroke:#000}.a{fill:${a}}.b{fill:${b}}.c{fill:${c}}.k{fill:#000}.w{fill:#fff}.l{fill:none}</style>${draw(id)}</svg>`;
   };
   P1.scenes = Object.keys(scene);
 })();

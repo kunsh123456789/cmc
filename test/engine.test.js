@@ -1,17 +1,17 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['data', 'engine', 'art']) require(`../site/${f}.js`);
+for (const f of ['data', 'library', 'covers', 'engine', 'art']) require(`../site/${f}.js`);
 const P = globalThis.P1;
 const start = (...picks) => { const s = P.fresh(); s.picks = picks; P.startPath(s); return s; };
 
 test('catalogue is complete and consistent', () => {
   const onPaths = Object.values(P.paths).flatMap(p => p.books);
-  assert.deepEqual([...onPaths].sort(), Object.keys(P.books).sort());
-  assert.deepEqual([...P.scenes].sort(), Object.keys(P.books).sort());
-  assert.deepEqual(Object.keys(P.palette).sort(), Object.keys(P.books).sort());
+  assert.ok(onPaths.every(id => P.books[id]));
+  assert.deepEqual([...P.scenes].sort(), [...onPaths].sort());
+  assert.deepEqual(Object.keys(P.palette).sort(), [...onPaths].sort());
   for (const p of Object.values(P.paths)) assert.equal(p.books.length, 5);
   for (const t of P.titles) for (const [id, w, why] of t.recs) assert.ok(P.books[id] && w && why, t.id);
-  for (const id of Object.keys(P.books)) for (const [f, n] of P.reviews[id]) assert.ok(P.friends[f] && n <= 5);
+  for (const id of onPaths) for (const [f, n] of P.reviews[id]) assert.ok(P.friends[f] && n <= 5);
   for (const [f, x] of Object.entries(P.friends)) assert.ok(P.reviews[x.start].some(r => r[0] === f), `${f} reviewed their first book`);
 });
 
@@ -89,11 +89,79 @@ test('each book remembers its screen, and older saves land in the right place', 
 });
 
 test('every cover entry is a real book with an image file', () => {
-  require('../site/covers.js');
   const fs = require('node:fs'), path = require('node:path');
   const have = fs.readdirSync(path.join(__dirname, '../site')).includes('covers'); // downloaded separately
   for (const [id, file] of Object.entries(P.photos)) {
     assert.ok(P.books[id], id);
     if (have) assert.ok(fs.existsSync(path.join(__dirname, '../site', file)), file);
   }
+});
+
+test('characters, teams and reading orders only name books we have', () => {
+  const ok = (ids, where) => { for (const id of ids) assert.ok(P.books[id], `${where}: ${id}`); assert.equal(new Set(ids).size, ids.length, where); };
+  for (const [k, c] of Object.entries(P.characters)) ok(c.books, k);
+  for (const g of P.guides) { ok(P.booksIn(g), g.id); assert.ok(g.about || (g.video && g.who && P.videoUrl(g.url) === g.url), g.id); }
+  for (const [k, p] of Object.entries(P.publishers)) {
+    const inTeams = new Set(Object.values(p.teams).flatMap(t => t.books)), all = Object.keys(P.books).filter(id => P.books[id].pub === p.pub);
+    for (const t of Object.values(p.teams)) for (const id of t.books) assert.equal(P.books[id].pub, p.pub, id);
+    if (inTeams.size) assert.deepEqual([...inTeams].sort(), all.sort(), k);
+    assert.ok(all.length, k);
+  }
+  assert.deepEqual([...new Set(Object.values(P.books).map(b => b.pub))].sort(), Object.values(P.publishers).map(p => p.pub).sort());
+  assert.ok(P.list(P.fresh(), P.now.list));
+  for (const [id, b] of Object.entries(P.books)) for (const f of ['title', 'edition', 'by', 'issues', 'find', 'age', 'fits', 'before']) assert.ok(b[f], `${id} ${f}`);
+});
+
+test('search finds characters by any name, however it is typed', () => {
+  const s = P.fresh();
+  for (const q of ['spiderman', 'Spider-Man', 'spider man', 'peter parker', 'SPIDEY']) assert.ok(P.search(s, q).people.includes('spiderman'), q);
+  assert.equal(P.search(s, 'xmen').people[0], 'xmen');
+  assert.equal(P.search(s, 'tchalla').people[0], 'panther');
+  assert.ok(P.search(s, 'gillen').books.length === 0 && P.search(s, 'kirkman').books.includes('invincible'));
+  assert.ok(P.search(s, 'doomsday').lists.includes('g-doom'));
+  assert.deepEqual(P.search(s, '  -- '), { people: [], books: [], lists: [] });
+});
+
+test('a pasted video description becomes a list', () => {
+  const got = P.readPaste(`My top Batman comics!\nSubscribe: https://example.com\n0:00 Intro\n0:45 - Batman: Year One by Frank Miller\n3:10 The Long Halloween\n5:00 Batman Hush\n6:30 Batman: White Knight\n8:00 Outro`);
+  assert.deepEqual(got, [{ b: 'yearone' }, { t: 'The Long Halloween' }, { b: 'hush' }, { t: 'Batman: White Knight' }].map((x, i) => i === 1 ? { b: 'halloween' } : x));
+  assert.deepEqual(P.readPaste('1. Saga\n2. All-Star Superman\n3. Clone Saga'), [{ b: 'saga' }, { b: 'allstar' }, { t: 'Clone Saga' }]);
+  assert.deepEqual(P.readPaste('Kingdom Come by Waid and Ross\nSuperman: Red Son\nSuperman: Red Son'), [{ b: 'kingdom' }, { b: 'redson' }]);
+  assert.equal(P.matchBook("Amazing Spider-Man: Kraven's Last Hunt"), null);
+  assert.equal(P.matchBook('Daredevil'), null);
+});
+
+test('video links are tidied, and anything that is not a web link is refused', () => {
+  for (const u of ['youtu.be/1l7KLvhzgl0?t=3', 'https://m.youtube.com/watch?v=1l7KLvhzgl0&pp=x', 'https://youtube.com/shorts/1l7KLvhzgl0']) assert.equal(P.videoUrl(u), 'https://www.youtube.com/watch?v=1l7KLvhzgl0');
+  for (const u of ['javascript:alert(1)', 'data:text/html,x', '', 'hello']) assert.equal(P.videoUrl(u), null, u);
+});
+
+test('following a list, changing it, and deleting it', () => {
+  const s = start('spiderverse');
+  assert.equal(P.follow(s, 'g-super'), 'allstar');
+  assert.equal(P.track(s).name, 'Get into Superman');
+  assert.deepEqual(P.restore(JSON.stringify(s)), s);
+  assert.equal(P.follow(s, 'g-start', 'saga'), 'saga');
+  assert.deepEqual(P.restore(JSON.stringify(s)), s);
+  const l = P.makeList(s, { name: ' Mine ', items: [{ b: 'saga' }, { t: 'Bone' }] });
+  assert.equal(l.name, 'Mine');
+  P.follow(s, l.id);
+  P.toggleIn(l, 'hush'); P.resync(s, l.id);
+  assert.deepEqual(s.order, ['saga', 'hush']);
+  assert.deepEqual(P.restore(JSON.stringify(s)), s);
+  P.finish(s, 'saga', 5, '');
+  assert.equal(P.skip(s), 'hush');
+  s.lists = []; P.resync(s, l.id);
+  assert.ok(P.paths[s.path] && P.current(s));
+});
+
+test('profile, favorites and lists survive a save, and unsafe values are dropped', () => {
+  const s = start('thor');
+  s.me = { name: 'Ana', bio: 'Hi', color: P.inks[2], photo: 'data:image/jpeg;base64,AAAA' };
+  s.faves = ['hush', 'saga']; s.top = ['hush'];
+  P.makeList(s, { name: 'A', ranked: true, items: [{ b: 'saga' }], from: { url: 'https://www.youtube.com/watch?v=1l7KLvhzgl0', who: 'X' } });
+  assert.deepEqual(P.restore(JSON.stringify(s)), s);
+  s.me.color = 'red;x'; s.me.photo = 'x" onerror="y'; s.lists[0].from.url = 'javascript:alert(1)'; s.lists[0].id = '"><b>';
+  const r = P.restore(JSON.stringify(s));
+  assert.deepEqual([r.me.color, r.me.photo, r.lists.length], [P.inks[0], '', 0]);
 });

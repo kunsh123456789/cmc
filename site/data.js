@@ -139,7 +139,7 @@ P1.reviews = {
   miles: [['maya', 5, 'I wasn’t ready for how much his dad would worry me.'], ['theo', 4, 'Slow start, then I read six issues in a row.']],
   msmarvel: [['maya', 5, 'The gas station scene is my whole personality now.']],
   runaways: [['theo', 4, 'I trusted the wrong kid. You will too.']],
-  raven: [['lena', 4, 'Read it in one evening. The colour choices are doing a lot.']],
+  raven: [['lena', 4, 'Read it in one evening. The color choices are doing a lot.']],
   youngavengers: [['maya', 4, 'Figured out who Iron Lad was one page too late.']],
   invincible: [['jonah', 4, 'Knowing about the dad makes every nice scene worse.'], ['lena', 5, 'Gentler than the show, which made me nervous the whole time.']],
   umbrella: [['lena', 5, 'The Eiffel Tower opening. That’s the review.']],

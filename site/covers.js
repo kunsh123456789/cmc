@@ -1,9 +1,16 @@
 // Real cover images: book id -> file in site/covers/. A book with no entry shows our own drawing.
-// Covers belong to their publishers. Found through Open Library, except miles, widow and gcpd (Google Books).
+// Covers belong to their publishers. Found through Open Library, except miles, widow, gcpd, zdarsky, dofp and fullcircle (Google Books).
+// wrap: pictures of the whole wraparound cover. We show the right half, which is the front.
 globalThis.P1 = globalThis.P1 || {};
 P1.photos = Object.fromEntries([
   'msmarvel', 'runaways', 'youngavengers', 'invincible', 'irredeemable', 'watchmen', 'yearone',
   'owls', 'halloween', 'batwoman', 'thor', 'supergirl', 'surfer', 'vision',
   'miracle', 'raven', 'blackhammer', 'umbrella', 'saga', 'allstar', 'daredevil',
   'hawkeye', 'miles', 'widow', 'gcpd',
+  'asm', 'ultimate', 'blue', 'bnd', 'spencer', 'hickman', 'gwen', 'redson', 'tomorrow', 'kingdom',
+  'ddmiller', 'fear', 'yellow', 'guardian', 'zdarsky', 'ddbendis', 'astonishing', 'housex', 'wolverine', 'panther',
+  'bookofdoom', 'sw84', 'newav', 'time', 'secretwars', 'doom', 'avworld', 'ff', 'fullcircle', 'defenders', 'jessica',
+  'ironfist', 'phoenix', 'dofp', 'jl', 'flash', 'titans', 'nightwing', 'radiant', 'spawn', 'walking', 'hellboy',
+  'winter', 'moonknight', 'wonder', 'hush', 'joke', 'extremis', 'lantern',
 ].map(id => [id, `covers/${id}.jpg`]));
+P1.wrap = ['spencer'];

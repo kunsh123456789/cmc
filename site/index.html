@@ -2,32 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Panel One</title>
-<meta name="claude:search" content="An app that finds superhero film, show and game fans their first comic. It goes one screen at a time: pick what you love, meet one comic, get it, read it, review it. A welcome page shows how it works. Deep indigo pages with yellow, pink and cyan, and colourful poster-style covers, five-book paths, star ratings, spoiler-locked friend reviews, and a profile with four favourites, a diary and a year card. Similar in style to Letterboxd, for comics.">
+<title>Splash Page</title>
+<meta name="claude:search" content="An app that finds superhero film, show and game fans their first comic. It goes one screen at a time: pick what you love, meet one comic, get it, read it, review it. A welcome page shows how it works. Deep indigo pages with yellow, pink and cyan, and colourful poster-style covers, five-book paths, star ratings, spoiler-locked friend reviews, character search, lists you make yourself, reading orders taken from YouTube videos, and a profile you can edit with a top four, favorites, a diary and a year card. Similar in style to Letterboxd, for comics.">
 <meta name="theme-color" content="#14132E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFD60A' d='M0 0h32v18H0z'/%3E%3Cpath fill='%23FF5C9E' d='M0 21h13v11H0z'/%3E%3Cpath fill='%232CD5F5' d='M16 21h16v11H16z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFD60A' d='M4 0h24v32H4z'/%3E%3Cpath fill='%23FF5C9E' d='m16 4 2.7 6.4 6.5-2.6-2.6 6.5L29 17l-6.4 2.7 2.6 6.5-6.5-2.6L16 30l-2.7-6.4-6.5 2.6 2.6-6.5L3 17l6.4-2.7-2.6-6.5 6.5 2.6z'/%3E%3Ccircle cx='16' cy='17' r='3.4' fill='%2314132E'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <a class="skip" href="#main" data-act="main">Skip to content</a>
 <header>
-  <a class="logo" href="#home"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="#FFD60A" d="M0 0h32v18H0z"/><path fill="#FF5C9E" d="M0 21h13v11H0z"/><path fill="#2CD5F5" d="M16 21h16v11H16z"/></svg>Panel One</a>
+  <a class="logo" href="#home"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="#FFD60A" d="M4 0h24v32H4z"/><path fill="#FF5C9E" d="m16 4 2.7 6.4 6.5-2.6-2.6 6.5L29 17l-6.4 2.7 2.6 6.5-6.5-2.6L16 30l-2.7-6.4-6.5 2.6 2.6-6.5L3 17l6.4-2.7-2.6-6.5 6.5 2.6z"/><circle cx="16" cy="17" r="3.4" fill="#14132E"/></svg>Splash Page</a>
   <nav aria-label="Main" id="nav" hidden>
     <a href="#home">Home</a>
     <a href="#read">Read</a>
     <a href="#path">Comics</a>
+    <a href="#lists">Lists</a>
     <a href="#friends">Friends</a>
     <a href="#you">You</a>
   </nav>
 </header>
 <main id="main" tabindex="-1"></main>
 <p id="say" role="status" class="say"></p>
-<noscript><p>Panel One needs JavaScript to run.</p></noscript>
+<noscript><p>Splash Page needs JavaScript to run.</p></noscript>
 <script src="data.js"></script>
+<script src="library.js"></script>
 <script src="covers.js"></script>
 <script src="engine.js"></script>
 <script src="art.js"></script>
+<script src="splash.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

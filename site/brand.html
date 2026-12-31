@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Panel One brand options</title>
-<meta name="claude:search" content="A brand picker for Panel One, a comics app. Tap one of five colour palettes and one of five font pairs, and the whole page changes to show that choice on a logo, comic covers, a book page and a review. Shows hex codes and font names, and copies the choice as text. A mood board or style tile you can try on.">
+<title>Splash Page brand options</title>
+<meta name="claude:search" content="A brand picker for Splash Page, a comics app. Tap one of five colour palettes and one of five font pairs, and the whole page changes to show that choice on a logo, comic covers, a book page and a review. Shows hex codes and font names, and copies the choice as text. A mood board or style tile you can try on.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&family=Figtree:wght@400;600&family=Gabarito:wght@600&family=Instrument+Sans:wght@400;600&family=Nunito+Sans:wght@400;600&family=Shantell+Sans:wght@600&family=Source+Serif+4:wght@600&family=Young+Serif&display=swap">
 <style>
@@ -64,7 +64,7 @@ h2{font-size:28px;line-height:1.15}
 <body>
 <main>
   <div class="in">
-    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--one)" d="M0 0h32v18H0z"/><path fill="var(--two)" d="M0 21h13v11H0z"/><path fill="var(--three)" d="M16 21h16v11H16z"/></svg>Panel One</div>
+    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--one)" d="M0 0h32v18H0z"/><path fill="var(--two)" d="M0 21h13v11H0z"/><path fill="var(--three)" d="M16 21h16v11H16z"/></svg>Splash Page</div>
     <div class="covers" id="covers"></div>
     <div class="pitch">
       <div><h1>You know the heroes. Read your first comic.</h1><p>Tell us what you’ve loved on screen. We’ll find one comic to match.</p><span class="btn">Find my comic</span></div>
@@ -106,12 +106,12 @@ h2{font-size:28px;line-height:1.15}
   globalThis.brandCheck = () => Object.entries(PALS).map(([k, p]) => [k, ...[[2, 0], [2, 1], [4, 1]].map(([a, b]) => +ratio(p[2][a], p[2][b]).toFixed(1)), ...[3, 4, 5].map(i => +ratio(p[2][i], on(p[2][i]) === '#000' ? '#000000' : '#ffffff').toFixed(1))].join(' '));
 
   let pick = { pal: 'press', font: 'tall' };
-  try { const d = JSON.parse(localStorage.getItem('panel-one-brand')); if (Object.hasOwn(PALS, d.pal) && Object.hasOwn(FONTS, d.font)) pick = { pal: d.pal, font: d.font }; } catch {}
+  try { const d = JSON.parse(localStorage.getItem('splash-page-brand')); if (Object.hasOwn(PALS, d.pal) && Object.hasOwn(FONTS, d.font)) pick = { pal: d.pal, font: d.font }; } catch {}
 
   $('covers').innerHTML = ['miles', 'msmarvel', 'saga', 'halloween', 'surfer', 'hawkeye'].map(id => P1.cover(id)).join('');
   $('stars').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>'.repeat(5);
   $('pals').innerHTML = Object.entries(PALS).map(([k, [n, d, c]]) => `<button class="opt pal" data-pal="${k}" style="background:${c[1]};color:${c[2]}"><span class="bars">${[0, 3, 4, 5].map(i => `<span style="background:${c[i]}"></span>`).join('')}</span><span class="txt"><b>${n}</b><small>${d}</small></span></button>`).join('');
-  $('fonts').innerHTML = Object.entries(FONTS).map(([k, [n, h, b, w, d]]) => `<button class="opt font" data-font="${k}" style="font-family:'${b}',sans-serif"><span><span class="big" style="font-family:'${h}',sans-serif;font-weight:${w}">Panel One</span><span class="say">${d}</span></span><span><b>${n}</b><small>${h} with ${b}</small></span></button>`).join('');
+  $('fonts').innerHTML = Object.entries(FONTS).map(([k, [n, h, b, w, d]]) => `<button class="opt font" data-font="${k}" style="font-family:'${b}',sans-serif"><span><span class="big" style="font-family:'${h}',sans-serif;font-weight:${w}">Splash Page</span><span class="say">${d}</span></span><span><b>${n}</b><small>${h} with ${b}</small></span></button>`).join('');
 
   const show = () => {
     const [name, , c] = PALS[pick.pal], [fname, h, b, w] = FONTS[pick.font], r = document.body.style;
@@ -125,7 +125,7 @@ h2{font-size:28px;line-height:1.15}
   };
   document.addEventListener('click', async e => {
     const o = e.target.closest('.opt');
-    if (o) { if (o.dataset.pal) pick.pal = o.dataset.pal; else pick.font = o.dataset.font; show(); try { localStorage.setItem('panel-one-brand', JSON.stringify(pick)); } catch {} }
+    if (o) { if (o.dataset.pal) pick.pal = o.dataset.pal; else pick.font = o.dataset.font; show(); try { localStorage.setItem('splash-page-brand', JSON.stringify(pick)); } catch {} }
     if (e.target.id === 'copy') {
       const text = `Use ${PALS[pick.pal][0]} colours with ${FONTS[pick.font][0]} fonts.`;
       try { await navigator.clipboard.writeText(text); $('choice').textContent = 'Copied. Paste it into our chat.'; } catch { $('choice').textContent = `Tell Claude: ${text}`; }
