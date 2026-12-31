@@ -184,7 +184,7 @@ P1.terms = [
   ['Gutter', 'The gap between two panels. Your brain fills in what happens there, and that’s how comics work.'],
   ['Inker', 'The artist who draws over the pencils in ink. A good one changes everything. It isn’t tracing.'],
   ['Letterer', 'The person who places every word, balloon and sound effect. If you never notice them, they’re very good.'],
-  ['Caption box', 'The rectangle with the narrator’s words in it. Our notes come in one, signed Ed., the way old comics did it.'],
+  ['Caption box', 'The rectangle with the narrator’s words in it. Ours start with “Editor’s note”.'],
   ['Variant', 'The same issue with a different cover. The story inside doesn’t change.'],
   ['Retcon', 'When a new story changes what an old one said. Short for retroactive continuity, and always worth an argument.'],
   ['Event', 'One big story that runs through many comics at once. You can nearly always read just the main book.'],

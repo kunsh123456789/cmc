@@ -80,7 +80,7 @@
         <div id="match" aria-live="polite">${match()}</div></section>
       ${starters(true)}
       <section class="sec"><h2>How it works</h2><ol class="how"><li><b>Say what you love</b>Pick a few films, shows or games.</li><li><b>Get one comic</b>One good match, why we chose it, and what to know first.</li><li><b>Find a copy</b>Your library, an app or a comic shop, with the exact book to ask for.</li><li><b>Keep going</b>Track issues, leave a review, and we’ll line up the next one.</li></ol></section>
-      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div>`; };
+      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers and logos belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div>`; };
 
   /* ---------- home, for readers ---------- */
   const homeView = () => {
@@ -92,7 +92,8 @@
         <a class="btn go" href="#read">${going ? 'Keep reading' : 'See the book'}</a></div><a class="big" href="#read" tabindex="-1" aria-hidden="true">${P.cover(now)}</a></div></section>`
       : `<section class="hero"><div class="glow">${P.art(s.order.at(-1))}</div><div class="wide2"><div><h1 tabindex="-1">You finished ${esc(P.track(s).name)}</h1>${P.anyLeft(s) ? '<button class="btn go" data-act="newpath">Start another path</button>' : '<a class="btn go" href="#path">Browse comics</a>'}</div></div></section>`;
     return `${hero}<div class="page">
-      ${next.length ? sec('Up next', strip(next, id => tile(id, '', 'n')), { sub: esc(P.track(s).name), link: all(P.paths[s.path] ? '#path' : '#list/' + encodeURIComponent(s.path), P.paths[s.path] ? 'Browse more' : 'See the list') }) : ''}
+      ${next.length ? sec('Up next', strip(next, id => tile(id, '', 'n')), { sub: `${esc(P.track(s).name)}${P.paths[s.path] ? '' : `, ${P.progressOf(s, s.path).read} of ${P.progressOf(s, s.path).total} read`}`, link: all(P.paths[s.path] ? '#path' : '#list/' + encodeURIComponent(s.path), P.paths[s.path] ? 'Browse more' : 'See the list') }) : ''}
+      ${P.underway(s).some(id => id !== s.path) ? sec('Lists you’ve begun', rows(P.underway(s).slice(0, 4)), { link: all('#lists', 'All lists') }) : ''}
       ${news.length ? sec('Friends have read', strip(news, ([f, id]) => tile(id, `<span class="by">${face(f)}${who(f)}</span>`, 'f')), { link: all('#friends', 'See activity') }) : ''}
       <section class="sec feature">${glows(doom())}<div><p class="kick">${P.now.label}</p><h2>The comics behind ${P.now.title}</h2><p>${plural(doom().length, 'book')} that led up to it, in order.</p><a class="btn" href="#list/${P.now.list}">See the reading order</a></div>${pile(doom())}${pause()}</section>
       ${starters()}${shopTalk()}</div>`;
@@ -107,8 +108,8 @@
   const countPicks = () => { $('#find').disabled = !s.picks.length; $('#find').textContent = s.picks.length ? 'Find my comic' : 'Pick at least one'; };
 
   /* ---------- a fan's touch ---------- */
-  // A caption box, signed the way comic editors sign theirs.
-  const ed = text => `<aside class="ed" aria-label="Editor’s note"><p>${text} <span>—Ed.</span></p></aside>`;
+  // A caption box, lettered like the ones in printed comics. Issue numbers get the bold italics a letterer would give them.
+  const ed = text => `<aside class="ed" aria-label="Editor’s note"><p><b>Editor’s note:</b> ${text.replace(/(?:(?:[A-Z][^\s.,]* ){2,})?#\d+/g, '<b>$&</b>')}</p></aside>`;
   const byline = b => b.by.replace(/[^,]+?(?=, | and |$)/g, x => { const name = x.replace(/^( and |, )/, ''), pre = x.slice(0, x.length - name.length), k = P.norm(name).replace(/ /g, '-'); return pre + (P.creators[k]?.books.length > 1 ? `<a href="#creator/${k}">${name}</a>` : name); });
   // A different word each day, and always new comic book day on a Wednesday.
   const shopTalk = () => { const d = new Date(), l = P.terms, [w, t] = d.getDay() === 3 ? l[1] : l[Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) % l.length]; return sec('Shop talk', `<div class="word"><b>${d.getDay() === 3 ? 'It’s new comic book day' : w}</b><p>${t}</p></div>`, { link: all('#talk', 'Learn the words') }); };
@@ -213,7 +214,7 @@
     return none ? `<p>Nothing matches “${esc(ui.q)}”. Try a character, a title or a writer.</p>`
       : `${r.people.length ? `<h2>Characters</h2>${chips(r.people)}` : ''}${r.screens.length ? `<h2>Films, shows and games</h2>${screenCards(r.screens.slice(0, 6))}` : ''}${r.books.length ? `<h2>Comics</h2>${shelf(r.books.slice(0, 20), 'grid')}` : ''}${r.lists.length ? `<h2>Lists</h2>${rows(r.lists)}` : ''}`;
   };
-  const tabs = pub => `<nav class="tabs" aria-label="Publishers">${[['', 'All'], ...Object.entries(P.publishers).map(([k, p]) => [k, p.name])].map(([k, n]) => `<a href="#path${k && '/' + k}" ${k === (pub ?? '') ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+  const tabs = pub => `<nav class="tabs brands" aria-label="Publishers">${[['', 'All'], ...Object.entries(P.publishers).map(([k, p]) => [k, p.name])].map(([k, n]) => `<a href="#path${k && '/' + k}" ${k === (pub ?? '') ? 'aria-current="page"' : ''} ${P.logos[k] ? `class="brand ${k}"` : ''}>${P.logos[k] ? `<img src="${P.logos[k]}" alt="${n}">` : n}</a>`).join('')}</nav>`;
   const publisher = (k, team) => {
     const p = P.publishers[k], t = p.teams[team], all = Object.keys(p.teams);
     return `${all.length ? `<div class="chips">${all.map(x => `<a class="chip" href="#path/${k}${x === team ? '' : '/' + x}" ${x === team ? 'aria-current="true"' : ''}>${p.teams[x].name}</a>`).join('')}</div>` : ''}
@@ -248,8 +249,10 @@
   const itemCover = i => i.b ? P.cover(i.b) : P.blank(esc(i.t));
   const itemName = i => i.b ? P.books[i.b].title : esc(i.t);
   const fan = l => `<span class="fan" aria-hidden="true">${l.items.slice(0, 5).map(itemCover).join('') || '<span class="cover none"></span>'}</span>`;
-  const rows = ids => `<ul class="lists">${ids.map(id => { const l = P.list(s, id); return `<li><a href="#list/${encodeURIComponent(id)}">${fan(l)}<span><b>${esc(l.name)}</b><span class="small">${plural(l.items.length, 'comic')}${l.who || l.owner ? `, from ${l.owner ? who(l.owner) : esc(l.who)}` : ''}</span></span></a></li>`; }).join('')}</ul>`;
+  const bar = p => `<span class="bar"><i style="width:${p.share * 100}%"></i></span>`;
+  const rows = ids => `<ul class="lists">${ids.map(id => { const l = P.list(s, id); return `<li><a href="#list/${encodeURIComponent(id)}">${fan(l)}<span><b>${esc(l.name)}</b><span class="small">${plural(l.items.length, 'comic')}${l.who || l.owner ? `, from ${l.owner ? who(l.owner) : esc(l.who)}` : ''}</span>${s.begun[id] && l.items.some(i => i.b) ? `<span class="on">${bar(P.progressOf(s, id))}${P.progressOf(s, id).next ? `${P.progressOf(s, id).read} of ${P.progressOf(s, id).total} read` : 'Finished'}</span>` : ''}</span></a></li>`; }).join('')}</ul>`;
   const listsView = () => `<section class="page"><div class="title"><h1 tabindex="-1">Lists</h1><div class="row"><a class="soft" href="#newlist/video">${icon('video')}Add from a video</a><a class="btn go" href="#newlist">New list</a></div></div>
+      ${P.underway(s).length ? sec('Lists you’ve begun', rows(P.underway(s))) : ''}
       ${s.lists.length ? sec('Your lists', rows(s.lists.map(l => l.id))) : ''}
       ${P.shared.some(l => l.items.length) ? sec('Friends’ lists', rows(P.shared.filter(l => l.items.length).slice(0, 12).map(l => l.id))) : ''}
       ${sec('Reading orders by Splash Page', rows(P.guides.filter(g => g.about).map(g => g.id)))}
@@ -257,17 +260,22 @@
 
   const listView = (raw, mode) => {
     const id = decodeURIComponent(raw);
-    const l = P.list(s, id), mine = s.lists.includes(l), books = P.booksIn(l), read = books.filter(b => s.done[b]).length, now = P.current(s);
+    const l = P.list(s, id), mine = s.lists.includes(l), books = P.booksIn(l), at = P.progressOf(s, id);
     if (mine && mode === 'edit') return editList(l);
     const theirs = l.owner ? `<p class="small">By <a href="#friend/${encodeURIComponent(l.owner)}">${who(l.owner)}</a></p>` : '';
     const src = l.about ? `<p>${l.about}</p>` : l.who || l.from ? `<p class="small">From ${l.video ? `“${l.video}” by ${l.who}` : l.from.who ? esc(l.from.who) : 'a video'}. <a href="${esc(l.url ?? l.from.url)}">Watch the video</a></p>` : '';
-    const row = (i, n) => { const inner = `<span class="num">${n + 1}</span>${itemCover(i)}<span><b>${itemName(i)}</b>${i.note ? `<span class="small">${i.note}</span>` : i.b ? `<span class="small">${P.books[i.b].by}</span>` : ''}${i.b ? s.done[i.b] ? stars(s.done[i.b].stars) : i.b === now && s.path === id ? '<span class="next">Up next</span>' : '' : i.note ? '' : '<span class="small">We don’t have this one yet.</span>'}</span>`;
-      return `<li>${i.b ? `<button data-act="goto" data-id="${i.b}">${inner}</button>` : `<div>${inner}</div>`}</li>`; };
-    const main = !books.length ? '' : read === books.length ? '<p>You’ve read all of these.</p>' : s.path === id ? '<a class="btn go" href="#read">Keep reading</a>' : `<button class="btn go" data-act="follow" data-id="${id}">${mine && !l.ranked ? 'Read through this list' : 'Read in this order'}</button>`;
+    const row = (i, n) => { const inner = `<span class="num">${n + 1}</span>${itemCover(i)}<span><b>${itemName(i)}</b>${i.note ? `<span class="small">${i.note}</span>` : i.b ? `<span class="small">${P.books[i.b].by}</span>` : ''}${i.b ? s.done[i.b] ? stars(s.done[i.b].stars) : at.begun && i.b === at.next ? `<span class="next">${s.progress[i.b] ? `Reading, ${s.progress[i.b]} of ${P.books[i.b].issues} issues` : 'Up next'}</span>` : '' : i.note ? '' : '<span class="small">We don’t have this one yet.</span>'}</span>`;
+      return `<li${i.b && s.done[i.b] ? ' class="read"' : ''}>${i.b ? `<button data-act="goto" data-id="${i.b}">${inner}</button>` : `<div>${inner}</div>`}</li>`; };
+    // Before you begin: one button. After: where you are, and the next book.
+    const main = !books.length ? '' : !at.next ? `<div class="panel" id="progress"><p class="big-n">You finished this list</p>${bar(at)}<p class="small">${at.total} of ${at.total} comics read</p></div>`
+      : !at.begun ? `<div class="begin"><button class="btn go" id="beginlist" data-act="beginlist" data-id="${id}">Begin this list</button>${at.read ? `<p class="small">You’ve already read ${at.read} of ${at.total}. They count.</p>` : ''}</div>`
+      : `<div class="panel" id="progress" tabindex="-1"><p class="big-n">${at.read} of ${at.total} comics read</p>${bar(at)}
+        <div class="then">${P.cover(at.next)}<div><p class="small">${s.progress[at.next] ? `You’ve read ${s.progress[at.next]} of ${P.books[at.next].issues} issues of` : at.read ? 'Next on the list' : 'First on the list'}</p><p><b>${P.books[at.next].title}</b></p></div><button class="btn go" data-act="follow" data-id="${id}">${s.progress[at.next] ? 'Keep reading' : at.read ? 'Read this next' : 'Start reading'}</button></div>
+        <button class="link" data-act="stoplist" data-id="${id}">Stop this list</button></div>`;
     return `${books.length ? tint(books[0]) : ''}<section class="page slim"><a class="link back" href="#lists">Lists</a><h1 tabindex="-1">${esc(l.name)}</h1>${theirs}${src}
-      ${books.length ? `<div><p class="small">${read} of ${books.length} read</p><div class="bar"><i style="width:${read / books.length * 100}%"></i></div></div>` : ''}
+      ${main}
       ${l.items.length ? l.ranked || !(mine || l.owner) ? `<ol class="order">${l.items.map(row).join('')}</ol>` : `<div class="shelf grid">${l.items.map(i => i.b ? tile(i.b, s.done[i.b] ? `<span class="under">${stars(s.done[i.b].stars)}</span>` : '') : `<div>${itemCover(i)}<span class="name">${itemName(i)}</span></div>`).join('')}</div>` : '<p>This list is empty. Add your first comic.</p>'}
-      <div class="row left">${main}${mine ? `<a class="${l.items.length ? 'link' : 'btn go'}" href="#list/${id}/edit">${l.items.length ? 'Edit list' : 'Add comics'}</a>` : `<button class="link" data-act="copylist" data-id="${id}">Make my own copy</button>`}</div>
+      <div class="row left">${mine ? `<a class="${l.items.length ? 'link' : 'btn go'}" href="#list/${id}/edit">${l.items.length ? 'Edit list' : 'Add comics'}</a>` : `<button class="link" data-act="copylist" data-id="${id}">Make my own copy</button>`}</div>
       ${l.owner ? `<div class="row left"><a class="link" href="#suggest/${encodeURIComponent(id)}">Suggest a comic</a></div>` : ''}
       ${mine && P.suggested(s, l).length ? `<h2>Friends suggest</h2><ul class="found">${P.suggested(s, l).slice(0, 10).map(x => `<li>${P.cover(x.b)}<span><b>${P.books[x.b].title}</b><span class="small">From ${who(x.friend)}</span></span><button class="btn" data-act="accept" data-list="${id}" data-id="${x.b}" aria-label="Add ${P.books[x.b].title}">Add</button></li>`).join('')}</ul>` : ''}
       <div class="listtalk">${social(`l:${id}`, esc(l.name), mine)}</div></section>`;
@@ -343,11 +351,15 @@
       ${net.trouble === 'people' ? '<p class="small">We can’t reach your friends’ updates right now. Reload the page to try again.</p>' : ''}
       ${!real() ? '' : tab === 'people' ? `<ul class="friends">${[...same, ...Object.keys(P.friends).filter(k => !same.includes(k))].map(item).join('')}</ul>` : `<ul class="feed">${feed.slice(0, 20).map(event).join('')}</ul>${feed.length ? '' : '<p>Nothing here yet.</p>'}`}</section>`;
   };
+  // The row of numbers on a profile. Yours link to the page behind each one.
+  const tally = items => `<ul class="tallies">${items.map(([n, one, many, href]) => { const x = `<b>${n}</b><span>${n === 1 ? one : many}</span>`; return `<li>${href ? `<a href="${href}">${x}</a>` : `<div>${x}</div>`}</li>`; }).join('')}</ul>`;
+  const issuesIn = ids => ids.reduce((n, id) => n + P.books[id].issues, 0);
   const friendView = raw => {
     const k = decodeURIComponent(raw), f = P.friends[k], read = Object.keys(f.done).sort((a, b) => f.done[b].at - f.done[a].at);
     const rate = id => f.done[id].stars, lists = P.shared.filter(l => l.owner === k && l.items.length), top = f.top;
-    return `<section class="page"><a class="link back" href="#friends/people">Friends</a><div class="me">${face(k)}<div><h1 tabindex="-1">${who(k)}</h1>${f.bio ? `<p>${esc(f.bio)}</p>` : ''}</div></div>
-      <p class="small">${plural(read.length, 'book')} read</p>
+    const banner = top[0] ?? f.faves[0] ?? read[0], year = P.year(f, new Date().getFullYear()).ids.length;
+    return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><a class="link back" href="#friends/people">Friends</a><div class="me">${face(k)}<div><h1 tabindex="-1">${who(k)}</h1>${f.bio ? `<p>${esc(f.bio)}</p>` : ''}</div></div>
+      ${tally([[read.length, 'Comic', 'Comics'], [issuesIn(read), 'Issue', 'Issues'], [year, 'This year', 'This year'], [lists.length, 'List', 'Lists'], [f.faves.length, 'Favorite', 'Favorites']])}</div></section><section class="page">
       ${top.length ? `<h2>Top four</h2><div class="shelf four">${top.map(id => tile(id, '', 't')).join('')}</div>` : ''}
       ${read.length ? `<h2>Has read</h2><div class="shelf grid">${read.slice(0, 40).map(id => tile(id, `<span class="under">${stars(rate(id))}</span>`)).join('')}</div>` : ''}
       ${lists.length ? `<h2>Lists</h2>${rows(lists.map(l => l.id))}` : ''}
@@ -382,9 +394,10 @@
     const day = id => new Date(s.done[id].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const name = s.me.name.trim();
     const banner = s.top[0] ?? s.faves[0] ?? ids[0] ?? P.current(s);
-    return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><div class="me">${face()}<div><h1 tabindex="-1">${name ? esc(name) : 'Your profile'}</h1>${s.me.bio ? `<p>${esc(s.me.bio)}</p>` : ''}</div><div class="row"><a class="soft" href="#edit">Edit profile</a><a class="soft" href="#settings">${icon('gear')}Settings</a></div></div></div></section><div class="page">
+    return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><div class="me">${face()}<div><h1 tabindex="-1">${name ? esc(name) : 'Your profile'}</h1>${s.me.bio ? `<p>${esc(s.me.bio)}</p>` : ''}</div><div class="row"><a class="soft" href="#edit">Edit profile</a><a class="soft" href="#settings">${icon('gear')}Settings</a></div></div>
+      ${tally([[ids.length, 'Comic', 'Comics', '#stats'], [issuesIn(ids), 'Issue', 'Issues', '#stats'], [y.ids.length, 'This year', 'This year', '#year'], [s.lists.length, 'List', 'Lists', '#lists'], [Object.keys(P.friends).length, 'Friend', 'Friends', '#friends/people']])}</div></section><div class="page">
       ${ids.length ? '' : `<div class="lonely">${icon('book')}<h2>Your shelf starts here</h2><p>Finish a book and it shows up here with your rating and review.</p><a class="btn go" href="#read">Go to my book</a><a class="link" href="#import">Bring in books from Goodreads</a></div>`}
-      ${ids.length ? `<div class="numbers">${goalBox(y)}<dl class="stats"><div><dd>${ids.length}</dd><dt>${ids.length === 1 ? 'book' : 'books'}</dt></div><div><dd>${ids.reduce((n, id) => n + P.books[id].issues, 0)}</dd><dt>issues</dt></div><div><dd>${y.ids.length}</dd><dt>this year</dt></div>${P.streak(s) > 1 ? `<div><dd>${P.streak(s)}</dd><dt>weeks in a row</dt></div>` : ''}</dl></div>` : ''}
+      ${goalBox(y)}${P.streak(s) > 1 ? `<p>You’ve read something ${P.streak(s)} weeks in a row.</p>` : ''}
       ${s.top.length ? sec('Top four', `<div class="shelf four">${s.top.map(id => tile(id, '', 't')).join('')}</div>`, { link: all('#edit', 'Change') }) : ''}
       ${(ids.length || s.faves.length) && !(s.top.length && s.goal) ? `<div class="prompts">${s.top.length ? '' : '<a href="#edit"><b>Pick your top four</b><span class="small">The comics that say the most about you.</span></a>'}${s.goal ? '' : '<a href="#goal"><b>Set a reading goal</b><span class="small">Choose how many books to read this year.</span></a>'}</div>` : ''}
       ${s.faves.length ? sec('Favorites', strip(s.faves.slice(0, 12), id => tile(id, '', 'v')), { link: all('#favorites') }) : ''}
@@ -408,6 +421,7 @@
       <div class="acts"><button class="btn go">Save profile</button></div></form></section>`;
   };
   const settingsView = () => `<section class="screen"><a class="link back" href="#you">Profile</a><h1 tabindex="-1">Settings</h1>
+      <button class="switch" id="comic" role="switch" aria-checked="${s.comic}" data-act="comic"><span><b>Comic mode</b><span class="small">Turns every page into a comic book page.</span></span><i></i></button>
       <ul class="menu"><li><button data-act="picks">Change what I love</button></li><li><a href="#import">Bring in books from Goodreads</a></li><li><button data-act="copyme">Copy my profile to share</button></li><li><a href="#privacy">Privacy and house rules</a></li>${net.owner ? '<li><a href="#reports">Reports</a></li>' : ''}${ui.reset ? '' : '<li><button data-act="askreset">Start over</button></li>'}</ul>
       ${ui.reset ? '<p>This deletes your books and reviews.</p><div class="row"><button class="btn" data-act="reset" id="reset">Delete everything</button><button class="link" data-act="keep">Keep them</button></div>' : ''}
       <p class="small">${net.me && net.ready && !net.trouble ? 'Your books and reviews are saved to your account, so they’ll follow you to other devices.' : net.trouble === 'full' ? 'The shared storage is full, so new changes are only saved in this browser.' : net.trouble ? 'We couldn’t save to your account, so your latest changes are only in this browser.' : canSave ? 'Your books and reviews are saved in this browser only.' : 'This browser isn’t letting us save, so your books will be gone when you close the page.'}</p></section>`;
@@ -468,6 +482,13 @@
   const draw = focus => {
     const starting = !s.path || ui.picking, welcome = starting && !ui.picking, v = view(), tab = TAB[v] ?? v;
     $('#nav').hidden = starting;
+    document.body.classList.toggle('comic', s.comic);
+    $('#indicia').hidden = !s.comic;
+    if (s.comic) {
+      $('#indicia').innerHTML = `<b>Splash Page</b> No. ${Object.keys(s.done).length + 1}, ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. ${s.me.name.trim() ? `This copy belongs to ${esc(s.me.name.trim())}. ` : ''}Splash Page is not connected to Marvel, DC or any other publisher. Comic covers and logos belong to their publishers and are shown to identify each book. To go back to the usual look, open <a href="#settings">Settings</a> and turn off comic mode.`;
+      // The page turns when you go somewhere new.
+      if (focus === 'h1') { $('#main').classList.remove('turn'); void $('#main').offsetWidth; $('#main').classList.add('turn'); }
+    }
     for (const a of document.querySelectorAll('#nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     $('#main').innerHTML = welcome ? welcomeView() : starting ? startView() : VIEWS[v](...args());
     const news = starting ? 0 : P.unseen(s);
@@ -513,6 +534,9 @@
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
     pause: () => { ui.still = !ui.still; draw('#pause'); },
     begin: d => { P.follow(s, d.list, d.id); clear(); save(); go('read'); },
+    comic: () => { s.comic = !s.comic; save(); draw('#comic'); say(s.comic ? 'Comic mode is on' : 'Comic mode is off'); },
+    beginlist: d => { if (!P.follow(s, d.id)) return; clear(); save(); draw('#progress'); say('List begun. Your progress shows here and on Home.'); },
+    stoplist: d => { P.stopList(s, d.id); save(); draw('#beginlist'); say('Stopped. The books you’ve read stay in your diary.'); },
     follow: d => { if (P.follow(s, d.id)) { clear(); save(); go('read'); } },
     copylist: d => { const l = P.list(s, d.id), c = P.makeList(s, { name: l.name, ranked: true, items: l.items.map(i => i.b ? { b: i.b } : { t: i.t }), from: l.url ? { url: l.url, who: l.who } : l.from ?? null }); save(); location.hash = `list/${c.id}/edit`; },
     tick: d => { P.toggleIn(P.list(s, d.list), d.id); P.resync(s, d.list); save(); draw('#in-' + d.list); },
@@ -522,7 +546,7 @@
     drop: d => { const l = editing(); l.items.splice(Number(d.n), 1); changed(l, '#q2'); },
     askdead: () => { ui.dead = true; draw('#dead'); },
     alive: () => { ui.dead = null; draw('[data-act=askdead]'); },
-    deadlist: () => { const { id } = editing(); s.lists = s.lists.filter(l => l.id !== id); delete s.notes[`l:${id}`]; P.resync(s, id); save(); location.hash = 'lists'; },
+    deadlist: () => { const { id } = editing(); s.lists = s.lists.filter(l => l.id !== id); delete s.notes[`l:${id}`]; delete s.begun[id]; P.resync(s, id); save(); location.hash = 'lists'; },
     slot: d => { ui.slot = d.n === undefined ? null : Number(d.n); ui.q2 = ''; draw('h1'); },
     unslot: d => { ui.prof.top[d.n] = null; draw('#slot-' + d.n); },
     fill: d => { const n = ui.slot; ui.prof.top[n] = d.id; ui.slot = null; ui.q2 = ''; draw('#slot-' + n); },

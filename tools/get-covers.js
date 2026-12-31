@@ -22,6 +22,14 @@ for (const [k, isbn] of [['miles', '9780785197782'], ['widow', '9780785188193'],
 (async () => {
   const dir = path.join(__dirname, '../site/covers'); fs.mkdirSync(dir, { recursive: true });
   let failed = 0;
+  // Publishers' logos: from Wikimedia where it has them, otherwise from the publisher's own site.
+  const wiki = 'https://upload.wikimedia.org/wikipedia/', LOGOS = { 'marvel.svg': wiki + 'commons/b/b9/Marvel_Logo.svg', 'dc.svg': wiki + 'commons/7/71/DC_Comics_2024.svg', 'idw.svg': wiki + 'commons/9/94/IDW_Publishing_logo_2025.svg', 'darkhorse.svg': wiki + 'en/f/f8/Dark_Horse_Comics_logo.svg', 'image.png': 'https://imagecomics.com/assets/img/image-comics-logo.png', 'boom.webp': 'https://www.boom-studios.com/wp-content/uploads/2023/02/boom-logo-header.webp' };
+  const logos = path.join(__dirname, '../site/logos'); fs.mkdirSync(logos, { recursive: true });
+  for (const [f, u] of Object.entries(LOGOS)) {
+    if (fs.existsSync(path.join(logos, f))) continue;
+    try { const r = await fetch(u); if (!r.ok) throw new Error(`status ${r.status}`); fs.writeFileSync(path.join(logos, f), Buffer.from(await r.arrayBuffer())); } catch (e) { console.error(`${f}: ${e.message}. Wikimedia limits downloads, so try again later.`); }
+    await new Promise(ok => setTimeout(ok, 2000));
+  }
   for (const [k, u] of Object.entries(url)) {
     try {
       const r = await fetch(u, { signal: AbortSignal.timeout(20000) }), b = Buffer.from(await r.arrayBuffer());

@@ -15,3 +15,5 @@ P1.photos = Object.fromEntries([
   'winter', 'moonknight', 'wonder', 'hush', 'joke', 'extremis', 'lantern',
 ].map(id => [id, `covers/${id}.jpg`]));
 P1.wrap = ['spencer'];
+// Publishers' logos, by the same names as P1.publishers. Take a line out to show the name in words.
+P1.logos = { marvel: 'logos/marvel.svg', dc: 'logos/dc.svg', image: 'logos/image.png', darkhorse: 'logos/darkhorse.svg', boom: 'logos/boom.webp', idw: 'logos/idw.svg' };

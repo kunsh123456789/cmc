@@ -2,7 +2,7 @@
 globalThis.P1 = globalThis.P1 || {};
 (() => {
   const P = P1;
-  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], notes: {}, likes: {}, adds: {}, asked: {}, hidden: [], weeks: [], goal: 0, seen: 0, at: 0, sync: '', shared: false, me: { name: '', bio: '', color: P.inks[0], photo: '' } });
+  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], begun: {}, notes: {}, likes: {}, adds: {}, asked: {}, hidden: [], weeks: [], goal: 0, seen: 0, at: 0, sync: '', shared: false, comic: false, me: { name: '', bio: '', color: P.inks[0], photo: '' } });
   P.inks = ['#5A5596', '#E8352E', '#2B4FC7', '#0B7A55', '#A3216B', '#C2410C'];
 
   P.pathOf = id => Object.keys(P.paths).find(k => P.paths[k].books.includes(id));
@@ -55,8 +55,21 @@ globalThis.P1 = globalThis.P1 || {};
     const l = P.list(s, id), books = l ? P.booksIn(l) : [];
     if (books.includes(first)) books.unshift(...books.splice(books.indexOf(first), 1));
     if (!books.length) return null;
-    s.path = id; s.order = books;
+    s.path = id; s.order = books; s.begun[id] ??= Date.now();
     return P.current(s);
+  };
+  // How far through a list you are. A book you're partway through counts in part.
+  P.progressOf = (s, id) => {
+    const books = P.booksIn(P.list(s, id)), next = books.find(b => !s.done[b]) ?? null, read = books.filter(b => s.done[b]).length;
+    const part = next && s.progress[next] ? Math.min(s.progress[next] / P.books[next].issues, 0.95) : 0;
+    return { begun: !!s.begun[id], read, total: books.length, next, share: books.length ? (read + part) / books.length : 0 };
+  };
+  // Lists you've begun and not finished: the one you're on first, then the newest.
+  P.underway = s => Object.keys(s.begun).filter(id => { if (!P.list(s, id)) return false; const p = P.progressOf(s, id); return p.total && p.next; }).sort((a, b) => (b === s.path) - (a === s.path) || s.begun[b] - s.begun[a]);
+  // Stop following a list. Books you've read stay read.
+  P.stopList = (s, id) => {
+    delete s.begun[id];
+    if (s.path === id && !P.startPath(s)) { s.path = 'young'; s.order = [...P.paths.young.books]; }
   };
   // Keep the current track right after a list changes or goes away.
   P.resync = (s, id) => {
@@ -264,7 +277,7 @@ globalThis.P1 = globalThis.P1 || {};
   // Two copies of your data, from two devices that have never met: keep everything from both.
   P.merge = (a, b) => {
     const [n, o] = a.at >= b.at ? [a, b] : [b, a], both = k => ({ ...o[k], ...n[k] }), uniq = k => [...new Set([...n[k], ...o[k]])];
-    const out = { ...n, done: both('done'), progress: both('progress'), notes: both('notes'), likes: both('likes'), adds: both('adds'), faves: uniq('faves'), weeks: uniq('weeks').sort((x, y) => x - y), hidden: uniq('hidden'),
+    const out = { ...n, done: both('done'), progress: both('progress'), begun: both('begun'), notes: both('notes'), likes: both('likes'), adds: both('adds'), faves: uniq('faves'), weeks: uniq('weeks').sort((x, y) => x - y), hidden: uniq('hidden'),
       lists: [...n.lists, ...o.lists.filter(l => !n.lists.some(x => x.id === l.id))], top: uniq('top').slice(0, 4), me: n.me.name ? n.me : o.me.name ? o.me : n.me, goal: n.goal || o.goal, shared: a.shared || b.shared };
     if (!out.path && o.path) { out.path = o.path; out.order = o.order; }
     return out;
@@ -393,13 +406,14 @@ globalThis.P1 = globalThis.P1 || {};
     s.adds = Object.fromEntries(ents(d.adds).map(([k, l]) => [k, list(l).filter(a => book(a?.b)).map(a => ({ b: a.b, at: Number(a.at) || 0 })).slice(0, 50)]).filter(([k, l]) => k.length < 300 && l.length));
     s.hidden = list(d.hidden).filter(x => typeof x === 'string').slice(0, 500);
     s.weeks = list(d.weeks).filter(Number.isInteger);
+    s.begun = Object.fromEntries(ents(d.begun).filter(([k, t]) => /^[\w\-.~:@+]{1,260}$/.test(k) && t > 0).slice(0, 200));
     s.goal = Number.isInteger(d.goal) && d.goal > 0 && d.goal <= 999 ? d.goal : 0;
-    s.seen = Number(d.seen) || 0; s.at = Number(d.at) || 0; s.shared = d.shared === true; s.sync = typeof d.sync === 'string' ? d.sync : '';
+    s.seen = Number(d.seen) || 0; s.at = Number(d.at) || 0; s.shared = d.shared === true; s.comic = d.comic === true; s.sync = typeof d.sync === 'string' ? d.sync : '';
     s.draft = Object.fromEntries(ents(d.draft).filter(([id, r]) => book(id) && r));
     s.step = Object.fromEntries(ents(d.step).filter(([id, x]) => book(id) && !s.done[id] && ['meet', 'get', 'reading'].includes(x)));
     const order = list(d.order).filter(book);
     const l = P.list(s, d.path), want = l ? P.booksIn(l) : P.paths[P.pathOf(order[0])]?.books ?? [];
-    if (want.length && [...new Set(order)].sort().join() === [...want].sort().join()) { s.order = [...new Set(order)]; s.path = l ? l.id : P.pathOf(order[0]); }
+    if (want.length && [...new Set(order)].sort().join() === [...want].sort().join()) { s.order = [...new Set(order)]; s.path = l ? l.id : P.pathOf(order[0]); if (l) s.begun[l.id] ??= Date.now(); }
     else if (l) P.follow(s, l.id);
     else if (s.picks.length) P.startPath(s);
     return s;

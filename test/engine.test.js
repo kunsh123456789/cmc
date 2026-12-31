@@ -285,3 +285,27 @@ test('every book has a note, honest issue numbers and creators we can link', () 
   for (const n of Object.keys(P.makers)) assert.ok(P.creators[P.norm(n).replace(/ /g, '-')], n);
   assert.deepEqual(names.filter(n => !P.makers[n]), []);
 });
+
+test('a list you begin keeps your progress, even when you switch', () => {
+  const s = start('superman'), l = P.booksIn(P.list(s, 'g-doom'));
+  assert.equal(P.progressOf(s, 'g-doom').begun, false);
+  P.follow(s, 'g-doom'); P.finish(s, l[0], 4, '', 10); s.progress[l[1]] = 6;
+  let p = P.progressOf(s, 'g-doom');
+  assert.deepEqual([p.begun, p.read, p.total, p.next], [true, 1, l.length, l[1]]);
+  assert.ok(Math.abs(p.share - 1.5 / l.length) < 1e-9);
+  P.follow(s, 'g-start');
+  assert.deepEqual(P.underway(s), ['g-start', 'g-doom']);
+  const back = P.restore(JSON.stringify(s));
+  assert.deepEqual(back.begun, s.begun); assert.equal(P.progressOf(back, 'g-doom').read, 1);
+  P.stopList(s, 'g-start');
+  assert.deepEqual(P.underway(s), ['g-doom']); assert.ok(P.paths[s.path]); assert.ok(s.done[l[0]]);
+  for (const id of l) if (!s.done[id]) P.finish(s, id, 3, '', 20);
+  assert.deepEqual(P.underway(s), []); assert.equal(P.progressOf(s, 'g-doom').share, 1);
+  assert.deepEqual(P.restore('{"v":1,"begun":{"<b>":5,"ok":"x"}}').begun, {});
+});
+
+test('comic mode is kept, and only a real true turns it on', () => {
+  assert.equal(P.fresh().comic, false);
+  assert.equal(P.restore(JSON.stringify({ v: 1, comic: true })).comic, true);
+  assert.equal(P.restore(JSON.stringify({ v: 1, comic: 'yes' })).comic, false);
+});

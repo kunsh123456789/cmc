@@ -22,7 +22,7 @@ npm test
 - `site/fan.js`: the fan's voice. An editor's note for each comic (`P1.eds`), the real issue numbers each book holds (`P1.starts`, `P1.holds`), a line about each writer and artist with two or more books (`P1.makers`), and shop talk (`P1.terms`). A new book needs a note, and a start number if it doesn't begin at #1.
 - `site/social.js`: saves to the reader's Claude account and shares with other readers, when the app is opened as a Claude artifact. Anywhere else it does nothing and data stays in the browser.
 - `site/engine.js`: the rules (search, lists, reading pasted video descriptions, recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
-- `site/covers.js`: which books have a real cover. The images aren't in this repository. Run `npm run covers` to download them to `site/covers/`. They belong to their publishers. Get permission or a licensed source before a public launch.
+- `site/covers.js`: which books have a real cover. The images aren't in this repository. Run `npm run covers` to download them to `site/covers/`. The same command gets the publishers' logos (`site/logos/`, listed in `P1.logos`). They all belong to their publishers. Get permission or a licensed source before a public launch.
 - `site/art.js`: an original drawing and palette for each book, shown when a book has no cover image.
 - `site/app.js`, `site/app.css`: the interface.
 
@@ -43,6 +43,12 @@ See `LAUNCH.md` for the checklist and a script for testing with real fans.
 
 - Colours: background `#100F26`, panels `#1C1A3C`, text `#F6F4FF`. Yellow `#FFD60A` is only for the main button, pink `#FF5C9E` for stars and hearts, cyan `#2CD5F5` for progress. The rest of the colour comes from blurred covers.
 - Fonts: Limelight for the logo and the one big title on each page, Karla for everything else. Both are under the SIL Open Font License (see `site/fonts`).
-- Editor's notes sit in a pale yellow caption box (`#FFF0A6`), signed "—Ed.", as in printed comics. Nothing else uses it. Covers keep square corners, like real comics.
+- Editor's notes are lettered in capitals in a yellow-to-white caption box, starting "Editor's note:", as in printed comics. They use Balsamiq Sans (SIL Open Font License).
+- Comic mode (a switch in Settings, `s.comic`) turns pages into comic pages: black gutters, inked panels, captions, speech balloons and fine print. It is all in the last part of `app.css`, under `.comic`. Covers keep square corners, like real comics.
 - `site/fonts.html` is a picker for trying other fonts.
 - `site/brand.html` is the picker the brand was chosen from.
+
+## Lists and profiles
+
+- "Begin this list" starts a reading list and shows its progress (`s.begun`, `P.progressOf`). Books already read count. You can have several lists on the go.
+- Profiles show a row of numbers: comics, issues, this year, lists, and friends (or favorites on a friend's page). All are counted from real reading.
