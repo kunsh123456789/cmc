@@ -344,3 +344,14 @@ a.empty{display:block}
   .compact .cols{padding-top:16px;grid-template-columns:1fr 72px}
   .book .acts{position:sticky;bottom:57px;background:var(--bg);padding-block:8px;margin-top:0;gap:0;z-index:2}
 }
+
+/* comments */
+.review>div{flex:1}
+.talk{display:grid;gap:14px;padding:12px 0 8px}
+.note{display:flex;gap:10px;overflow-wrap:anywhere}
+.note .face{width:32px;height:32px;font-size:14px}
+.note>div{flex:1;line-height:1.4}
+.note .link{padding-block:6px}
+.talk form{display:grid;gap:10px}
+.talk .btn{width:auto;justify-self:start}
+.listtalk{border-top:1px solid var(--line);margin-top:20px;padding-top:8px}

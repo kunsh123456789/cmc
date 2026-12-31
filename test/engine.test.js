@@ -165,3 +165,26 @@ test('profile, favorites and lists survive a save, and unsafe values are dropped
   const r = P.restore(JSON.stringify(s));
   assert.deepEqual([r.me.color, r.me.photo, r.lists.length], [P.inks[0], '', 0]);
 });
+
+test('comments stay locked with the reviews, and can be added, deleted and saved', () => {
+  const s = start('spiderverse'), key = 'r:miles:maya';
+  assert.equal(P.comments(s, key), null);
+  assert.equal(P.comment(s, key, 'too early'), false);
+  P.finish(s, 'miles', 5, '');
+  const n = P.comments(s, key).length;
+  assert.equal(P.comment(s, key, '   '), false);
+  assert.ok(P.comment(s, key, ' Same here '));
+  assert.ok(P.comment(s, 'l:g-doom', 'x'.repeat(400)));
+  assert.equal(P.comments(s, key).at(-1).text, 'Same here');
+  const back = P.restore(JSON.stringify({ ...s, notes: { ...s.notes, 'r:msmarvel:maya': [{ text: 'locked' }], 'l:nope': [{ text: 'x' }], 'r:miles:me': [null, { text: 4 }] } }));
+  assert.deepEqual(Object.keys(back.notes).sort(), ['l:g-doom', key]);
+  assert.equal(back.notes['l:g-doom'][0].text.length, 300);
+  P.uncomment(back, key, 0);
+  assert.equal(P.comments(back, key).length, n);
+  for (const bad of ['', 'r', 'r:miles', 'r:miles:zzz', 'r:__proto__:me', 'l:g-doom:x', 'r:miles:maya:x']) assert.equal(P.comments(back, bad), null, bad);
+  for (const k of Object.keys(P.notes)) {
+    const [kind, id, who] = k.split(':');
+    assert.ok(kind === 'l' ? P.list(s, id) : P.reviews[id].some(r => r[0] === who), k);
+    for (const [f] of P.notes[k]) assert.ok(P.friends[f], k);
+  }
+});

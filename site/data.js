@@ -162,3 +162,15 @@ P1.reviews = {
   vision: [['lena', 5, 'I knew it from issue one and still wasn’t ready for the dog.']],
   miracle: [['theo', 5, 'The veggie tray scene, mid-war. Perfect.']],
 };
+
+// Sample comments: 'r:book:friend' is under that friend's review, 'l:list' is under a list.
+P1.notes = {
+  'r:miles:maya': [['theo', 'His dad is why I kept going.'], ['lena', 'Same. I texted mine right after.']],
+  'r:miles:theo': [['maya', 'Told you to give it two issues.']],
+  'r:msmarvel:maya': [['sam', 'You’ve quoted it at me four times.']],
+  'r:invincible:jonah': [['lena', 'I kept waiting for it at every dinner.']],
+  'r:yearone:priya': [['jonah', 'I came for Batman and left a Gordon fan.']],
+  'r:watchmen:priya': [['jonah', 'I went back and read that page three times.']],
+  'l:g-start': [['sam', 'Hawkeye is the one I hand to everybody.'], ['maya', 'Ms. Marvel for me, every time.']],
+  'l:g-doom': [['theo', 'Read these before the movie and I was so ready.']],
+};

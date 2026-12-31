@@ -2,7 +2,7 @@
 globalThis.P1 = globalThis.P1 || {};
 (() => {
   const P = P1;
-  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], me: { name: '', bio: '', color: P.inks[0], photo: '' } });
+  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {}, faves: [], lists: [], notes: {}, me: { name: '', bio: '', color: P.inks[0], photo: '' } });
   P.inks = ['#5A5596', '#E8352E', '#2B4FC7', '#0B7A55', '#A3216B', '#C2410C'];
 
   P.pathOf = id => Object.keys(P.paths).find(k => P.paths[k].books.includes(id));
@@ -170,6 +170,25 @@ globalThis.P1 = globalThis.P1 || {};
       : { locked: true, names: all.map(([f]) => P.friends[f].name) };
   };
 
+  // Comments sit under a review ('r:book:friend', or 'r:book:me' for yours) or a list ('l:list').
+  P.canTalk = (s, key) => {
+    const [kind, id, who, more] = String(key).split(':');
+    if (more !== undefined) return false;
+    if (kind === 'l') return who === undefined && !!P.list(s, id);
+    return kind === 'r' && Object.hasOwn(P.books, id) && !!s.done[id] && (who === 'me' || (P.reviews[id] ?? []).some(r => r[0] === who));
+  };
+  // Under the same lock as reviews: null, with no text or count, until you finish the book.
+  P.comments = (s, key) => P.canTalk(s, key)
+    ? [...(P.notes[key] ?? []).map(([friend, text]) => ({ friend, text })), ...(s.notes[key] ?? []).map((n, i) => ({ mine: i, text: n.text }))]
+    : null;
+  P.comment = (s, key, text, at = Date.now()) => {
+    const t = String(text ?? '').trim().slice(0, 300);
+    if (!t || !P.canTalk(s, key)) return false;
+    (s.notes[key] ??= []).push({ text: t, at });
+    return true;
+  };
+  P.uncomment = (s, key, i) => { s.notes[key]?.splice(i, 1); if (!s.notes[key]?.length) delete s.notes[key]; };
+
   // The screen a book is on: meet it, get it, read it, then done.
   P.stepOf = (s, id) => s.done[id] ? 'done' : s.step[id] ?? (s.progress[id] ? 'reading' : 'meet');
 
@@ -206,6 +225,8 @@ globalThis.P1 = globalThis.P1 || {};
       items: l.items.filter(i => i && (book(i.b) || typeof i.t === 'string')).map(i => book(i.b) ? { b: i.b } : { t: i.t.slice(0, 100) }),
       from: l.from && P.videoUrl(String(l.from.url ?? '')) ? { url: P.videoUrl(String(l.from.url)), who: String(l.from.who ?? '').slice(0, 60) } : null,
     }));
+    s.notes = Object.fromEntries(ents(d.notes).filter(([k]) => P.canTalk(s, k))
+      .map(([k, l]) => [k, list(l).filter(n => typeof n?.text === 'string' && n.text.trim()).map(n => ({ text: n.text.slice(0, 300), at: Number(n.at) || 0 }))]).filter(([, l]) => l.length));
     const me = d.me ?? {};
     s.me = { name: String(me.name ?? '').slice(0, 30), bio: String(me.bio ?? '').slice(0, 120), color: P.inks.includes(me.color) ? me.color : P.inks[0],
       photo: /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(me.photo ?? '') && me.photo.length < 90000 ? me.photo : '' };

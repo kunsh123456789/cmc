@@ -8,7 +8,7 @@
   let saved = null, canSave = true;
   try { saved = localStorage.getItem(KEY); } catch { canSave = false; }
   let s = P.restore(saved);
-  const ui = { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, try: 'spiderverse', q: '', q2: '', prof: null, slot: null, paste: null, dead: null, slide: 0, still: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  const ui = { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, try: 'spiderverse', q: '', q2: '', prof: null, slot: null, paste: null, dead: null, talk: null, note: '', slide: 0, still: matchMedia('(prefers-reduced-motion: reduce)').matches };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { canSave = false; } };
 
   let timer;
@@ -19,6 +19,16 @@
   const stars = n => `<span class="stars" role="img" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}">${STAR}</svg>`).join('')}</span>`;
   const face = (f, me = s.me) => f ? `<span class="face" style="--f:${P.friends[f].color}" aria-hidden="true">${P.friends[f].name[0]}</span>`
     : `<span class="face" style="--f:${me.color}" aria-hidden="true">${me.photo ? `<img src="${me.photo}" alt="">` : esc([...(me.name.trim() || 'You')][0].toUpperCase())}</span>`;
+  // Comments under a review or list: a quiet link until you open it. One thread is open at a time.
+  const talkId = key => 'talk-' + key.replace(/:/g, '-');
+  const talk = (key, what) => {
+    const all = P.comments(s, key), open = ui.talk === key; if (!all) return '';
+    return `<button class="link" id="${talkId(key)}" data-act="talk" data-key="${key}" aria-expanded="${open}" aria-label="${all.length ? plural(all.length, 'comment') : 'Comment'} on ${esc(what)}">${all.length ? plural(all.length, 'comment') : 'Comment'}</button>${open ? `<div class="talk">
+      ${all.map(n => `<div class="note">${face(n.friend)}<div><p><b>${n.friend ? P.friends[n.friend].name : 'You'}</b></p><p>${esc(n.text)}</p>${n.friend ? '' : `<button class="link" data-act="unnote" data-key="${key}" data-i="${n.mine}" aria-label="Delete your comment: ${esc(n.text.slice(0, 40))}">Delete</button>`}</div></div>`).join('')}
+      <form id="comment" data-key="${key}"><label for="note">Add a comment</label><textarea id="note" rows="2" maxlength="300">${esc(ui.note)}</textarea>
+      ${ui.error ? `<p class="err" role="alert">${ui.error}</p>` : ''}<button class="btn">Post comment</button></form>
+      <p class="small">${key[0] === 'l' ? 'Not everyone has read these, so skip the spoilers. ' : ''}Friends are samples for now, so only you can see what you post.</p></div>` : ''}`;
+  };
   const SAMPLE = '<p class="small">These friends are samples, so you can try this without an account.</p>';
   const names = ids => and(ids.map(f => P.friends[f].name));
 
@@ -145,8 +155,8 @@
   const finished = id => {
     const me = s.done[id], now = P.current(s), more = P.anyLeft(s);
     return screen(id, '', '<a class="link back" href="#path">All comics</a>', P.books[id].title, `
-      <div class="review">${face()}<div><p><b>You</b> ${stars(me.stars)}</p>${me.line ? `<p class="said">${esc(me.line)}</p>` : ''}<button class="link" data-act="form">Edit your review</button></div></div>
-      ${P.reviewsFor(s, id).items.map(x => `<div class="review">${face(x.friend)}<div><p><b>${P.friends[x.friend].name}</b> ${stars(x.stars)}</p><p class="said">${x.line}</p></div></div>`).join('')}
+      <div class="review">${face()}<div><p><b>You</b> ${stars(me.stars)}</p>${me.line ? `<p class="said">${esc(me.line)}</p>` : ''}<div class="row left"><button class="link" data-act="form">Edit your review</button>${ui.talk === `r:${id}:me` ? '' : talk(`r:${id}:me`, 'your review')}</div>${ui.talk === `r:${id}:me` ? talk(ui.talk, 'your review') : ''}</div></div>
+      ${P.reviewsFor(s, id).items.map(x => `<div class="review">${face(x.friend)}<div><p><b>${P.friends[x.friend].name}</b> ${stars(x.stars)}</p><p class="said">${x.line}</p>${talk(`r:${id}:${x.friend}`, `${P.friends[x.friend].name}’s review`)}</div></div>`).join('')}
       ${P.reviews[id] ? '<p class="small">Friends’ reviews are samples.</p>' : ''}
       <div class="acts">${now ? `<p class="small">Next on your path: <b>${P.books[now].title}</b></p><button class="btn go" data-act="now">See the next book</button>`
         : more ? `<p>You’ve read all of ${esc(P.track(s).name)}.</p><button class="btn go" data-act="newpath">Start another path</button>` : '<p>You’ve read every path we have.</p>'}</div>`);
@@ -210,7 +220,8 @@
     return `<section class="screen wide"><a class="link back" href="#lists">Lists</a><h1 tabindex="-1">${esc(l.name)}</h1>${src}
       ${books.length ? `<div><p class="small">${read} of ${books.length} read</p><div class="bar"><i style="width:${read / books.length * 100}%"></i></div></div>` : ''}
       ${l.items.length ? l.ranked || !mine ? `<ol class="order">${l.items.map(row).join('')}</ol>` : `<div class="shelf grid">${l.items.map(i => i.b ? tile(i.b, s.done[i.b] ? `<span class="under">${stars(s.done[i.b].stars)}</span>` : '') : `<div>${itemCover(i)}<span class="name">${itemName(i)}</span></div>`).join('')}</div>` : '<p>This list is empty. Add your first comic.</p>'}
-      <div class="row left">${main}${mine ? `<a class="${l.items.length ? 'link' : 'btn go'}" href="#list/${id}/edit">${l.items.length ? 'Edit list' : 'Add comics'}</a>` : `<button class="link" data-act="copylist" data-id="${id}">Make my own copy</button>`}</div></section>`;
+      <div class="row left">${main}${mine ? `<a class="${l.items.length ? 'link' : 'btn go'}" href="#list/${id}/edit">${l.items.length ? 'Edit list' : 'Add comics'}</a>` : `<button class="link" data-act="copylist" data-id="${id}">Make my own copy</button>`}</div>
+      <div class="listtalk">${talk(`l:${id}`, l.name)}</div></section>`;
   };
 
   // Search results you can add from. Used by the list editor and the top four.
@@ -351,7 +362,7 @@
     if (focus) { $(focus)?.focus({ preventScroll: focus === 'h1' }); if (focus === 'h1') scrollTo(0, 0); }
   };
   const go = v => { if (location.hash === '#' + v || (v === 'home' && !location.hash)) draw('h1'); else location.hash = v; };
-  const clear = () => Object.assign(ui, { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, dead: null });
+  const clear = () => Object.assign(ui, { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, dead: null, talk: null, note: '' });
   const to = (id, step) => { s.step[id] = step; save(); draw('h1'); };
 
   const acts = {
@@ -374,6 +385,8 @@
     askbuddy: () => { ui.buddy = true; draw('.faces button'); },
     alone: d => { delete s.along[d.id]; ui.buddy = false; save(); draw('#ask'); },
     buddy: d => { s.along[d.id] = d.f; ui.buddy = false; save(); if (view() === 'read') draw('[data-act=alone]'); else draw(`.top [data-act=goto]`); say(`You’re reading ${P.books[d.id].title} with ${P.friends[d.f].name}.`, true); },
+    talk: d => { ui.talk = ui.talk === d.key ? null : d.key; ui.note = ''; ui.error = ''; draw('#' + talkId(d.key)); },
+    unnote: d => { P.uncomment(s, d.key, Number(d.i)); save(); draw('#note'); say('Comment deleted.', true); },
     goto: d => { ui.jump = d.id; go('read'); },
     newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     fave: (d, el) => { const i = s.faves.indexOf(d.id); i < 0 ? s.faves.unshift(d.id) : s.faves.splice(i, 1); el.setAttribute('aria-pressed', i < 0); save(); say(i < 0 ? 'Added to your favorites.' : 'Removed from your favorites.'); },
@@ -388,7 +401,7 @@
     drop: d => { const l = editing(); l.items.splice(Number(d.n), 1); changed(l, '#q2'); },
     askdead: () => { ui.dead = true; draw('#dead'); },
     alive: () => { ui.dead = null; draw('[data-act=askdead]'); },
-    deadlist: () => { const { id } = editing(); s.lists = s.lists.filter(l => l.id !== id); P.resync(s, id); save(); location.hash = 'lists'; },
+    deadlist: () => { const { id } = editing(); s.lists = s.lists.filter(l => l.id !== id); delete s.notes[`l:${id}`]; P.resync(s, id); save(); location.hash = 'lists'; },
     slot: d => { ui.slot = d.n === undefined ? null : Number(d.n); ui.q2 = ''; draw('h1'); },
     unslot: d => { ui.prof.top[d.n] = null; draw('#slot-' + d.n); },
     fill: d => { const n = ui.slot; ui.prof.top[n] = d.id; ui.slot = null; ui.q2 = ''; draw('#slot-' + n); },
@@ -402,6 +415,7 @@
   const changed = (l, focus) => { P.resync(s, l.id); save(); draw(focus); };
   // Fields that update as you type.
   const typing = {
+    note: el => { ui.note = el.value; },
     q: el => { ui.q = el.value; const on = P.norm(ui.q); $('#results').innerHTML = under(); const n = on ? P.search(s, ui.q).books.length : 0; $('#count').textContent = on ? plural(n, 'comic') + ' found' : ''; },
     q2: el => { ui.q2 = el.value; $('#found').innerHTML = view() === 'edit' ? found('fill', profile().top, slotStart()) : addable(); },
     lname: el => { editing().name = el.value.trim() || 'My list'; save(); },
@@ -419,6 +433,10 @@
   };
   P.inks.forEach((c, i) => { typing['ink' + i] = () => { profile().color = c; $('#profile .face').outerHTML = face(null, ui.prof); }; });
   const forms = {
+    comment: f => {
+      if (!P.comment(s, f.dataset.key, $('#note').value)) { ui.error = 'Write something first.'; return draw('#note'); }
+      ui.note = ''; ui.error = ''; save(); draw('#note'); say('Comment posted.', true);
+    },
     profile: () => { const { top, name, bio, color, photo } = profile(); s.me = { name: name.trim(), bio: bio.trim(), color, photo }; s.top = [...new Set(top.filter(Boolean))]; ui.prof = null; save(); location.hash = 'you'; say('Profile saved.'); },
     newlist: f => {
       const name = $('#lnew').value.trim(), id = f.dataset.id;

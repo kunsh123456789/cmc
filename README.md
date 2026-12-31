@@ -26,7 +26,7 @@ npm test
 
 ## What is not real yet
 
-- Friends, their reviews and their read-along progress are samples. Real ones need accounts and a server.
+- Friends, their reviews, comments and their read-along progress are samples. Real ones need accounts and a server.
 - The review lock is only a page rule here, since all the data ships with the page. A server must enforce it.
 - Lists from videos are made by pasting the video's chapters or description. Pulling them in automatically needs a server and a YouTube Data API key.
 - "Popular starter comics" is our own selection, not real reading data.
