@@ -99,7 +99,7 @@ globalThis.P1 = globalThis.P1 || {};
   };
   P.search = (s, raw) => {
     const q = P.norm(raw);
-    if (!q) return { people: [], books: [], lists: [], screens: [] };
+    if (!q) return { people: [], books: [], lists: [], screens: [], free: [] };
     const cast = Object.entries(P.characters), people = cast.filter(([, c]) => hit(q, c.name)).concat(cast.filter(([, c]) => !hit(q, c.name) && hit(q, c.also))).map(([k]) => k);
     const ids = Object.keys(P.books);
     const books = [...new Set([
@@ -108,7 +108,7 @@ globalThis.P1 = globalThis.P1 || {};
       ...ids.filter(id => hit(q, `${P.books[id].by} ${P.books[id].title} ${P.books[id].edition}`)),
     ])];
     const lists = [...s.lists, ...P.guides, ...P.shared].filter(l => hit(q, `${l.name} ${l.who ?? ''} ${l.about ?? ''}`)).map(l => l.id);
-    return { people, books, lists, screens: P.onScreen.filter(t => hit(q, t.name)).map(t => t.id) };
+    return { people, books, lists, free: P.freeMore.filter(x => hit(q, x.name)), screens: P.onScreen.filter(t => hit(q, t.name)).map(t => t.id) };
   };
 
   /* ----- lists pasted from a video ----- */

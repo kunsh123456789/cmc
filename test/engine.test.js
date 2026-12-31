@@ -119,7 +119,7 @@ test('search finds characters by any name, however it is typed', () => {
   assert.equal(P.search(s, 'tchalla').people[0], 'panther');
   assert.ok(P.search(s, 'zzgillen').books.length === 0 && P.search(s, 'kirkman').books.includes('invincible'));
   assert.ok(P.search(s, 'doomsday').lists.includes('g-doom'));
-  assert.deepEqual(P.search(s, '  -- '), { people: [], books: [], lists: [], screens: [] });
+  assert.deepEqual(P.search(s, '  -- '), { people: [], books: [], lists: [], screens: [], free: [] });
 });
 
 test('a pasted video description becomes a list', () => {
@@ -333,6 +333,9 @@ test('following: counted from what people share, never from anyone you hid', () 
 test('every free read is a real book on the list, with a publisher link', () => {
   const ids = P.booksIn(P.list(P.fresh(), 'g-free'));
   assert.deepEqual([...ids].sort(), Object.keys(P.free).sort());
+  assert.equal(new Set(P.freeMore.map(x => x.id)).size, P.freeMore.length);
+  for (const x of P.freeMore) assert.ok(P.freeKinds[x.kind] && x.name && x.line && require('../tools/covers.json')[`free-${x.id}`], x.id);
+  assert.deepEqual(P.search(P.fresh(), 'star wars').free.map(x => x.id), ['starwars']);
   for (const x of [...Object.values(P.free), ...P.freeMore]) assert.match(x.url, /^https:\/\/(imagecomics\.com\/read|www\.webtoons\.com\/en)\//);
   assert.equal(P.booksIn(P.list(P.fresh(), 'g-rivals')).length, 11);
 });

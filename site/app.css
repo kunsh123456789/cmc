@@ -137,8 +137,8 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:40px;max-
 .pickfree h2{font-size:24px}
 .pickfree .btn{min-height:56px;padding:14px 36px;border-radius:28px;font-size:19px}
 .pickfree .small{color:#ECE9FC}
-.thumbs{display:flex;gap:10px;width:100%;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
-.thumbs button{flex:0 0 58px;border-radius:4px;opacity:.65;transition:opacity .2s}
+.thumbs{display:flex;gap:9px;width:100%;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+.thumbs button{flex:0 0 51px;border-radius:4px;opacity:.65;transition:opacity .2s}
 .thumbs button:hover,.thumbs button[aria-pressed=true]{opacity:1}
 .thumbs button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
 .nowbars{position:relative;z-index:7;max-width:calc(var(--wide) + 2*var(--gap));margin:20px auto 0;padding-inline:var(--gap);display:grid;gap:10px}
@@ -151,6 +151,11 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:40px;max-
 .tile{position:relative}
 .tag{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:12px;background:#fff;color:#100F26;font-size:13px;font-weight:700;line-height:20px;box-shadow:0 2px 8px #0006}
 .want{align-items:flex-start}
+a.tile{color:inherit;text-decoration:none}
+.freetile .cover{aspect-ratio:77/100}
+.freetile img{object-position:top}
+.tile>.small{display:block;padding-top:4px}
+.order-h{margin-top:28px}
 .free .pause{position:static;margin:0}
 
 .pile{position:relative;height:440px;width:480px}
@@ -406,10 +411,6 @@ label.btn{align-self:flex-start}
 .fy{font-size:14px;color:var(--quiet)}
 .circle li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .circle li>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.more li{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
-.more .cover{width:58px;flex:none}
-.more li>span:nth-child(2){flex:1;min-width:0}
-.more b,.more .small{display:block}
 .order li:has(>.btn){display:flex;align-items:center;gap:14px}
 .order li>.btn{flex:none}
 .order li:has(>.btn)>button{flex:1;min-width:0}
