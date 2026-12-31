@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panel One brand options</title>
+<meta name="claude:search" content="A brand picker for Panel One, a comics app. Tap one of five colour palettes and one of five font pairs, and the whole page changes to show that choice on a logo, comic covers, a book page and a review. Shows hex codes and font names, and copies the choice as text. A mood board or style tile you can try on.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&family=Figtree:wght@400;600&family=Gabarito:wght@600&family=Instrument+Sans:wght@400;600&family=Nunito+Sans:wght@400;600&family=Shantell+Sans:wght@600&family=Source+Serif+4:wght@600&family=Young+Serif&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;transition:background-color .25s}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.logo{font-family:var(--head);font-weight:var(--w);text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.in{max-width:1080px;margin-inline:auto;padding-inline:20px}
+.logo{display:flex;align-items:center;gap:10px;font-size:26px;line-height:1;padding-block:18px}
+.logo svg{width:32px;height:32px}
+.covers{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cover{position:relative;display:flex;flex-direction:column;aspect-ratio:2/3;container-type:inline-size;border-radius:4px;overflow:hidden;background:var(--t);box-shadow:0 0 0 1px #88888860}
+.cover b{color:var(--u);padding:7cqw;font:700 13.5cqw/1 var(--head);font-weight:var(--w)}
+.cover i{display:block;font:400 8.4cqw/1.15 var(--body);margin-top:2.5cqw}
+.pic{position:relative;flex:1}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:3;stroke-linejoin:round}
+.pic svg *{stroke:#000}
+.a{fill:var(--a)}.b{fill:var(--b)}.c{fill:var(--c)}.k{fill:#000}.w{fill:#fff}.l{fill:none}
+.pitch{padding-block:32px 40px;display:grid;gap:28px}
+h1{font-size:clamp(32px,5.5vw,54px);line-height:1.06}
+.pitch p{max-width:44ch;margin-top:12px;font-size:18px}
+.btn{display:inline-block;margin-top:20px;padding:14px 24px;border-radius:6px;background:var(--one);color:var(--on1);font-weight:600}
+.demo{display:grid;gap:14px;align-content:start}
+.review{background:var(--raise);border-radius:6px;padding:16px}
+.stars{display:inline-flex;vertical-align:-3px}
+.stars svg{width:20px;height:20px;fill:var(--two)}
+.demo .review p{margin:4px 0 0;font-size:17px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{padding:6px 12px;border-radius:6px;font-size:15px;font-weight:600}
+.pick{background:var(--raise);padding-block:36px}
+.pick+.pick{padding-top:0}
+h2{font-size:28px;line-height:1.15}
+.opts{display:grid;gap:12px;margin-top:16px}
+.opt{border:0;padding:0;border-radius:8px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.opt[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
+.opt .bars{display:grid;grid-template-columns:3fr 1.2fr 1.2fr 1.2fr;height:76px;width:100%}
+.opt .txt{padding:12px 16px 14px;display:block}
+.opt b{font-weight:600;display:block}
+.opt small{font-size:14px;line-height:1.4;display:block}
+.font{background:var(--bg);color:var(--ink);padding:16px 18px;justify-content:space-between;gap:10px}
+.font .big{display:block;font-size:30px;line-height:1.05}
+.font .say{display:block;margin-top:6px}
+.dock{position:sticky;bottom:0;background:var(--ink);color:var(--bg);z-index:3}
+.dock .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;padding-block:10px}
+.dock p{font-size:15px;line-height:1.35}
+.dock button{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:12px 18px;font-weight:600;min-height:44px}
+.hexes{padding-block:36px 48px}
+.hexes ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hexes li{font-size:14px;line-height:1.35}
+.hexes i{display:block;height:64px;border-radius:6px;margin-bottom:6px;box-shadow:inset 0 0 0 1px #88888870}
+@media(min-width:720px){.pitch{grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}.opts{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:719px){.covers{grid-template-columns:repeat(3,1fr)}.covers>:nth-child(n+4){display:none}.hexes ul{grid-template-columns:repeat(3,1fr)}.dock p{flex:1}.opt.pal{flex-direction:row}.opt .bars{width:38%;height:auto}.opt .txt{flex:1}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="in">
+    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--one)" d="M0 0h32v18H0z"/><path fill="var(--two)" d="M0 21h13v11H0z"/><path fill="var(--three)" d="M16 21h16v11H16z"/></svg>Panel One</div>
+    <div class="covers" id="covers"></div>
+    <div class="pitch">
+      <div><h1>You know the heroes. Read your first comic.</h1><p>Tell us what you’ve loved on screen. We’ll find one comic to match.</p><span class="btn">Find my comic</span></div>
+      <div class="demo">
+        <div class="review"><h3>Ms. Marvel: No Normal</h3><span class="stars" id="stars" role="img" aria-label="5 out of 5 stars"></span><p>Sample review: I missed my stop reading this.</p></div>
+        <div class="tags"><span style="background:var(--one);color:var(--on1)">Up next</span><span style="background:var(--two);color:var(--on2)">4 of 5 read</span><span style="background:var(--three);color:var(--on3)">Reading with Maya</span></div>
+      </div>
+    </div>
+  </div>
+  <section class="pick"><div class="in"><h2>Pick your colours</h2><div class="opts" id="pals"></div></div></section>
+  <section class="pick"><div class="in"><h2>Pick your fonts</h2><div class="opts" id="fonts"></div></div></section>
+  <section class="hexes in"><h2>Your colours</h2><ul id="hexes"></ul></section>
+</main>
+<div class="dock"><div class="in"><p id="choice" role="status"></p><button id="copy">Copy my choice</button></div></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i);
+  // bg, raised surface, text, then three accents
+  const PALS = {
+    press: ['Printing press', 'Cyan, magenta and yellow, the inks comics are printed with.', ['#14132E', '#24224B', '#F6F4FF', '#FFD60A', '#FF5C9E', '#2CD5F5']],
+    pulp: ['Pulp cover', 'Warm plum with coral and gold, like an old paperback rack.', ['#2B0F26', '#45203D', '#FFF0E8', '#FF7A59', '#FFC24B', '#8FDCC6']],
+    hero: ['Hero suit', 'Royal blue with red and butter yellow. The most superhero.', ['#0D2350', '#1A3875', '#F2F7FF', '#FF6B5E', '#FFDD7A', '#86CCFF']],
+    day: ['Daylight', 'White with violet, orange and teal. The only light one.', ['#FFFFFF', '#F1ECFD', '#1E1338', '#5B2BE0', '#E8590C', '#00806E']],
+    slate: ['Dark slate', 'What you have now. The closest to Letterboxd.', ['#15191E', '#222A33', '#EDF1F5', '#2EC866', '#FF8A3D', '#4CB8FF']],
+  };
+  const FONTS = {
+    tall: ['Tall and narrow', 'Barlow Condensed', 'Barlow', 600, 'Like the title on a comic cover.'],
+    round: ['Round and friendly', 'Gabarito', 'Figtree', 600, 'Easygoing, and feels most like an app.'],
+    letter: ['Hand-lettered', 'Shantell Sans', 'Nunito Sans', 600, 'Like the words in a speech balloon.'],
+    story: ['Storybook', 'Young Serif', 'Instrument Sans', 400, 'Soft, chunky and a bit old-fashioned.'],
+    book: ['Bookish', 'Source Serif 4', 'Archivo', 600, 'What you have now. Calm and serious.'],
+  };
+  const NAMES = ['Background', 'Panels', 'Text', 'Buttons', 'Stars', 'Highlights'];
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const on = h => ratio(h, '#000000') > ratio(h, '#ffffff') ? '#000' : '#fff';
+  globalThis.brandCheck = () => Object.entries(PALS).map(([k, p]) => [k, ...[[2, 0], [2, 1], [4, 1]].map(([a, b]) => +ratio(p[2][a], p[2][b]).toFixed(1)), ...[3, 4, 5].map(i => +ratio(p[2][i], on(p[2][i]) === '#000' ? '#000000' : '#ffffff').toFixed(1))].join(' '));
+
+  let pick = { pal: 'press', font: 'tall' };
+  try { const d = JSON.parse(localStorage.getItem('panel-one-brand')); if (Object.hasOwn(PALS, d.pal) && Object.hasOwn(FONTS, d.font)) pick = { pal: d.pal, font: d.font }; } catch {}
+
+  $('covers').innerHTML = ['miles', 'msmarvel', 'saga', 'halloween', 'surfer', 'hawkeye'].map(id => P1.cover(id)).join('');
+  $('stars').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>'.repeat(5);
+  $('pals').innerHTML = Object.entries(PALS).map(([k, [n, d, c]]) => `<button class="opt pal" data-pal="${k}" style="background:${c[1]};color:${c[2]}"><span class="bars">${[0, 3, 4, 5].map(i => `<span style="background:${c[i]}"></span>`).join('')}</span><span class="txt"><b>${n}</b><small>${d}</small></span></button>`).join('');
+  $('fonts').innerHTML = Object.entries(FONTS).map(([k, [n, h, b, w, d]]) => `<button class="opt font" data-font="${k}" style="font-family:'${b}',sans-serif"><span><span class="big" style="font-family:'${h}',sans-serif;font-weight:${w}">Panel One</span><span class="say">${d}</span></span><span><b>${n}</b><small>${h} with ${b}</small></span></button>`).join('');
+
+  const show = () => {
+    const [name, , c] = PALS[pick.pal], [fname, h, b, w] = FONTS[pick.font], r = document.body.style;
+    ['--bg', '--raise', '--ink', '--one', '--two', '--three'].forEach((v, i) => r.setProperty(v, c[i]));
+    [3, 4, 5].forEach((i, n) => r.setProperty('--on' + (n + 1), on(c[i])));
+    r.setProperty('--head', `"${h}",sans-serif`); r.setProperty('--body', `"${b}",sans-serif`); r.setProperty('--w', w);
+    r.colorScheme = pick.pal === 'day' ? 'light' : 'dark';
+    for (const el of document.querySelectorAll('.opt')) el.setAttribute('aria-pressed', el.dataset.pal === pick.pal || el.dataset.font === pick.font);
+    $('hexes').innerHTML = c.map((x, i) => `<li><i style="background:${x}"></i>${NAMES[i]}<br>${x}</li>`).join('');
+    $('choice').textContent = `${name} colours, ${fname.toLowerCase()} fonts`;
+  };
+  document.addEventListener('click', async e => {
+    const o = e.target.closest('.opt');
+    if (o) { if (o.dataset.pal) pick.pal = o.dataset.pal; else pick.font = o.dataset.font; show(); try { localStorage.setItem('panel-one-brand', JSON.stringify(pick)); } catch {} }
+    if (e.target.id === 'copy') {
+      const text = `Use ${PALS[pick.pal][0]} colours with ${FONTS[pick.font][0]} fonts.`;
+      try { await navigator.clipboard.writeText(text); $('choice').textContent = 'Copied. Paste it into our chat.'; } catch { $('choice').textContent = `Tell Claude: ${text}`; }
+    }
+  });
+  show();
+}
+</script>
+</body>
+</html>
