@@ -8,7 +8,7 @@
   let saved = null, canSave = true;
   try { saved = localStorage.getItem(KEY); } catch { canSave = false; }
   let s = P.restore(saved);
-  const ui = { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false };
+  const ui = { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, try: 'spiderverse' };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { canSave = false; } };
 
   let timer;
@@ -21,14 +21,45 @@
   const SAMPLE = '<p class="small">These friends are samples, so you can try this without an account.</p>';
   const names = ids => and(ids.map(f => P.friends[f].name));
 
-  /* ---------- start ---------- */
+  /* ---------- welcome page, for people with no path yet ---------- */
   const WALL = ['hawkeye', 'saga', 'miles', 'watchmen', 'msmarvel', 'surfer', 'halloween', 'allstar', 'batwoman', 'vision', 'supergirl', 'raven'];
-  const startView = () => `<div class="wall" aria-hidden="true">${WALL.map(id => P.cover(id)).join('')}</div>
-    <section class="screen wide start">
-      <h1 tabindex="-1">${s.path ? 'What do you love?' : 'You know the heroes. Read your first comic.'}</h1>
-      <p>Pick the films, shows and games you’ve loved. We’ll find ${s.path ? 'your next' : 'one'} comic to match.</p>
+  const TRY = ['spiderverse', 'invincible', 'batman22', 'guardians', 'wandavision', 'superman'];
+  const match = () => {
+    const t = P.titles.find(x => x.id === ui.try), [id, , why] = t.recs[0];
+    return `<div>${P.cover(id)}</div><div><h3>Start with ${P.books[id].title}</h3><p>${why}</p><button class="btn dark" data-act="startwith" data-id="${t.id}">Start with this one</button></div>`;
+  };
+  const welcomeView = () => `<div class="wall" aria-hidden="true">${WALL.map(id => P.cover(id)).join('')}</div>
+    <section class="band intro"><div><h1 tabindex="-1">You know the heroes. Read your first comic.</h1>
+      <p class="lede">Tell us the films, shows and games you love. We’ll give you one comic to start with, then help you keep going with friends.</p>
+      <button class="btn go" data-act="picks">Find my comic</button></div></section>
+    <section class="band yellow"><div><h2 id="tryname">Which one did you love?</h2>
+      <div class="try" role="group" aria-labelledby="tryname">${TRY.map(k => `<button id="try-${k}" data-act="try" data-id="${k}" aria-pressed="${ui.try === k}">${P.titles.find(t => t.id === k).name}</button>`).join('')}</div>
+      <div class="match" id="match" aria-live="polite">${match()}</div></div></section>
+    <section class="band"><div><h2>Then follow a path of five</h2><p class="lede">Finish a book, rate it, and we’ll hand you the next one. No decades of backstory to catch up on. This path is called ${P.paths.young.name}.</p>
+      <div class="shelf" aria-hidden="true">${P.paths.young.books.map(id => P.cover(id)).join('')}</div></div></section>
+    <section class="band pink"><div class="split"><div><h2>No spoilers until you’ve finished</h2><p class="lede">Friends’ reviews of a book stay locked until you’ve read it yourself. You can also read one together and see who’s ahead.</p></div>
+      <div class="locked"><p>Reviews unlock when you finish</p>${['maya', 'theo'].map((f, i) => `<div>${face(f)}<div style="flex:1"><b>${P.friends[f].name}</b><i style="width:${i ? 62 : 88}%"></i></div></div>`).join('')}</div></div></section>
+    <section class="band cyan"><div><h2>We’ll show you where to get it</h2><ul class="three"><li><b>Borrow it</b>Free from your library, with a library card.</li><li><b>Read it in an app</b>By subscription, or as a single digital book.</li><li><b>Buy it in print</b>With the exact edition to ask for at a comic shop.</li></ul></div></section>
+    <section class="band last"><div><h2>Your first comic is a few taps away</h2><button class="btn go" data-act="picks">Find my comic</button>
+      <p class="small">This is a prototype, and the friends in it are samples. Panel One isn’t connected to Marvel, DC or any other publisher. The covers are our own drawings, not the real ones.</p></div></section>`;
+
+  /* ---------- home, for readers ---------- */
+  const homeView = () => {
+    const now = P.current(s), b = P.books[now], n = s.progress[now] ?? 0, step = now && P.stepOf(s, now);
+    const news = Object.keys(P.friends).flatMap(f => Object.keys(P.reviews).filter(id => !s.done[id] && id !== now && P.reviews[id].some(r => r[0] === f)).slice(0, 1).map(id => [f, id])).filter(([, id], i, l) => l.findIndex(x => x[1] === id) === i).slice(0, 4);
+    const card = now ? `<section class="now">${P.art(now)}<div><div>${P.cover(now)}</div><div><h2>${b.title}</h2><p>${step === 'reading' ? (b.issues > 1 ? `${n} of ${b.issues} issues read` : 'You’re reading this') : `Next on your path, ${s.order.indexOf(now) + 1} of 5`}</p><a class="btn go" href="#read">${step === 'reading' ? 'Keep reading' : 'See the book'}</a></div></div></section>`
+      : `<p>You’ve read all of ${P.paths[s.path].name}.</p>${Object.keys(s.done).length < 25 ? '<button class="btn go" data-act="newpath">Start another path</button>' : ''}`;
+    return `<section class="screen wide"><h1 tabindex="-1">${now ? step === 'reading' ? 'Pick up where you left off' : 'Your next comic' : 'Path finished'}</h1>${card}
+      <h2>${P.paths[s.path].name}</h2>${shelf(s.order)}
+      ${news.length ? `<h2>Friends have read</h2><div class="shelf four">${news.map(([f, id]) => tile(id, `<span class="by">${face(f)}${P.friends[f].name}</span>`, 'f')).join('')}</div><p class="small">These friends are samples.</p>` : ''}</section>`;
+  };
+
+  /* ---------- picking ---------- */
+  const startView = () => `<section class="screen wide start">
+      <h1 tabindex="-1">What have you loved?</h1>
+      <p>Pick as many as you like. We’ll find ${s.path ? 'your next' : 'one'} comic to match.</p>
       <div class="picks" role="group" aria-label="Films, shows and games">${P.titles.map(t => `<button class="pick" id="t-${t.id}" data-act="pick" data-id="${t.id}" aria-pressed="${s.picks.includes(t.id)}">${t.name} <span>${t.kind.toLowerCase()}</span></button>`).join('')}</div>
-      <div class="dock"><button class="btn go" id="find" data-act="find">Find my comic</button>${s.path ? '<button class="link" data-act="cancelpicks">Keep my current path</button>' : ''}</div></section>`;
+      <div class="dock"><button class="btn go" id="find" data-act="find">Find my comic</button><button class="link" data-act="cancelpicks">${s.path ? 'Keep my current path' : 'Back'}</button></div></section>`;
   const countPicks = () => { $('#find').disabled = !s.picks.length; $('#find').textContent = s.picks.length ? 'Find my comic' : 'Pick at least one'; };
 
   /* ---------- read: one screen per step ---------- */
@@ -38,7 +69,7 @@
   const screen = (id, cls, top, title, body) => `<article class="book ${cls}"><div class="drop">${P.art(id)}</div>
     <div class="cols"><div class="poster">${P.cover(id)}</div><div class="head">${top}<h1 tabindex="-1">${title}</h1>${cls ? '' : `<p class="small">${line(P.books[id])}</p>`}</div><div class="body">${body}</div></div></article>`;
   // A cover that opens its book. Finished books show your stars underneath.
-  const tile = (id, under = '') => `<button class="tile" id="p-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span>${under}</button>`;
+  const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span>${under}</button>`;
 
   const meet = (id, b) => {
     const why = P.reason(s, id), same = P.startedWith(id), now = P.current(s), first = !s.order.some(x => s.done[x]);
@@ -105,10 +136,9 @@
   const readView = () => { const id = shown(), b = P.books[id]; return ui.form ? form(id, b) : { meet, get, reading, done: finished }[P.stepOf(s, id)](id, b); };
 
   /* ---------- comics ---------- */
+  const shelf = ids => { const now = P.current(s); return `<div class="shelf">${ids.map(id => tile(id, `<span class="under">${s.done[id] ? stars(s.done[id].stars) : id === now ? 'Up next' : ''}</span>`)).join('')}</div>`; };
   const pathView = () => {
-    const now = P.current(s), n = s.order.filter(id => s.done[id]).length;
-    const under = id => `<span class="under">${s.done[id] ? stars(s.done[id].stars) : id === now ? 'Up next' : ''}</span>`;
-    const shelf = ids => `<div class="shelf">${ids.map(id => tile(id, under(id))).join('')}</div>`;
+    const n = s.order.filter(id => s.done[id]).length;
     return `<section class="screen wide"><h1 tabindex="-1">Your path: ${P.paths[s.path].name}</h1><p class="small">${n} of 5 read</p>${shelf(s.order)}
       ${Object.entries(P.paths).filter(([k]) => k !== s.path).map(([, p]) => `<h2>${p.name}</h2>${shelf(p.books)}`).join('')}</section>`;
   };
@@ -153,53 +183,56 @@
 
   const drawCard = async () => {
     const y = P.year(s, new Date().getFullYear()), W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
-    await Promise.allSettled(['650 80px Archivo', '450 34px Archivo', '600 80px "Source Serif 4"'].map(f => document.fonts.load(f)));
-    const font = (w, px) => { g.font = `${w} ${px}px Archivo, Arial, sans-serif`; };
+    await Promise.allSettled(['400 34px "Instrument Sans"', '400 80px "Young Serif"'].map(f => document.fonts.load(f)));
+    const font = (w, px) => { g.font = `${w} ${px}px "Instrument Sans", Arial, sans-serif`; };
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
-    g.fillStyle = '#15191E'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#14132E'; g.fillRect(0, 0, W, H);
     const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
     const picture = async id => { const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
     const place = (img, x, t, w, h) => { const k = Math.max(w / 800, h / 600); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - 800 * k) / 2, t + (h - 600 * k) / 2, 800 * k, 600 * k); g.restore(); };
     place(await picture(y.best), 0, 0, W, 560);
-    const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(21,25,30,.35)'); fade.addColorStop(1, '#15191E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
-    g.fillStyle = '#fff'; g.font = '600 96px "Source Serif 4", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
-    g.fillStyle = '#B4C0CC'; font(450, 40); g.fillText(`${plural(y.ids.length, 'book')}, ${plural(y.issues, 'issue')}`, 60, 566);
+    const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(20,19,46,.3)'); fade.addColorStop(1, '#14132E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
+    g.fillStyle = '#fff'; g.font = '400 92px "Young Serif", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
+    g.fillStyle = '#CFCAF0'; font(450, 40); g.fillText(`${plural(y.ids.length, 'book')}, ${plural(y.issues, 'issue')}`, 60, 566);
     for (let i = 0; i < n; i++) {
       const id = show[i], w = 225, x = 60 + i * 245, [, , , band, ink] = P.palette[id];
       place(await picture(id), x, 640, w, 338);
-      g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; font(700, 24);
+      g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; g.font = '400 25px "Young Serif", Georgia, serif';
       wrap(P.books[id].title.split(/: | by /)[0], x + 14, 671, w - 24, 27, 2);
-      g.fillStyle = '#2EC866'; font(450, 30); g.fillText('★'.repeat(s.done[id].stars), x, 1022);
+      g.fillStyle = '#FF5C9E'; font(450, 30); g.fillText('★'.repeat(s.done[id].stars), x, 1022);
     }
-    g.fillStyle = '#B4C0CC'; font(450, 32); g.fillText('Favourite', 60, 1110);
-    g.fillStyle = '#fff'; g.font = '600 46px "Source Serif 4", Georgia, serif';
+    g.fillStyle = '#CFCAF0'; font(450, 32); g.fillText('Favourite', 60, 1110);
+    g.fillStyle = '#fff'; g.font = '400 44px "Young Serif", Georgia, serif';
     const end = wrap(P.books[y.best].title, 60, 1164, 960, 54, 1);
-    const line = s.done[y.best].line; if (line) { g.fillStyle = '#B4C0CC'; font(450, 32); wrap(`“${line}”`, 60, end + 48, 960, 40, 2); }
-    g.fillStyle = '#fff'; font(650, 30); g.fillText('Panel One', 60, 1310);
+    const line = s.done[y.best].line; if (line) { g.fillStyle = '#CFCAF0'; font(450, 32); wrap(`“${line}”`, 60, end + 48, 960, 40, 2); }
+    g.fillStyle = '#fff'; g.font = '400 32px "Young Serif", Georgia, serif'; g.fillText('Panel One', 108, 1310); [['#FFD60A', 60, 1282, 34, 18], ['#FF5C9E', 60, 1303, 14, 12], ['#2CD5F5', 77, 1303, 17, 12]].forEach(([c, ...r]) => { g.fillStyle = c; g.fillRect(...r); });
     const box = $('#card'); if (!box) return;
     const img = new Image(); img.alt = yearText(); img.src = c.toDataURL('image/png'); box.replaceChildren(img);
   };
 
   /* ---------- drawing and events ---------- */
-  const VIEWS = { read: readView, path: pathView, friends: friendsView, you: youView, year: yearView };
-  const view = () => Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'read';
+  const VIEWS = { home: homeView, read: readView, path: pathView, friends: friendsView, you: youView, year: yearView };
+  const view = () => Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   const draw = focus => {
-    const starting = !s.path || ui.picking, v = view(), tab = v === 'year' ? 'you' : v;
+    const starting = !s.path || ui.picking, welcome = starting && !ui.picking, v = view(), tab = v === 'year' ? 'you' : v;
     $('#nav').hidden = starting;
     for (const a of document.querySelectorAll('nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-    $('#main').innerHTML = starting ? startView() : VIEWS[v]();
+    $('#main').innerHTML = welcome ? welcomeView() : starting ? startView() : VIEWS[v]();
+    if (welcome) return focus === 'h1' ? ($('h1').focus({ preventScroll: true }), scrollTo(0, 0)) : undefined;
     if (starting) countPicks();
     else if ($('#card')) drawCard().catch(() => { if ($('#card')) $('#card').innerHTML = `<p>${esc(yearText())}</p>`; });
     if (focus) { $(focus)?.focus({ preventScroll: focus === 'h1' }); if (focus === 'h1') scrollTo(0, 0); }
   };
-  const go = v => { if (location.hash === '#' + v || (v === 'read' && !location.hash)) draw('h1'); else location.hash = v; };
+  const go = v => { if (location.hash === '#' + v || (v === 'home' && !location.hash)) draw('h1'); else location.hash = v; };
   const clear = () => Object.assign(ui, { open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false });
   const to = (id, step) => { s.step[id] = step; save(); draw('h1'); };
 
   const acts = {
     main: () => $('#main').focus(),
-    pick: (d, el) => { const i = s.picks.indexOf(d.id); i < 0 ? s.picks.push(d.id) : s.picks.splice(i, 1); el.setAttribute('aria-pressed', i < 0); countPicks(); if (!ui.picking) save(); },
+    pick: (d, el) => { const i = s.picks.indexOf(d.id); i < 0 ? s.picks.push(d.id) : s.picks.splice(i, 1); el.setAttribute('aria-pressed', i < 0); countPicks(); if (!s.path) save(); },
     find: () => { s.skipped = []; if (P.startPath(s)) { clear(); save(); go('read'); } else say('You’ve read every book we have.'); },
+    try: d => { ui.try = d.id; for (const b of document.querySelectorAll('.try button')) b.setAttribute('aria-pressed', b.dataset.id === d.id); $('#match').innerHTML = match(); },
+    startwith: d => { s.picks = [d.id]; acts.find(); },
     picks: () => { ui.before = [...s.picks]; ui.picking = true; draw('h1'); },
     cancelpicks: () => { s.picks = ui.before; clear(); draw('h1'); },
     to: d => to(d.id, d.step),
@@ -215,12 +248,12 @@
     alone: d => { delete s.along[d.id]; ui.buddy = false; save(); draw('#ask'); },
     buddy: d => { s.along[d.id] = d.f; ui.buddy = false; save(); if (view() === 'read') draw('[data-act=alone]'); else draw(`.top [data-act=goto]`); say(`You’re reading ${P.books[d.id].title} with ${P.friends[d.f].name}.`, true); },
     goto: d => { ui.jump = d.id; go('read'); },
-    newpath: () => { P.startPath(s); clear(); save(); draw('h1'); },
+    newpath: () => { P.startPath(s); clear(); save(); go('read'); },
     top: d => { const i = s.top.indexOf(d.id); i < 0 ? s.top.length < 4 && s.top.push(d.id) : s.top.splice(i, 1); save(); draw('#top-' + d.id); },
     copy: async () => { try { await navigator.clipboard.writeText(yearText()); say('Copied.'); } catch { say(yearText()); } },
     askreset: () => { ui.reset = true; draw('#reset'); },
     keep: () => { ui.reset = false; draw('[data-act=askreset]'); },
-    reset: () => { s = P.fresh(); clear(); save(); go('read'); },
+    reset: () => { s = P.fresh(); clear(); save(); go('home'); },
   };
 
   document.addEventListener('click', e => {

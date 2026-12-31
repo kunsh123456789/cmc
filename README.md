@@ -28,4 +28,8 @@ npm test
 - Your data stays in one browser (`localStorage`).
 - "Get the book" links open a search or a home page. They don't check whether a book is in stock or in your library.
 
-The typefaces are Archivo and Source Serif 4, both under the SIL Open Font License (see `site/fonts`).
+## Brand
+
+- Colours: background `#14132E`, panels `#24224B`, text `#F6F4FF`, buttons `#FFD60A`, stars `#FF5C9E`, highlights `#2CD5F5`.
+- Fonts: Young Serif for headings, Instrument Sans for everything else. Both are under the SIL Open Font License (see `site/fonts`).
+- `site/brand.html` is the picker the brand was chosen from.
