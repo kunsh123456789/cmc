@@ -53,4 +53,4 @@ See `LAUNCH.md` for the checklist and a script for testing with real fans.
 
 - "Begin this list" starts a reading list and shows its progress (`s.begun`, `P.progressOf`). Books already read count. You can have several lists on the go.
 - Profiles show a row of numbers: comics, this year, lists, following and followers. All are counted from what people really did. Followers are the people whose shared page says they follow you, so someone you hide stops counting.
-- Five covers have no larger version that we could find: Radiant Black, The New Teen Titans, Black Widow, New X-Men, and God Loves, Man Kills.
+- Six covers have no larger version that we could find: Radiant Black, The New Teen Titans, Black Widow, New X-Men, God Loves, Man Kills, and Daredevil: End of Days.

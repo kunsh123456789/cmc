@@ -336,3 +336,8 @@ test('every free read is a real book on the list, with a publisher link', () => 
   for (const x of [...Object.values(P.free), ...P.freeMore]) assert.match(x.url, /^https:\/\/(imagecomics\.com\/read|www\.webtoons\.com\/en)\//);
   assert.equal(P.booksIn(P.list(P.fresh(), 'g-rivals')).length, 11);
 });
+
+test('every book has a real cover, with a source to fetch it from', () => {
+  const sources = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/covers.json'), 'utf8'));
+  assert.deepEqual(Object.keys(P.books).filter(id => !P.photos[id] || !sources[id]), []);
+});
