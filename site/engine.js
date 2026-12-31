@@ -2,7 +2,7 @@
 globalThis.P1 = globalThis.P1 || {};
 (() => {
   const P = P1;
-  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {} });
+  P.fresh = () => ({ v: 1, picks: [], path: null, order: [], done: {}, skipped: [], progress: {}, along: {}, top: [], draft: {}, step: {} });
 
   P.pathOf = id => Object.keys(P.paths).find(k => P.paths[k].books.includes(id));
 
@@ -60,6 +60,7 @@ globalThis.P1 = globalThis.P1 || {};
     s.done[id] = { stars, line: String(line ?? '').trim().slice(0, 140), at: s.done[id]?.at ?? at };
     s.progress[id] = P.books[id].issues;
     delete s.draft[id];
+    delete s.step[id];
     if (isNew && s.top.length < 4) s.top.push(id);
   };
 
@@ -70,6 +71,9 @@ globalThis.P1 = globalThis.P1 || {};
       ? { locked: false, items: all.map(([friend, stars, line]) => ({ friend, stars, line })) }
       : { locked: true, names: all.map(([f]) => P.friends[f].name) };
   };
+
+  // The screen a book is on: meet it, get it, read it, then done.
+  P.stepOf = (s, id) => s.done[id] ? 'done' : s.step[id] ?? (s.progress[id] ? 'reading' : 'meet');
 
   P.startedWith = id => Object.keys(P.friends).filter(f => P.friends[f].start === id);
 
@@ -101,6 +105,7 @@ globalThis.P1 = globalThis.P1 || {};
     s.progress = Object.fromEntries(ents(d.progress).filter(([id, n]) => book(id) && n >= 0 && n <= P.books[id].issues));
     s.along = Object.fromEntries(ents(d.along).filter(([id, f]) => book(id) && Object.hasOwn(P.friends, f)));
     s.draft = Object.fromEntries(ents(d.draft).filter(([id, r]) => book(id) && r));
+    s.step = Object.fromEntries(ents(d.step).filter(([id, x]) => book(id) && !s.done[id] && ['meet', 'get', 'reading'].includes(x)));
     const order = list(d.order).filter(book);
     if (order.length === 5 && new Set(order).size === 5) { s.order = order; s.path = P.pathOf(order[0]); }
     else if (s.picks.length) P.startPath(s);

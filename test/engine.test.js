@@ -74,3 +74,15 @@ test('restore survives damaged or outdated data', () => {
   P.finish(s, 'allstar', 5, 'Yes');
   assert.deepEqual(P.restore(JSON.stringify(s)), s);
 });
+
+test('each book remembers its screen, and older saves land in the right place', () => {
+  const s = start('hawkeye');
+  assert.equal(P.stepOf(s, 'hawkeye'), 'meet');
+  s.step.hawkeye = 'get';
+  assert.equal(P.stepOf(P.restore(JSON.stringify(s)), 'hawkeye'), 'get');
+  delete s.step; s.progress.hawkeye = 2;
+  assert.equal(P.stepOf(P.restore(JSON.stringify(s)), 'hawkeye'), 'reading');
+  const r = P.restore(JSON.stringify(s));
+  P.finish(r, 'hawkeye', 4, '');
+  assert.equal(P.stepOf(r, 'hawkeye'), 'done');
+});
