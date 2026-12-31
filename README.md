@@ -18,7 +18,8 @@ npm test
 
 - `site/data.js`: the catalogue. Titles people love, 25 comics on 5 paths, the reason each title leads to a book, sample friends and reviews.
 - `site/engine.js`: the rules (recommending, path order, finishing, review locks, year totals). No page code, covered by `test/`.
-- `site/art.js`: an original cover drawing and palette for each book. No publisher cover art is used.
+- `site/covers.js`: which books have a real cover. The images aren't in this repository. Run `npm run covers` to download them to `site/covers/`. They belong to their publishers. Get permission or a licensed source before a public launch.
+- `site/art.js`: an original drawing and palette for each book, shown when a book has no cover image.
 - `site/app.js`, `site/app.css`: the interface.
 
 ## What is not real yet

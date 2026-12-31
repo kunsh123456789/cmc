@@ -36,12 +36,12 @@
       <div class="try" role="group" aria-labelledby="tryname">${TRY.map(k => `<button id="try-${k}" data-act="try" data-id="${k}" aria-pressed="${ui.try === k}">${P.titles.find(t => t.id === k).name}</button>`).join('')}</div>
       <div class="match" id="match" aria-live="polite">${match()}</div></div></section>
     <section class="band"><div><h2>Then follow a path of five</h2><p class="lede">Finish a book, rate it, and we’ll hand you the next one. No decades of backstory to catch up on. This path is called ${P.paths.young.name}.</p>
-      <div class="shelf" aria-hidden="true">${P.paths.young.books.map(id => P.cover(id)).join('')}</div></div></section>
+      <div class="shelf">${P.paths.young.books.map(id => `<div>${P.cover(id)}<span class="name">${P.books[id].title}</span></div>`).join('')}</div></div></section>
     <section class="band pink"><div class="split"><div><h2>No spoilers until you’ve finished</h2><p class="lede">Friends’ reviews of a book stay locked until you’ve read it yourself. You can also read one together and see who’s ahead.</p></div>
       <div class="locked"><p>Reviews unlock when you finish</p>${['maya', 'theo'].map((f, i) => `<div>${face(f)}<div style="flex:1"><b>${P.friends[f].name}</b><i style="width:${i ? 62 : 88}%"></i></div></div>`).join('')}</div></div></section>
     <section class="band cyan"><div><h2>We’ll show you where to get it</h2><ul class="three"><li><b>Borrow it</b>Free from your library, with a library card.</li><li><b>Read it in an app</b>By subscription, or as a single digital book.</li><li><b>Buy it in print</b>With the exact edition to ask for at a comic shop.</li></ul></div></section>
     <section class="band last"><div><h2>Your first comic is a few taps away</h2><button class="btn go" data-act="picks">Find my comic</button>
-      <p class="small">This is a prototype, and the friends in it are samples. Panel One isn’t connected to Marvel, DC or any other publisher. The covers are our own drawings, not the real ones.</p></div></section>`;
+      <p class="small">This is a prototype, and the friends in it are samples. Panel One isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div></section>`;
 
   /* ---------- home, for readers ---------- */
   const homeView = () => {
@@ -69,7 +69,7 @@
   const screen = (id, cls, top, title, body) => `<article class="book ${cls}"><div class="drop">${P.art(id)}</div>
     <div class="cols"><div class="poster">${P.cover(id)}</div><div class="head">${top}<h1 tabindex="-1">${title}</h1>${cls ? '' : `<p class="small">${line(P.books[id])}</p>`}</div><div class="body">${body}</div></div></article>`;
   // A cover that opens its book. Finished books show your stars underneath.
-  const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span>${under}</button>`;
+  const tile = (id, under = '', pre = 'p') => `<button class="tile" id="${pre}-${id}" data-act="goto" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span>${under}</button>`;
 
   const meet = (id, b) => {
     const why = P.reason(s, id), same = P.startedWith(id), now = P.current(s), first = !s.order.some(x => s.done[x]);
@@ -151,7 +151,7 @@
       const read = [f.start, ...Object.keys(P.reviews).filter(id => id !== f.start && P.reviews[id].some(r => r[0] === k))].slice(0, 4);
       return `<li class="friend"><div class="top">${face(k)}<div><b>${f.name}</b><p class="small">${along ? `Reading ${P.books[along].title} with you` : f.start === mine ? 'Started with the same book as you' : `Started with ${P.books[f.start].title}`}</p></div>
         ${along ? `<button class="link" data-act="goto" data-id="${along}">Open</button>` : now ? `<button class="link" data-act="buddy" data-id="${now}" data-f="${k}" aria-label="Read ${P.books[now].title} with ${f.name}">Read together</button>` : ''}</div>
-        <div class="shelf four">${read.map(id => `<button class="tile" data-act="goto" data-id="${id}">${P.cover(id)}<span class="hidden">${P.books[id].title}</span></button>`).join('')}</div></li>`;
+        <div class="shelf four">${read.map(id => `<button class="tile" data-act="goto" data-id="${id}">${P.cover(id)}<span class="name">${P.books[id].title}</span></button>`).join('')}</div></li>`;
     };
     const same = P.startedWith(mine);
     return `<section class="screen wide"><h1 tabindex="-1">Friends</h1><p class="small">What your friends have read. They’re samples, so you can try this without an account.</p>
@@ -188,8 +188,8 @@
     const wrap = (t, x, top, max, lh, lines) => { let l = '', n = 0; for (const w of t.split(' ')) { if (l && g.measureText(l + w).width > max) { if (n === lines - 1) { l = l.trimEnd() + '…'; break; } g.fillText(l, x, top + n++ * lh); l = ''; } l += w + ' '; } g.fillText(l, x, top + n * lh); return top + n * lh; };
     g.fillStyle = '#14132E'; g.fillRect(0, 0, W, H);
     const show = [...new Set([...s.top.filter(id => y.ids.includes(id)), ...y.ids])].slice(0, 4), n = show.length;
-    const picture = async id => { const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
-    const place = (img, x, t, w, h) => { const k = Math.max(w / 800, h / 600); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - 800 * k) / 2, t + (h - 600 * k) / 2, 800 * k, 600 * k); g.restore(); };
+    const picture = async id => { const img = new Image(); img.src = P.photos[id] ?? 'data:image/svg+xml,' + encodeURIComponent(P.artFile(id)); await img.decode(); return img; };
+    const place = (img, x, t, w, h) => { const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.max(w / iw, h / ih); g.save(); g.beginPath(); g.rect(x, t, w, h); g.clip(); g.drawImage(img, x + (w - iw * k) / 2, t + (h - ih * k) / 2, iw * k, ih * k); g.restore(); };
     place(await picture(y.best), 0, 0, W, 560);
     const fade = g.createLinearGradient(0, 0, 0, 562); fade.addColorStop(0, 'rgba(20,19,46,.3)'); fade.addColorStop(1, '#14132E'); g.fillStyle = fade; g.fillRect(0, 0, W, 562);
     g.fillStyle = '#fff'; g.font = '400 92px "Young Serif", Georgia, serif'; g.fillText(`My ${y.year} in comics`, 60, 500);
@@ -197,8 +197,8 @@
     for (let i = 0; i < n; i++) {
       const id = show[i], w = 225, x = 60 + i * 245, [, , , band, ink] = P.palette[id];
       place(await picture(id), x, 640, w, 338);
-      g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; g.font = '400 25px "Young Serif", Georgia, serif';
-      wrap(P.books[id].title.split(/: | by /)[0], x + 14, 671, w - 24, 27, 2);
+      if (!P.photos[id]) { g.fillStyle = band; g.fillRect(x, 640, w, 74); g.fillStyle = ink; g.font = '400 25px "Young Serif", Georgia, serif'; }
+      if (!P.photos[id]) wrap(P.books[id].title.split(/: | by /)[0], x + 14, 671, w - 24, 27, 2);
       g.fillStyle = '#FF5C9E'; font(450, 30); g.fillText('★'.repeat(s.done[id].stars), x, 1022);
     }
     g.fillStyle = '#CFCAF0'; font(450, 32); g.fillText('Favourite', 60, 1110);
@@ -263,6 +263,13 @@
     if (el.tagName === 'A') e.preventDefault();
     acts[el.dataset.act](el.dataset, el);
   });
+  // A cover image that is missing falls back to our drawing.
+  document.addEventListener('error', e => {
+    const id = e.target.dataset?.cover;
+    if (!id || !P.photos[id]) return;
+    delete P.photos[id];
+    clearTimeout(ui.redraw); ui.redraw = setTimeout(() => draw(), 60);
+  }, true);
   document.addEventListener('input', e => {
     const f = e.target.closest('#review'); if (!f) return;
     s.draft[f.dataset.id] = { stars: Number(f.elements.stars.value) || 0, line: f.elements.line.value }; save();

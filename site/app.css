@@ -42,11 +42,15 @@ svg{stroke-linejoin:round}
 .pic{position:relative;flex:1}
 .cover::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff38;pointer-events:none}
 .cover{position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.blur{overflow:hidden}
+.blur img{width:100%;height:100%;object-fit:cover;filter:blur(28px) saturate(1.3);transform:scale(1.2)}
+.name{display:block;padding-top:7px;font-size:14px;line-height:1.3;font-weight:500}
 .tile{display:block;width:100%}
 .tile:hover .cover{outline:3px solid var(--cyan)}
 .shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
 .shelf.four{grid-template-columns:repeat(4,1fr)}
-.under{display:block;min-height:26px;padding-top:6px;font-size:14px;line-height:20px;color:var(--cyan);text-align:center}
+.under{display:block;min-height:26px;padding-top:6px;font-size:14px;line-height:20px;color:var(--cyan)}
 .under:empty{display:none}
 .empty{aspect-ratio:2/3;border:1px dashed #6E69AA;border-radius:4px;background:#1C1A3E}
 
@@ -197,7 +201,8 @@ input[type=text]{width:100%;min-height:50px;border:1px solid #8782BC;border-radi
   body:has(nav:not([hidden])) main{padding-bottom:64px}
   header{min-height:0;padding-block:4px}
   .screen{padding-top:8px;padding-bottom:20px}
-  .shelf{gap:7px}
+  .shelf,.shelf.four{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-20px;padding:4px 20px 8px;scroll-padding-inline:20px}
+  .shelf>*{flex:0 0 112px;width:112px;scroll-snap-align:start}
   /* As on a phone film page: words on the left, cover on the right. */
   .drop{inset:-48px 0 auto;height:260px}
   .cols{grid-template-columns:1fr 104px;gap:0 16px;padding:104px 20px 12px;grid-template-rows:auto auto}

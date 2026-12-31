@@ -87,3 +87,13 @@ test('each book remembers its screen, and older saves land in the right place', 
   P.finish(r, 'hawkeye', 4, '');
   assert.equal(P.stepOf(r, 'hawkeye'), 'done');
 });
+
+test('every cover entry is a real book with an image file', () => {
+  require('../site/covers.js');
+  const fs = require('node:fs'), path = require('node:path');
+  const have = fs.readdirSync(path.join(__dirname, '../site')).includes('covers'); // downloaded separately
+  for (const [id, file] of Object.entries(P.photos)) {
+    assert.ok(P.books[id], id);
+    if (have) assert.ok(fs.existsSync(path.join(__dirname, '../site', file)), file);
+  }
+});

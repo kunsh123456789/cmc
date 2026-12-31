@@ -86,10 +86,12 @@ globalThis.P1 = globalThis.P1 || {};
   const svg = (id, extra) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${extra}>`;
   const vars = id => { const [a, b, c, t, u] = palette[id]; return `--a:${a};--b:${b};--c:${c};--t:${t};--u:${u}`; };
 
-  P1.art = id => `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${scene[id]}</svg></span>`;
+  const photo = id => P1.photos?.[id];
+  P1.art = id => photo(id) ? `<span class="art blur" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>` : `<span class="art" style="${vars(id)}" aria-hidden="true">${svg(id, '')}${scene[id]}</svg></span>`;
 
   // A 2:3 cover with the title set on a colour band.
   P1.cover = (id, extra = '') => {
+    if (photo(id)) return `<span class="cover real ${extra}" aria-hidden="true"><img src="${photo(id)}" alt="" data-cover="${id}"></span>`;
     const [main, sub] = P1.books[id].title.split(/: | by /);
     return `<span class="cover ${extra}" style="${vars(id)}" aria-hidden="true"><b>${main}${sub ? `<i>${sub}</i>` : ''}</b><span class="pic">${svg(id, '')}${scene[id]}</svg></span></span>`;
   };

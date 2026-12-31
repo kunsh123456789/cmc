@@ -1,0 +1,2 @@
+# Publishers' cover images. Run `npm run covers` to download them.
+site/covers/*.jpg

@@ -5,6 +5,7 @@
   "description": "Finds superhero fans their first comic and keeps them reading.",
   "scripts": {
     "start": "python3 -m http.server 4173 --directory site",
+    "covers": "node tools/get-covers.js",
     "test": "node --test"
   }
 }
