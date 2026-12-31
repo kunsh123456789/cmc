@@ -54,7 +54,7 @@
 
     const stage = el.querySelector('.stage'), plane = el.querySelector('.plane'), name = el.querySelector('.wallname'), touch = matchMedia('(pointer: coarse)').matches;
     let W, H, w, h, x, y, vx = 0, vy = 0, goal = null, frame = 0, held = null, dragged = false, busy = false, gone = false;
-    let lens = { x: 0, y: 0, on: 0, want: 0 }, pick = null, shown;
+    let lens = { x: 0, y: 0, on: 0, want: 0 }, pick = null, shown, lit = null;
     const tiles = new Map();
     const measure = () => { const old = W; w = stage.clientWidth; h = stage.clientHeight; W = w < 700 ? 66 : w < 1700 ? 92 : 112; H = W * 1.5; if (old && old !== W) { x = (x + w / 2) * W / old - w / 2; y = (y + h / 2) * W / old - h / 2; for (const t of tiles.values()) t.remove(); tiles.clear(); } plane.style.cssText = `--w:${W}px;--h:${H}px`; };
     const hint = touch ? 'Drag to look around. Tap a cover to open it.' : 'Drag or scroll to look around. Click a cover to open it.';
@@ -94,7 +94,7 @@
       lens.on += (lens.want - lens.on) * (still() ? 1 : .18); if (Math.abs(lens.want - lens.on) < .004) lens.on = lens.want;
       if (pick) { lens.x = (pick.c + .5) * W - x; lens.y = (pick.r + .5) * H - y; }
       lay();
-      if (!busy) { const t = swell(); tell(lens.want && t ? t.id : null); }
+      if (!busy) { const t = swell(); const on = lens.want ? t : null; if (on !== lit) { lit?.classList.remove('lit'); on?.classList.add('lit'); lit = on; } tell(on?.id ?? null); }
       last = { cx: (x + w / 2) / W, cy: (y + h / 2) / H };
       if (goal || vx || vy || lens.on !== lens.want) run();
     };
