@@ -34,7 +34,7 @@
   };
   const tiny = id => { const S = P.sheets, [c, r] = S.tiny; return `background:url(covers/wall-tiny.webp) ${spot(S.ids.indexOf(id), c, r)}/${c * 100}% ${r * 100}%`; };
 
-  let el = null, last = null, cover = null, warm = false, stop = () => {};
+  let el = null, last = null, z = 1, cover = null, warm = false, stop = () => {};
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const warmUp = () => { if (warm) return; warm = true; for (let i = 0; i * P.sheets.cols * P.sheets.rows < P.sheets.ids.length; i++) new Image().src = `covers/wall-${i}.webp`; };
 
@@ -49,19 +49,24 @@
     cover ??= plan(ids, (P.guides.find(g => g.id === 'g-popular')?.items ?? []).map(i => i.b).filter(id => ids.includes(id)));
     el = document.createElement('div');
     el.className = 'wall';
-    el.innerHTML = `<div class="stage" tabindex="0" role="group" aria-label="Every comic, side by side. Use the arrow keys to move, Enter to open a comic and Escape to close." aria-describedby="wallname"><div class="plane"></div></div>
-      <a class="shut" href="#${does.shut}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</a><p class="wallname" id="wallname" role="status"></p>`;
+    el.innerHTML = `<div class="stage" tabindex="0" role="group" aria-label="Every comic, side by side. Use the arrow keys to move, plus and minus to zoom, Enter to open a comic and Escape to close." aria-describedby="wallname"><div class="plane"></div></div>
+      <a class="shut" href="#${does.shut}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</a><div class="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button></div><p class="wallname" id="wallname" role="status"></p>`;
     document.body.append(el);
     document.documentElement.classList.add('walled');
     const under = [...document.body.children].filter(x => x !== el && !x.inert && !/^(SCRIPT|NOSCRIPT)$/.test(x.tagName));
     for (const x of under) x.inert = true;
 
     const stage = el.querySelector('.stage'), plane = el.querySelector('.plane'), name = el.querySelector('.wallname'), touch = matchMedia('(pointer: coarse)').matches;
-    let W, H, w, h, x, y, vx = 0, vy = 0, goal = null, frame = 0, held = null, dragged = false, busy = false, gone = false;
+    let W, H, w, h, x, y, vx = 0, vy = 0, goal = null, zoom = null, frame = 0, held = null, dragged = false, busy = false, gone = false;
     let lens = { x: 0, y: 0, on: 0, want: 0 }, pick = null, shown, lit = null;
-    const tiles = new Map();
-    const measure = () => { const old = W; w = stage.clientWidth; h = stage.clientHeight; W = w < 700 ? 66 : w < 1700 ? 92 : 112; H = W * 1.5; if (old && old !== W) { x = (x + w / 2) * W / old - w / 2; y = (y + h / 2) * W / old - h / 2; for (const t of tiles.values()) t.remove(); tiles.clear(); } plane.style.cssText = `--w:${W}px;--h:${H}px`; };
-    const hint = touch ? 'Drag to look around. Tap a cover to open it.' : 'Drag or scroll to look around. Click a cover to open it.';
+    const tiles = new Map(), fingers = new Map(), [more, less] = el.querySelectorAll('.zoom button');
+    // z is how far you've zoomed. Zooming keeps the spot under the pointer still.
+    const size = () => { plane.style.setProperty('--w', W + 'px'); more.disabled = W >= most() - .5; less.disabled = W <= least() + .5; };
+    const least = () => w / (w < 700 ? 12 : 30), most = () => Math.min(w * .8, h * .5, 420);
+    const zoomTo = (to, ax, ay) => { const k = Math.min(most(), Math.max(least(), to)) / W; x = (x + ax) * k - ax; y = (y + ay) * k - ay; W *= k; H = W * 1.5; size(); };
+    const zoomBy = (k, ax = w / 2, ay = h / 2) => { goal = null; vx = vy = 0; zoom = { to: Math.min(most(), Math.max(least(), (zoom?.to ?? W) * k)), ax, ay }; run(); };
+    const measure = () => { const old = W, cx = old && (x + w / 2) / W, cy = old && (y + h / 2) / H; w = stage.clientWidth; h = stage.clientHeight; const base = w < 700 ? 66 : w < 1700 ? 92 : 112; W = Math.min(most(), Math.max(least(), base * z)); H = W * 1.5; if (old) { x = cx * W - w / 2; y = cy * H - h / 2; } size(); };
+    const hint = touch ? 'Drag to move, pinch to zoom, tap to open' : 'Drag to move, scroll to zoom, click a cover to open it';
     const tell = id => { if (id === shown) return; shown = id; name.textContent = id ? P.books[id].title : hint; name.classList.toggle('hint', !id); };
 
     // Only the covers on screen exist, plus one more on each side.
@@ -74,17 +79,19 @@
         const id = cover(c, r), t = document.createElement('a');
         Object.assign(t, { c, r, id, href: '#read/' + id, tabIndex: -1, draggable: false, big: 1 });
         t.setAttribute('aria-label', P.books[id].title);
-        t.style.cssText = `left:${c * W}px;top:${r * H}px;${picture(id)}`;
+        t.style.cssText = `--c:${c};--r:${r};${picture(id)}`;
         tiles.set(k, t); plane.append(t);
       }
+      // Close up, the full-size cover goes on top of the one from the sheet.
+      if (W * devicePixelRatio > 330 || W > 200) for (const t of tiles.values()) if (!t.full) { t.full = true; const b = t.style; b.cssText += `;background-image:url(${P.photos[t.id]}),${b.backgroundImage};background-size:cover,${b.backgroundSize};background-position:center,${b.backgroundPosition}`; }
       plane.style.transform = `translate3d(${-x}px,${-y}px,0)`;
     };
     // The covers near the pointer swell, like a magnifying glass passing over them.
     const swell = () => {
-      const reach = W * 1.9, most = .3;
+      const reach = W * 1.9, grow = .3 * Math.min(1, 150 / W);
       let top = null, near = Infinity;
       for (const t of tiles.values()) {
-        const dx = (t.c + .5) * W - x - lens.x, dy = (t.r + .5) * H - y - lens.y, d = Math.hypot(dx, dy / 1.25), f = Math.max(0, 1 - d / reach), s = 1 + most * lens.on * f * f * (3 - 2 * f);
+        const dx = (t.c + .5) * W - x - lens.x, dy = (t.r + .5) * H - y - lens.y, d = Math.hypot(dx, dy / 1.25), f = Math.max(0, 1 - d / reach), s = 1 + grow * lens.on * f * f * (3 - 2 * f);
         if (d < near) { near = d; top = t; }
         if (Math.abs(s - t.big) > .002 || (s === 1 && t.big !== 1)) { t.big = s; t.style.transform = s === 1 ? '' : `scale(${s.toFixed(3)})`; t.style.zIndex = s === 1 ? '' : Math.round(s * 1000); }
       }
@@ -95,12 +102,14 @@
       if (gone) return;
       if (goal) { const e = still() ? 1 : .2; x += (goal.x - x) * e; y += (goal.y - y) * e; if (Math.hypot(goal.x - x, goal.y - y) < .4) { ({ x, y } = goal); goal = null; } }
       else if (!held) { x += vx; y += vy; vx *= .94; vy *= .94; if (Math.hypot(vx, vy) < .08) vx = vy = 0; }
+      if (zoom) { const near = Math.abs(zoom.to - W) < .3; zoomTo(near || still() ? zoom.to : W + (zoom.to - W) * .22, zoom.ax, zoom.ay); if (near || still()) zoom = null; }
       lens.on += (lens.want - lens.on) * (still() ? 1 : .18); if (Math.abs(lens.want - lens.on) < .004) lens.on = lens.want;
       if (pick) { lens.x = (pick.c + .5) * W - x; lens.y = (pick.r + .5) * H - y; }
       lay();
       if (!busy) { const t = swell(); const on = lens.want ? t : null; if (on !== lit) { lit?.classList.remove('lit'); on?.classList.add('lit'); lit = on; } tell(on?.id ?? null); }
       last = { cx: (x + w / 2) / W, cy: (y + h / 2) / H };
-      if (goal || vx || vy || lens.on !== lens.want) run();
+      z = W / (w < 700 ? 66 : w < 1700 ? 92 : 112);
+      if (goal || zoom || vx || vy || lens.on !== lens.want) run();
     };
     const run = () => { frame ||= requestAnimationFrame(tick); };
 
@@ -114,8 +123,24 @@
     };
 
     stage.addEventListener('dragstart', e => e.preventDefault());
-    stage.addEventListener('pointerdown', e => { if (e.button || held) return; held = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; dragged = false; pick = null; goal = null; vx = vy = 0; lens = { ...lens, x: e.clientX, y: e.clientY, want: 1 }; run(); });
+    const spread = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    stage.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size > 1) { dragged = true; held = null; zoom = null; vx = vy = 0; lens.want = 0; for (const id of fingers.keys()) stage.setPointerCapture(id); run(); return; }
+      }
+      if (held) return;
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; dragged = false; pick = null; goal = null; vx = vy = 0; lens = { ...lens, x: e.clientX, y: e.clientY, want: 1 }; run(); });
     stage.addEventListener('pointermove', e => {
+      if (fingers.size > 1) {
+        if (!fingers.has(e.pointerId)) return;
+        const a = spread(); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); const b = spread();
+        x -= b.x - a.x; y -= b.y - a.y; zoomTo(W * b.d / a.d, b.x, b.y); run(); return;
+      }
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // One finger left after a pinch carries on dragging.
+      if (!held && fingers.has(e.pointerId)) { held = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; dragged = true; return; }
       if (held && e.pointerId !== held.id) return;
       pick = null; lens.x = e.clientX; lens.y = e.clientY; lens.want = 1;
       if (held) {
@@ -129,11 +154,13 @@
       }
       run();
     });
-    const drop = e => { if (!held || e.pointerId !== held.id) return; if (still() || e.timeStamp - held.t > 90) vx = vy = 0; held = null; stage.classList.remove('held'); if (e.pointerType !== 'mouse') lens.want = 0; run(); };
+    const drop = e => { fingers.delete(e.pointerId); if (!held || e.pointerId !== held.id) return; if (still() || e.timeStamp - held.t > 90) vx = vy = 0; held = null; stage.classList.remove('held'); if (e.pointerType !== 'mouse') lens.want = 0; run(); };
     stage.addEventListener('pointerup', drop);
     stage.addEventListener('pointercancel', drop);
     stage.addEventListener('pointerleave', () => { if (!held && !pick) { lens.want = 0; run(); } });
-    stage.addEventListener('wheel', e => { e.preventDefault(); const k = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? h : 1, side = e.shiftKey && !e.deltaX; goal = null; vx = vy = 0; x += (side ? e.deltaY : e.deltaX) * k; y += (side ? 0 : e.deltaY) * k; run(); }, { passive: false });
+    stage.addEventListener('wheel', e => { e.preventDefault(); if (busy) return; const k = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? h : 1, d = Math.max(-240, Math.min(240, e.deltaY * k)); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { x += e.deltaX * k; run(); } else if (d) zoomBy(Math.exp(-d * (e.ctrlKey ? .01 : .0022)), e.clientX, e.clientY); }, { passive: false });
+    more.addEventListener('click', () => zoomBy(1.5));
+    less.addEventListener('click', () => zoomBy(1 / 1.5));
     stage.addEventListener('click', e => {
       const t = e.target.closest('.plane a');
       if (!t || dragged) { e.preventDefault(); return; }
@@ -143,17 +170,19 @@
     const keys = e => {
       if (e.key === 'Escape') { e.preventDefault(); location.hash = does.shut; return; }
       const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      if (e.target.closest?.('.shut')) return;
+      if (e.target.closest?.('.shut') || (e.key === 'Enter' && e.target.closest?.('.zoom'))) return;
+      if (!busy && !e.metaKey && !e.ctrlKey && /^[+=_-]$/.test(e.key)) { e.preventDefault(); zoomBy(/[+=]/.test(e.key) ? 1.5 : 1 / 1.5); return; }
       if (e.key === 'Enter' && pick) { e.preventDefault(); leave(tiles.get(pick.c + ',' + pick.r)); return; }
       if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
+      stage.focus({ preventScroll: true });
       pick = pick ? { c: pick.c + by[0], r: pick.r + by[1] } : { c: Math.floor((x + w / 2) / W), r: Math.floor((y + h / 2) / H) };
-      vx = vy = 0; lens.want = 1; goal = { x: (pick.c + .5) * W - w / 2, y: (pick.r + .5) * H - h / 2 }; run();
+      vx = vy = 0; lens.want = 1; zoom = null; goal = { x: (pick.c + .5) * W - w / 2, y: (pick.r + .5) * H - h / 2 }; run();
     };
-    const size = () => { measure(); run(); };
+    const fit = () => { zoom = null; measure(); run(); };
     document.addEventListener('keydown', keys);
-    addEventListener('resize', size);
-    stop = () => { gone = true; cancelAnimationFrame(frame); document.removeEventListener('keydown', keys); removeEventListener('resize', size); for (const u of under) u.inert = false; document.documentElement.classList.remove('walled'); };
+    addEventListener('resize', fit);
+    stop = () => { gone = true; cancelAnimationFrame(frame); document.removeEventListener('keydown', keys); removeEventListener('resize', fit); for (const u of under) u.inert = false; document.documentElement.classList.remove('walled'); };
 
     measure();
     const back = last && !from;
