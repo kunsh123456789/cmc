@@ -237,7 +237,7 @@
       ${Object.values(P.paths).map(p => sec(p.name, shelf(p.books, 'rowof'))).join('')}`;
   const results = () => {
     const r = P.search(s, ui.q), none = !r.people.length && !r.books.length && !r.lists.length && !r.screens.length && !r.free.length;
-    return none ? `<p>Nothing matches “${esc(ui.q)}”. Try a character, a title or a writer.</p>`
+    return none ? `<p>Nothing matches “${esc(ui.q)}”. Try a character, a title or a writer.</p><button class="btn" data-act="askfor">Ask us to add it</button>`
       : `${r.people.length ? `<h2>Characters</h2>${chips(r.people)}` : ''}${r.screens.length ? `<h2>Films, shows and games</h2>${screenCards(r.screens.slice(0, 6))}` : ''}${r.free.length ? `<h2>Read free now</h2>${strip(r.free, freeTile)}` : ''}${r.books.length ? `<h2>Comics</h2>${shelf(r.books.slice(0, 60), 'grid')}` : ''}${r.lists.length ? `<h2>Lists</h2>${rows(r.lists)}` : ''}`;
   };
   const tabs = pub => `<nav class="tabs brands" aria-label="Publishers">${[['', 'All'], ...Object.entries(P.publishers).map(([k, p]) => [k, p.name])].map(([k, n]) => `<a href="#path${k && '/' + k}" ${k === (pub ?? '') ? 'aria-current="page"' : ''} ${P.logos[k] ? `class="brand ${k}"` : ''}>${P.logos[k] ? `<img src="${P.logos[k]}" alt="${n}">` : n}</a>`).join('')}</nav>`;
@@ -435,7 +435,7 @@
     const banner = s.top[0] ?? s.faves[0] ?? ids[0] ?? P.current(s);
     return `<section class="hero profile">${banner ? `<div class="glow">${P.art(banner)}</div>` : ''}<div class="wide2"><div class="me">${face()}<div><h1 tabindex="-1">${name ? esc(name) : 'Your profile'}</h1>${s.me.bio ? `<p>${esc(s.me.bio)}</p>` : ''}</div><div class="row"><a class="soft" href="#edit">Edit profile</a><a class="soft" href="#settings">${icon('gear')}Settings</a></div></div>
       ${tally([[ids.length, 'Comic', 'Comics', '#stats'], [y.ids.length, 'This year', 'This year', '#year'], [s.lists.length, 'List', 'Lists', '#lists'], [P.followingOf(s).length, 'Following', 'Following', '#following'], [P.followersOf(s).length, 'Follower', 'Followers', '#followers']])}</div></section><div class="page">
-      ${ids.length ? '' : `<div class="lonely">${icon('book')}<h2>Your shelf starts here</h2><p>Finish a book and it shows up here with your rating and review.</p><a class="btn go" href="#read">Go to my book</a><a class="link" href="#import">Bring in books from Goodreads</a></div>`}
+      ${mailCount() ? `<div class="prompts"><a href="#inbox"><b>${plural(mailCount(), 'new message')}</b><span class="small">From Contact us and Add your comic.</span></a></div>` : ''}${ids.length ? '' : `<div class="lonely">${icon('book')}<h2>Your shelf starts here</h2><p>Finish a book and it shows up here with your rating and review.</p><a class="btn go" href="#read">Go to my book</a><a class="link" href="#import">Bring in books from Goodreads</a></div>`}
       ${goalBox(y)}${P.streak(s) > 1 ? `<p>You’ve read something ${P.streak(s)} weeks in a row.</p>` : ''}
       ${s.top.length ? sec('Top four', `<div class="shelf four">${s.top.map(id => tile(id, '', 't')).join('')}</div>`, { link: all('#edit', 'Change') }) : ''}
       ${(ids.length || s.faves.length) && !(s.top.length && s.goal) ? `<div class="prompts">${s.top.length ? '' : '<a href="#edit"><b>Pick your top four</b><span class="small">The comics that say the most about you.</span></a>'}${s.goal ? '' : '<a href="#goal"><b>Set a reading goal</b><span class="small">Choose how many books to read this year.</span></a>'}</div>` : ''}
@@ -461,7 +461,7 @@
   };
   const settingsView = () => `<section class="screen"><a class="link back" href="#you">Profile</a><h1 tabindex="-1">Settings</h1>
       <button class="switch" id="comic" role="switch" aria-checked="${s.comic}" data-act="comic"><span><b>Comic mode</b><span class="small">Turns every page into a comic book page.</span></span><i></i></button>
-      <ul class="menu"><li><button data-act="picks">Change what I love</button></li><li><a href="#import">Bring in books from Goodreads</a></li><li><button data-act="copyme">Copy my profile to share</button></li><li><a href="#privacy">Privacy and house rules</a></li>${net.owner ? '<li><a href="#reports">Reports</a></li>' : ''}${ui.reset ? '' : '<li><button data-act="askreset">Start over</button></li>'}</ul>
+      <ul class="menu"><li><button data-act="picks">Change what I love</button></li><li><a href="#import">Bring in books from Goodreads</a></li><li><button data-act="copyme">Copy my profile to share</button></li><li><a href="#privacy">Privacy and house rules</a></li>${net.owner ? `<li><a href="#inbox">Inbox${mailCount() ? ` (${mailCount()} new)` : ''}</a></li><li><a href="#reports">Reports</a></li>` : ''}<li><a href="#contact">Contact us</a></li><li><a href="#addcomic">Add your comic</a></li>${ui.reset ? '' : '<li><button data-act="askreset">Start over</button></li>'}</ul>
       ${ui.reset ? '<p>This deletes your books and reviews.</p><div class="row"><button class="btn" data-act="reset" id="reset">Delete everything</button><button class="link" data-act="keep">Keep them</button></div>' : ''}
       <p class="small">${net.me && net.ready && !net.trouble ? 'Your books and reviews are saved to your account, so they’ll follow you to other devices.' : net.trouble === 'full' ? 'The shared storage is full, so new changes are only saved in this browser.' : net.trouble ? 'We couldn’t save to your account, so your latest changes are only in this browser.' : canSave ? 'Your books and reviews are saved in this browser only.' : 'This browser isn’t letting us save, so your books will be gone when you close the page.'}</p></section>`;
 
@@ -502,26 +502,54 @@
   };
 
   const privacyView = () => `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Privacy and house rules</h1>
-      <h2>What we keep</h2><p>Your books, ratings, reviews, lists and profile. They’re saved in this browser and, if you’re signed in, in this page’s storage under your account. There are no ads and no tracking.</p>
+      <h2>What we keep</h2><p>Your books, ratings, reviews, lists and profile. They’re saved in this browser and, if you’re signed in, in this page’s storage under your account. There are no ads and no tracking.</p><p>If you write to us or send a comic, only you and the person who runs this page can read it, along with your email if you added one. “Delete everything” removes those too.</p>
       <h2>Who can see it</h2><p>Nobody, until you join on the Friends page. After that, everyone who can open this app sees your name, reviews, lists, comments, likes, favorites and who you follow. Your photo, and the people you hide, stay private.</p>
       <p>Reviews are hidden until someone finishes the book, but that’s a courtesy, not a vault. Don’t post secrets. Anyone the owner makes an editor can also change how the app works, so only join a page run by someone you trust.</p>
       <h2>House rules</h2><p>Be kind, keep spoilers behind the spoiler box, and only post your own words. The person who runs this page can remove anyone.</p>
       <h2>Leaving</h2><p>“Stop sharing” takes your page down for everyone else. “Delete everything” removes all of it.</p>
       ${s.hidden.length ? `<h2>People you’ve hidden</h2><button class="btn" data-act="unhide">Show ${s.hidden.length > 1 ? `all ${s.hidden.length}` : 'them'} again</button>` : ''}
       ${s.shared ? '<h2>Sharing</h2><button class="btn" data-act="leave">Stop sharing</button>' : ''}</section>`;
+  /* ---------- writing to us ---------- */
+  const TOPICS = ['Question', 'Something’s broken', 'Idea', 'Something else'];
+  const letter = k => (ui.letters ??= {})[k] ??= {};
+  const when = at => new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const canSend = () => net.me && net.canWrite && P.sendMail;
+  const sendBox = text => `${ui.error ? `<p class="err" role="alert">${ui.error}</p>` : ''}${canSend() ? '' : '<p class="note">Sending works when you’re signed in and open Splash Page from its own link. What you type stays here until then.</p>'}<div class="acts"><button class="btn go" ${canSend() && !ui.sending ? '' : 'disabled'}>${ui.sending ? 'Sending…' : text}</button></div>`;
+  const replyBox = (id, l) => `<div><label for="${id}">Your email, if you’d like a reply (optional)</label><input type="text" inputmode="email" id="${id}" name="reply" maxlength="120" autocomplete="email" value="${esc(l.reply)}"></div>`;
+  const sentList = kind => { const l = net.sent.filter(m => m.kind === kind); return l.length ? `<h2>What you’ve sent</h2><ul class="sent">${l.slice(0, 8).map(m => `<li><span><b>${esc(m.title || m.about || 'Message')}</b><span class="small">${when(m.at)}</span></span><span class="tag2 ${m.done ? 'seen' : ''}">${m.done ? 'Seen' : 'Sent'}</span></li>`).join('')}</ul>` : ''; };
+  const thanks = (h, p, again, kind) => `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">${h}</h1><p>${p}</p><div class="acts"><a class="btn go" href="#home">Back to Home</a><button class="link" data-act="another">${again}</button></div>${sentList(kind)}</section>`;
+  const contactView = () => { const l = letter('contact'); return ui.posted ? thanks('Message sent', 'Thank you. It’s with the person who runs Splash Page.', 'Send another', 'contact') : `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">Contact us</h1><p>Your message goes straight to the person who runs Splash Page.</p>
+      <form id="contact" data-letter="contact"><fieldset><legend>What’s it about?</legend><div class="picks2">${TOPICS.map((t, i) => `<label><input type="radio" name="about" id="about${i}" value="${t}" ${(l.about ?? TOPICS[0]) === t ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <div><label for="ctext">Message</label><textarea id="ctext" name="text" rows="6" maxlength="2000">${esc(l.text)}</textarea></div>${replyBox('creply', l)}${sendBox('Send message')}</form>
+      <p>Want a comic added? <a href="#addcomic">Use the comic form</a>.</p>${sentList('contact')}</section>`; };
+  const addcomicView = () => { const l = letter('addcomic'); return ui.posted ? thanks('We’ve got it', 'Thank you. We’ll look at it and decide if it’s a fit. Check back here to see when it’s been read.', 'Send another comic', 'comic') : `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">Add your comic</h1><p>Made a comic, or love one we’re missing? Tell us about it.</p>
+      <form id="addcomic" data-letter="addcomic"><fieldset><legend>Which is it?</legend><div class="picks2"><label><input type="radio" name="mine" id="mine1" value="1" ${l.mine !== '' ? 'checked' : ''}><span>I made it</span></label><label><input type="radio" name="mine" id="mine0" value="" ${l.mine === '' ? 'checked' : ''}><span>I’m a fan of it</span></label></div></fieldset>
+      <div><label for="atitle">Title</label><input type="text" id="atitle" name="title" maxlength="120" autocomplete="off" value="${esc(l.title)}"></div>
+      <div><label for="awho">Writer and artist</label><input type="text" id="awho" name="who" maxlength="120" autocomplete="off" value="${esc(l.who)}"></div>
+      <div><label for="alink">Link to read or buy it</label><input type="text" inputmode="url" id="alink" name="link" maxlength="500" autocomplete="off" value="${esc(l.link)}"></div>
+      <label class="check"><input type="checkbox" name="free" id="afree" ${l.free ? 'checked' : ''}>People can read some or all of it free</label>
+      <div><label for="atext">What’s it about? (optional)</label><textarea id="atext" name="text" rows="3" maxlength="600">${esc(l.text)}</textarea></div>${replyBox('areply', l)}${sendBox('Send comic')}</form>${sentList('comic')}</section>`; };
+  const inboxView = () => {
+    const all = net.mail.filter(m => !P.blockedNow().includes(m.by)), box = ui.old ? all.filter(m => m.done) : all.filter(m => !m.done);
+    return `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Inbox</h1><div class="chips"><button class="chip" id="newmail" data-act="mailtab" aria-pressed="${!ui.old}">New (${all.filter(m => !m.done).length})</button><button class="chip" id="oldmail" data-act="mailtab" data-old="1" aria-pressed="${!!ui.old}">Done (${all.filter(m => m.done).length})</button></div>
+      ${box.length ? `<ul class="mail">${box.map(m => { const u = P.webUrl(m.link); return `<li><p class="small">${m.kind === 'comic' ? `Comic ${m.mine ? 'from its maker' : 'from a fan'}` : esc(m.about)}, ${when(m.at)}${P.nameOf(m.by) === 'Someone who left' ? '' : `, ${esc(P.nameOf(m.by))}`}</p>${m.title ? `<h2>${esc(m.title)}</h2>` : ''}${m.who ? `<p>${esc(m.who)}${m.free ? '. Free to read.' : ''}</p>` : ''}${m.text ? `<p class="words2">${esc(m.text)}</p>` : ''}${u ? `<p>Link from the sender: <a href="${esc(u)}" rel="noopener noreferrer nofollow">${esc(new URL(u).hostname)}</a></p>` : ''}${P.emailOk(m.reply) ? `<p>Reply to: <a href="mailto:${esc(m.reply)}">${esc(m.reply)}</a></p>` : ''}<button class="btn" data-act="mail" data-by="${esc(m.by)}" data-key="${esc(m.key)}" data-on="${m.done ? '' : 1}">${m.done ? 'Move back to New' : 'Mark as done'}</button></li>`; }).join('')}</ul>` : `<p>${ui.old ? 'Nothing here yet.' : 'No new messages.'}</p>`}</section>`;
+  };
+  const mailCount = () => net.owner ? net.mail.filter(m => !m.done && !P.blockedNow().includes(m.by)).length : 0;
   const reportsView = () => `<section class="screen"><a class="link back" href="#settings">Settings</a><h1 tabindex="-1">Reports</h1>${net.reports.length ? `<ul class="ticks">${[...new Set(net.reports.map(r => r.who))].map(k => { const off = P.blockedNow().includes(k), n = net.reports.filter(r => r.who === k).length; return `<li><button data-act="block" data-f="${esc(k)}" data-on="${off ? '' : 1}"><span><b>${esc(P.nameOf(k))}</b><span class="small">Reported by ${plural(n, 'person').replace('persons', 'people')}</span></span><span class="tick">${off ? 'Let back in' : 'Remove'}</span></button></li>`; }).join('')}</ul>` : '<p>Nobody has been reported.</p>'}</section>`;
 
   /* ---------- drawing and events ---------- */
-  const VIEWS = { home: homeView, read: readView, path: pathView, wall: wallView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView };
+  const VIEWS = { home: homeView, read: readView, path: pathView, wall: wallView, character: characterView, lists: listsView, list: listView, newlist: newView, add: addView, friends: friendsView, you: youView, favorites: favoritesView, edit: editView, year: yearView, screens: screensView, screen: screenView, suggest: suggestView, friend: friendView, following: circle('following'), followers: circle('followers'), goal: goalView, stats: statsView, import: importView, privacy: privacyView, reports: reportsView, settings: settingsView, talk: talkView, creator: creatorView, contact: contactView, addcomic: addcomicView, inbox: inboxView };
+  // These work before you've picked a comic.
+  const OPEN = ['contact', 'addcomic', 'privacy'];
   const tidy = x => { try { return decodeURIComponent(x); } catch { return ''; } };
   const known = id => !id || Object.hasOwn(P.friends, tidy(id));
-  const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, add: id => Object.hasOwn(P.books, id), read: id => !id || Object.hasOwn(P.books, id) };
-  const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', wall: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you' };
+  const NEEDS = { following: known, followers: known, creator: k => P.creators[k]?.books.length > 1 && Object.hasOwn(P.creators, k), character: k => Object.hasOwn(P.characters, k), list: id => P.list(s, tidy(id)), suggest: id => P.list(s, tidy(id))?.owner, friend: id => Object.hasOwn(P.friends, tidy(id)), screen: k => P.onScreen.some(t => t.id === k), reports: () => net.owner, inbox: () => net.owner, add: id => Object.hasOwn(P.books, id), read: id => !id || Object.hasOwn(P.books, id) };
+  const TAB = { following: 'you', followers: 'you', talk: 'home', creator: 'path', wall: 'path', year: 'you', favorites: 'you', edit: 'you', character: 'path', list: 'lists', newlist: 'lists', add: 'home', read: 'home', settings: 'you', screens: 'path', screen: 'path', suggest: 'lists', friend: 'friends', goal: 'you', stats: 'you', import: 'you', privacy: 'you', reports: 'you', inbox: 'you', contact: 'home', addcomic: 'home' };
   const args = () => location.hash.slice(1).split('/').slice(1);
   const view = () => { const v = location.hash.slice(1).split('/')[0]; return !Object.hasOwn(VIEWS, v) ? 'home' : NEEDS[v] && !NEEDS[v](args()[0] ?? '') ? TAB[v] : v; };
   const draw = focus => {
-    const starting = !s.path || ui.picking, welcome = starting && !ui.picking, v = view(), tab = TAB[v] ?? v;
-    $('#nav').hidden = starting;
+    const v = view(), tab = TAB[v] ?? v, starting = (!s.path && !OPEN.includes(v)) || ui.picking, welcome = starting && !ui.picking;
+    $('#nav').hidden = starting || !s.path; $('#foot').hidden = !!ui.picking;
     document.body.classList.toggle('comic', s.comic);
     $('#indicia').hidden = !s.comic;
     if (s.comic) {
@@ -553,7 +581,7 @@
     ui.under = 'path'; ui.at = undefined; location.hash = 'read/' + id;
   };
   const go = v => { if (location.hash === '#' + v || (v === 'home' && !location.hash)) draw('h1'); else location.hash = v; };
-  const clear = () => Object.assign(ui, { all: false, open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, dead: null, talk: null, note: '', more: false, spoil: null, name: null, sure: null });
+  const clear = () => Object.assign(ui, { all: false, open: null, form: false, way: null, buddy: false, error: '', picking: false, reset: false, dead: null, talk: null, note: '', more: false, spoil: null, name: null, sure: null, posted: false });
   const to = (id, step) => { s.step[id] = step; save(); draw('h1'); };
 
   const acts = {
@@ -585,6 +613,10 @@
     wall: (d, el) => { const r = (el.querySelector('span') ?? el).getBoundingClientRect(); ui.from = { x: r.x + r.width / 2, y: r.y + r.height / 2, id: d.id }; ui.under = view(); ui.at = scrollY; go('wall'); },
     slide: (d, el) => { const row = el.closest('.sec').querySelector('.rowof'); row.scrollBy({ left: d.by * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
     showfree: d => { ui.held = true; showFree(d.id); },
+    another: () => { ui.posted = false; draw('h1'); },
+    askfor: () => { ui.letters = { ...ui.letters, addcomic: { mine: '', title: ui.q.trim().slice(0, 120) } }; go('addcomic'); },
+    mailtab: d => { ui.old = !!d.old; draw(d.old ? '#oldmail' : '#newmail'); },
+    mail: async d => { try { await P.sortMail(d.by, d.key, !!d.on); const m = net.mail.find(x => x.by === d.by && x.key === d.key); if (m) m.done = !!d.on; draw(ui.old ? '#oldmail' : '#newmail'); say(d.on ? 'Moved to Done.' : 'Moved to New.'); } catch { say('That didn’t save. Try again in a moment.'); } },
     pause: (d, el) => { const all = () => [...document.querySelectorAll('.pause')], i = all().indexOf(el); ui.still = !ui.still; draw(); all()[i]?.focus({ preventScroll: true }); },
     begin: d => { P.follow(s, d.list, d.id); clear(); save(); go('read'); },
     comic: () => { s.comic = !s.comic; save(); draw('#comic'); say(s.comic ? 'Comic mode is on' : 'Comic mode is off'); },
@@ -666,7 +698,27 @@
   P.inks.forEach((c, i) => { typing['ink' + i] = () => { profile().color = c; $('#profile .face').outerHTML = face(null, ui.prof); }; });
   FILTERS.forEach(([k]) => { typing['f-' + k] = el => { ui.filter = { ...ui.filter, [k]: el.value }; draw('#f-' + k); }; });
   const readForm = f => ({ stars: Number(f.elements.stars.value) || 0, line: f.elements.line.value, ...(f.elements.more && { more: f.elements.more.value, spoil: f.elements.spoil.checked }) });
+  const post = async (form, m) => {
+    ui.error = ''; ui.sending = true; draw();
+    try { await P.sendMail(m); delete ui.letters[form]; ui.posted = true; } catch (e) { ui.error = e?.code === 'waiting' ? 'You have 15 messages waiting to be read. Give us a little time, then try again.' : 'That didn’t send. Your words are still here, so try again in a moment.'; }
+    ui.sending = false; if (view() === form) draw(ui.posted ? 'h1' : '.err');
+  };
+  const wrong = (text, at) => { ui.error = text; draw(at); };
   const forms = {
+    contact: () => {
+      const l = letter('contact'), text = (l.text ?? '').trim(), reply = (l.reply ?? '').trim();
+      if (!text) return wrong('Write a message first.', '#ctext');
+      if (reply && !P.emailOk(reply)) return wrong('That email doesn’t look right. Fix it, or leave it empty.', '#creply');
+      post('contact', { kind: 'contact', about: l.about ?? TOPICS[0], text, reply });
+    },
+    addcomic: () => {
+      const l = letter('addcomic'), t = k => (l[k] ?? '').trim(), link = P.webUrl(t('link'));
+      if (!t('title')) return wrong('Add the comic’s title.', '#atitle');
+      if (!t('who')) return wrong('Add who made it.', '#awho');
+      if (!link) return wrong('Add a link to a page where people can read or buy it.', '#alink');
+      if (t('reply') && !P.emailOk(t('reply'))) return wrong('That email doesn’t look right. Fix it, or leave it empty.', '#areply');
+      post('addcomic', { kind: 'comic', title: t('title'), who: t('who'), link, text: t('text'), reply: t('reply'), mine: l.mine !== '', free: !!l.free });
+    },
     join: () => {
       const name = $('#jname').value.trim(); if (!name) { ui.error = 'Add a name so friends know it’s you.'; return draw('#jname'); }
       s.me.name = name; s.shared = true; ui.name = null; ui.error = ''; save(); draw('h1'); say('You’ve joined.');
@@ -712,6 +764,7 @@
   }, true);
   document.addEventListener('input', e => {
     if (typing[e.target.id]) return typing[e.target.id](e.target);
+    const post = e.target.closest('form[data-letter]'); if (post) { letter(post.dataset.letter)[e.target.name] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; return; }
     const f = e.target.closest('#review'); if (!f) return;
     s.draft[f.dataset.id] = readForm(f); save();
   });

@@ -30,7 +30,7 @@
   const spot = (i, cols, rows) => `${i % cols / (cols - 1) * 100}% ${Math.floor(i / cols) / (rows - 1) * 100}%`;
   const picture = id => {
     const S = P.sheets, i = S.ids.indexOf(id), per = S.cols * S.rows, [tc, tr] = S.tiny;
-    return i < 0 ? '' : `background-image:url(covers/wall-${Math.floor(i / per)}.webp),url(covers/wall-tiny.webp);background-size:${S.cols * 100}% ${S.rows * 100}%,${tc * 100}% ${tr * 100}%;background-position:${spot(i % per, S.cols, S.rows)},${spot(i, tc, tr)}`;
+    return i < 0 ? '' : `--sheet:url(covers/wall-${Math.floor(i / per)}.webp);--at:${spot(i % per, S.cols, S.rows)};--tinyat:${spot(i, tc, tr)}`;
   };
   const tiny = id => { const S = P.sheets, [c, r] = S.tiny; return `background:url(covers/wall-tiny.webp) ${spot(S.ids.indexOf(id), c, r)}/${c * 100}% ${r * 100}%`; };
 
@@ -56,13 +56,13 @@
     const under = [...document.body.children].filter(x => x !== el && !x.inert && !/^(SCRIPT|NOSCRIPT)$/.test(x.tagName));
     for (const x of under) x.inert = true;
 
-    const stage = el.querySelector('.stage'), plane = el.querySelector('.plane'), name = el.querySelector('.wallname'), touch = matchMedia('(pointer: coarse)').matches;
+    const stage = el.querySelector('.stage'), plane = el.querySelector('.plane'), S = P.sheets, name = el.querySelector('.wallname'), touch = matchMedia('(pointer: coarse)').matches;
     let W, H, w, h, x, y, vx = 0, vy = 0, goal = null, zoom = null, frame = 0, held = null, dragged = false, busy = false, gone = false;
     let lens = { x: 0, y: 0, on: 0, want: 0 }, pick = null, shown, lit = null;
     const tiles = new Map(), fingers = new Map(), [more, less] = el.querySelectorAll('.zoom button');
     // z is how far you've zoomed. Zooming keeps the spot under the pointer still.
-    const size = () => { plane.style.setProperty('--w', W + 'px'); more.disabled = W >= most() - .5; less.disabled = W <= least() + .5; };
-    const least = () => w / (w < 700 ? 12 : 30), most = () => Math.min(w * .8, h * .5, 420);
+    const size = () => { plane.style.setProperty('--w', W + 'px'); plane.classList.toggle('far', W * devicePixelRatio < 64); more.disabled = W >= most() - .5; less.disabled = W <= least() + .5; };
+    const least = () => w / (w < 700 ? 26 : 64), most = () => Math.min(w * .8, h * .5, 420);
     const zoomTo = (to, ax, ay) => { const k = Math.min(most(), Math.max(least(), to)) / W; x = (x + ax) * k - ax; y = (y + ay) * k - ay; W *= k; H = W * 1.5; size(); };
     const zoomBy = (k, ax = w / 2, ay = h / 2) => { goal = null; vx = vy = 0; zoom = { to: Math.min(most(), Math.max(least(), (zoom?.to ?? W) * k)), ax, ay }; run(); };
     const measure = () => { const old = W, cx = old && (x + w / 2) / W, cy = old && (y + h / 2) / H; w = stage.clientWidth; h = stage.clientHeight; const base = w < 700 ? 66 : w < 1700 ? 92 : 112; W = Math.min(most(), Math.max(least(), base * z)); H = W * 1.5; if (old) { x = cx * W - w / 2; y = cy * H - h / 2; } size(); };
@@ -73,6 +73,7 @@
     const lay = () => {
       const c0 = Math.floor(x / W) - 1, c1 = Math.floor((x + w) / W) + 1, r0 = Math.floor(y / H) - 1, r1 = Math.floor((y + h) / H) + 1;
       for (const [k, t] of tiles) if (t.c < c0 || t.c > c1 || t.r < r0 || t.r > r1) { t.remove(); tiles.delete(k); }
+      const fresh = document.createDocumentFragment();
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
         const k = c + ',' + r;
         if (tiles.has(k)) continue;
@@ -80,10 +81,11 @@
         Object.assign(t, { c, r, id, href: '#read/' + id, tabIndex: -1, draggable: false, big: 1 });
         t.setAttribute('aria-label', P.books[id].title);
         t.style.cssText = `--c:${c};--r:${r};${picture(id)}`;
-        tiles.set(k, t); plane.append(t);
+        tiles.set(k, t); fresh.append(t);
       }
+      plane.append(fresh);
       // Close up, the full-size cover goes on top of the one from the sheet.
-      if (W * devicePixelRatio > 330 || W > 200) for (const t of tiles.values()) if (!t.full) { t.full = true; const b = t.style; b.cssText += `;background-image:url(${P.photos[t.id]}),${b.backgroundImage};background-size:cover,${b.backgroundSize};background-position:center,${b.backgroundPosition}`; }
+      if (W * devicePixelRatio > 330 || W > 200) for (const t of tiles.values()) if (!t.full) { t.full = true; t.style.setProperty('--full', `url(${P.photos[t.id]})`); }
       plane.style.transform = `translate3d(${-x}px,${-y}px,0)`;
     };
     // The covers near the pointer swell, like a magnifying glass passing over them.
@@ -184,6 +186,7 @@
     addEventListener('resize', fit);
     stop = () => { gone = true; cancelAnimationFrame(frame); document.removeEventListener('keydown', keys); removeEventListener('resize', fit); for (const u of under) u.inert = false; document.documentElement.classList.remove('walled'); };
 
+    plane.style.setProperty('--sharp', `${S.cols * 100}% ${S.rows * 100}%`); plane.style.setProperty('--tiny', `${S.tiny[0] * 100}% ${S.tiny[1] * 100}%`);
     measure();
     const back = last && !from;
     if (from?.id) { let near = Infinity; for (let r = -12; r <= 12; r++) for (let c = -15; c <= 15; c++) if (cover(c, r) === from.id && Math.hypot(c, r * 1.5) < near) { near = Math.hypot(c, r * 1.5); last = { cx: c + .5, cy: r + .5 }; } }

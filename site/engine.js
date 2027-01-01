@@ -143,6 +143,12 @@ globalThis.P1 = globalThis.P1 || {};
     return out.slice(0, 40);
   };
   // Only ordinary web links. YouTube links are tidied to the plain video address.
+  // A web address someone typed, tidied up, or null. Only ordinary web pages are allowed.
+  P.webUrl = raw => {
+    let u; try { u = new URL(/^[a-z][\w+.-]*:(?!\d)/i.test(raw.trim()) ? raw.trim() : 'https://' + raw.trim()); } catch { return null; }
+    return /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname) && !u.username ? u.href : null;
+  };
+  P.emailOk = x => /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[a-z]{2,}$/i.test(x);
   P.videoUrl = raw => {
     let u; try { u = new URL(/^https?:/i.test(raw.trim()) ? raw.trim() : 'https://' + raw.trim()); } catch { return null; }
     if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return null;

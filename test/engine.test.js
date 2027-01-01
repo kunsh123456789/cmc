@@ -365,3 +365,9 @@ test('the comic wall holds every comic and keeps copies far apart', () => {
   assert.equal(seen.size, P.sheets.ids.length);
   for (let r = -6; r <= 6; r++) for (let c = -9; c <= 9; c++) if ((r || c) && Math.hypot(c, r * 1.5) < 10) assert.notEqual(at(c, r), at(0, 0), `${c},${r}`);
 });
+
+test('links and emails people send are checked', () => {
+  assert.equal(P.webUrl('mycomic.com/read'), 'https://mycomic.com/read');
+  for (const bad of ['', 'javascript:alert(1)', 'data:text/html,x', 'hello', 'https://bank.com@evil.com', 'ftp://a.com']) assert.equal(P.webUrl(bad), null, bad);
+  assert.ok(P.emailOk('a.b@c.co')); for (const bad of ['a', 'a@b', 'a b@c.co', 'a@b.co?cc=x@y.z', '"<x>@b.co']) assert.ok(!P.emailOk(bad), bad);
+});

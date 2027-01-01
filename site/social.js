@@ -3,11 +3,12 @@
 //   data/users/<id>/state  everything of yours. Private to you.
 //   people/<id>            what others can see, once you join. See P.publicOf.
 //   reports/<id>           what you've reported. Only you and the page's owner can read it.
+//   mail/<id>              what you've sent from Contact us and Add your comic. Only you and the page's owner can read it.
 //   blocked/<id>           people the owner has removed.
 {
   const P = P1;
   let db = null, state = null, mine = null, docs = [], blocked = [], timer = null, busy = false, again = false;
-  const net = P.net = { ready: false, me: null, owner: false, canWrite: true, trouble: '', reports: [] };
+  const net = P.net = { ready: false, me: null, owner: false, canWrite: true, trouble: '', reports: [], mail: [], sent: [] };
   const once = f => f().catch(e => { if (e?.code !== 'unavailable') throw e; return new Promise(r => setTimeout(r, 500 + Math.random() * 900)).then(f); });
 
   // get: the current state. set: replace it. changed: redraw.
@@ -37,6 +38,18 @@
     watch('people', l => { docs = l.map(x => [x.id, x.data()]); });
     watch('blocked', l => { blocked = l.map(x => x.id); });
     if (net.owner) watch('reports', l => { net.reports = l.flatMap(x => Object.entries(x.data()?.who ?? {}).map(([who, at]) => ({ by: x.id, who, at }))); });
+    const text = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+    const letters = (by, d) => Object.entries(d?.items ?? {}).filter(([, m]) => m && typeof m === 'object').map(([key, m]) => ({ by, key, kind: m.kind === 'comic' ? 'comic' : 'contact', about: text(m.about, 40), title: text(m.title, 120), who: text(m.who, 120), link: text(m.link, 500), text: text(m.text, 2000), reply: text(m.reply, 120), mine: m.mine === true, free: m.free === true, done: m.done === true, at: Number(m.at) || 0 })).sort((a, b) => b.at - a.at);
+    if (net.owner) watch('mail', l => { net.mail = l.flatMap(x => letters(x.id, x.data())).sort((a, b) => b.at - a.at); });
+    const sent = async () => { net.sent = letters(id, (await db.doc(`mail/${id}`).get()).data()); };
+    sent().then(changed).catch(() => {});
+    P.sendMail = async m => {
+      const ref = db.doc(`mail/${id}`), items = (await once(() => ref.get())).data()?.items ?? {}, now = Date.now();
+      if (Object.values(items).filter(x => !x?.done).length >= 15) throw Object.assign(new Error(), { code: 'waiting' });
+      const keep = Object.entries({ ...items, ['m' + now.toString(36)]: { ...m, at: now } }).sort((a, b) => b[1].at - a[1].at).slice(0, 30);
+      await once(() => ref.set({ items: Object.fromEntries(keep) })); await sent();
+    };
+    P.sortMail = async (by, key, done) => { const ref = db.doc(`mail/${by}`), d = (await once(() => ref.get())).data(); if (!d?.items?.[key]) return; await once(() => ref.set({ items: { ...d.items, [key]: { ...d.items[key], done } } })); };
     P.refresh = refresh;
   };
 
@@ -56,7 +69,7 @@
   };
   P.push = () => { if (!state || !net.me) return; clearTimeout(timer); timer = setTimeout(() => send(P.now_state), 1200); };
   P.leave = async () => { sentMine = ''; if (mine) await once(() => mine.delete()); };
-  P.wipe = async () => { clearTimeout(timer); timer = null; sentMine = sentState = ''; if (state) { await once(() => state.delete()); await once(() => mine.delete()); await once(() => db.doc(`reports/${net.me}`).delete()); } };
+  P.wipe = async () => { clearTimeout(timer); timer = null; sentMine = sentState = ''; if (state) { await once(() => state.delete()); await once(() => mine.delete()); await once(() => db.doc(`reports/${net.me}`).delete()); await once(() => db.doc(`mail/${net.me}`).delete()); net.sent = []; } };
   P.report = async who => { if (!db) return; const ref = db.doc(`reports/${net.me}`), was = (await ref.get()).data()?.who ?? {}; await once(() => ref.set({ who: { ...was, [who]: Date.now() } })); };
   P.block = async (who, on) => { const ref = db.doc(`blocked/${who}`); await once(() => on ? ref.set({ at: Date.now() }) : ref.delete()); if (on) await once(() => db.doc(`people/${who}`).delete()); };
   P.blockedNow = () => blocked;
