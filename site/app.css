@@ -834,3 +834,5 @@ label.btn{align-self:flex-start}
 .comic .say2::before{content:none}
 .comic .shut,.comic .wallname,.comic .zoom{border:3px solid #111;border-radius:5px;background:#fff;color:#111;box-shadow:4px 4px 0 #000b}
 @media(max-width:699px){.say2::before{inset:-50px -60px}.wallgo{min-height:46px;padding:4px 16px 4px 10px;font-size:15px;gap:10px}.wallgo i{width:22px;height:33px}.wallname{font-size:17px}.wallname.hint{font-size:14px}}
+
+.oncover{display:none}#contact:has([value="Report a cover"]:checked) .oncover{display:block}

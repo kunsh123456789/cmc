@@ -100,7 +100,7 @@
         <div id="match" aria-live="polite">${match()}</div></section>
       ${starters(true)}
       <section class="sec"><h2>How it works</h2><ol class="how"><li><b>Say what you love</b>Pick a few films, shows or games.</li><li><b>Get one comic</b>One good match, why we chose it, and what to know first.</li><li><b>Read it</b>Free online when the publisher allows it. If not, your library, an app or a comic shop.</li><li><b>Keep going</b>Track issues, leave a review, and we’ll line up the next one.</li></ol></section>
-      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers and logos belong to their publishers and are shown to identify each book.' : 'The covers are our own drawings, not the real ones.'}</p></div>`;
+      <p class="small legal">Splash Page isn’t connected to Marvel, DC or any other publisher. ${Object.keys(P.photos).length ? 'Comic covers and logos belong to their publishers and are shown to identify each book. <a href="#contact/cover">Report a cover</a>' : 'The covers are our own drawings, not the real ones.'}</p></div>`;
 
   /* ---------- home, for readers ---------- */
   const homeView = () => {
@@ -510,7 +510,9 @@
       ${s.hidden.length ? `<h2>People you’ve hidden</h2><button class="btn" data-act="unhide">Show ${s.hidden.length > 1 ? `all ${s.hidden.length}` : 'them'} again</button>` : ''}
       ${s.shared ? '<h2>Sharing</h2><button class="btn" data-act="leave">Stop sharing</button>' : ''}</section>`;
   /* ---------- writing to us ---------- */
-  const TOPICS = ['Question', 'Something’s broken', 'Idea', 'Something else'];
+  const TOPICS = ['Question', 'Something’s broken', 'Idea', 'Report a cover', 'Something else'];
+  // #contact/cover opens the form with "Report a cover" already picked.
+  const pickTopic = () => { if (location.hash === '#contact/cover') letter('contact').about = 'Report a cover'; };
   const letter = k => (ui.letters ??= {})[k] ??= {};
   const when = at => new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const canSend = () => net.me && net.canWrite && P.sendMail;
@@ -520,6 +522,7 @@
   const thanks = (h, p, again, kind) => `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">${h}</h1><p>${p}</p><div class="acts"><a class="btn go" href="#home">Back to Home</a><button class="link" data-act="another">${again}</button></div>${sentList(kind)}</section>`;
   const contactView = () => { const l = letter('contact'); return ui.posted ? thanks('Message sent', 'Thank you. It’s with the person who runs Splash Page.', 'Send another', 'contact') : `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">Contact us</h1><p>Your message goes straight to the person who runs Splash Page.</p>
       <form id="contact" data-letter="contact"><fieldset><legend>What’s it about?</legend><div class="picks2">${TOPICS.map((t, i) => `<label><input type="radio" name="about" id="about${i}" value="${t}" ${(l.about ?? TOPICS[0]) === t ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <p class="oncover">Tell us which comic it is and what’s wrong with the cover. If you made it or own it, say so, and leave your email so we can write back.</p>
       <div><label for="ctext">Message</label><textarea id="ctext" name="text" rows="6" maxlength="2000">${esc(l.text)}</textarea></div>${replyBox('creply', l)}${sendBox('Send message')}</form>
       <p>Want a comic added? <a href="#addcomic">Use the comic form</a>.</p>${sentList('contact')}</section>`; };
   const addcomicView = () => { const l = letter('addcomic'); return ui.posted ? thanks('We’ve got it', 'Thank you. We’ll look at it and decide if it’s a fit. Check back here to see when it’s been read.', 'Send another comic', 'comic') : `<section class="screen"><a class="link back" href="#home">Home</a><h1 tabindex="-1">Add your comic</h1><p>Made a comic, or love one we’re missing? Tell us about it.</p>
@@ -777,9 +780,9 @@
     clear(); ui.open = id;
     save(); draw('h1'); say(isNew ? 'Review saved. Friends’ reviews are unlocked.' : 'Review saved.', true);
   });
-  addEventListener('hashchange', () => { if (!location.hash.startsWith('#edit') && !location.hash.startsWith('#newlist')) { ui.prof = null; ui.paste = null; } ui.q2 = ''; ui.slot = null; clear(); draw('h1'); });
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#edit') && !location.hash.startsWith('#newlist')) { ui.prof = null; ui.paste = null; } ui.q2 = ''; ui.slot = null; clear(); pickTopic(); draw('h1'); });
 
-  draw();
+  pickTopic(); draw();
 
   // Other people's changes arrive at any time. Wait for a pause if someone is typing.
   let late = false;
