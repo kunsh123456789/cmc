@@ -301,7 +301,7 @@ globalThis.P1 = globalThis.P1 || {};
   P.streak = (s, t) => { let w = P.week(t), n = 0; if (!s.weeks.includes(w)) w--; while (s.weeks.includes(w)) { n++; w--; } return n; };
 
   /* ----- finding comics ----- */
-  P.onScreen = [...P.titles, ...P.screens];
+  P.onScreen = [...P.titles.filter(t => !P.screens.some(x => x.id === t.id)), ...P.screens];
   P.writers = id => P.books[id].by.split(/, | and /).filter(x => x !== 'others');
   const age = id => { const a = P.books[id].age; return /^All/.test(a) ? 'all' : /^Teen/.test(a) ? 'teen' : /^Older/.test(a) ? 'older' : 'mature'; };
   P.ages = { all: 'All ages', teen: 'Teen', older: 'Older teen', mature: 'Mature' };

@@ -117,7 +117,7 @@ P1.guides = [
   // Our own picks. These have "about" in place of a video.
   { id: 'g-start', name: 'Great first comics', about: 'Books that people often read first, picked by us. Start anywhere.',
     items: ['yearone', 'ultimate', 'allstar', 'msmarvel', 'hawkeye', 'invincible', 'saga', 'halloween', 'miles', 'watchmen'].map(b => ({ b })) },
-  { id: 'g-free', name: 'Free to read online', about: 'You can start every one of these today without paying, on the publishers’ own pages. Image gives away first issues. Marvel, DC, Star Wars and more post episodes on WEBTOON.', free: true,
+  { id: 'g-free', name: 'Free to read online', about: 'You can start every one of these today without paying, on the publishers’ own pages. Image gives away first issues. Marvel, DC, Star Wars and more post episodes on WEBTOON, and Viz opens the first chapters of its manga.', free: true,
     items: ['invincible', 'panther', 'squirrel', 'papergirls', 'zdarsky', 'saga', 'avworld', 'walking', 'descender', 'spawn', 'monstress', 'astonishing', 'ronin', 'children', 'truth'].map(b => ({ b })) },
   { id: 'g-doom', name: 'The road to Doomsday', about: 'The comics behind Avengers: Doomsday, which opened on December 18, 2026. Films change a lot, but these are where its ideas come from, so they may give parts away.',
     items: ['bookofdoom', 'sw84', 'newav', 'time', 'secretwars', 'doom'].map(b => ({ b })) },
@@ -188,7 +188,9 @@ P1.freeTop = [
   ['starwars', 'Luke, Leia and Han, right after they blow up the Death Star.'],
   ['jeff', 'A baby shark with legs, straight from Marvel Rivals.'],
   ['wayne', 'Batman tries to be a dad to a houseful of sidekicks.'],
+  ['spyfamily', 'A spy, an assassin and a girl who reads minds pretend to be a family.'],
   ['invincible', 'Mark finally gets powers like his dad, the strongest hero on Earth.'],
+  ['onepiece', 'Luffy is made of rubber and wants to be king of the pirates.'],
   ['avatar', 'Aang and his friends, right after the show ends.'],
   ['squirrel', 'She talks to squirrels, starts college and beats villains nobody else can.'],
   ['papergirls', 'Four girls on a paper round in 1988 ride into a war between time travelers.'],

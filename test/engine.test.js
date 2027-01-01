@@ -338,8 +338,8 @@ test('every free read is a real book on the list, with a publisher link', () => 
   assert.equal(new Set(P.freeMore.map(x => x.id)).size, P.freeMore.length);
   for (const x of P.freeMore) assert.ok(P.freeKinds[x.kind] && x.name && x.line && require('../tools/covers.json')[`free-${x.id}`], x.id);
   assert.deepEqual(P.search(P.fresh(), 'star wars').free.map(x => x.id), ['starwars']);
-  for (const x of [...Object.values(P.free), ...P.freeMore]) assert.match(x.url, /^https:\/\/(imagecomics\.com\/read|www\.webtoons\.com\/en)\//);
-  assert.equal(P.booksIn(P.list(P.fresh(), 'g-rivals')).length, 11);
+  for (const x of [...Object.values(P.free), ...P.freeMore]) assert.match(x.url, /^https:\/\/(imagecomics\.com\/read|www\.webtoons\.com\/en|www\.viz\.com\/shonenjump)\//);
+  assert.equal(P.booksIn(P.list(P.fresh(), 'g-rivals')).length, 15);
 });
 
 test('every book has a real cover, with a source to fetch it from', () => {
@@ -351,7 +351,7 @@ test('the free comics on Home open straight on page one', () => {
   for (const [id, line] of P.freeTop) {
     const x = P.free[id] ?? P.freeMore.find(f => f.id === id);
     assert.ok(x && line, id);
-    assert.match(x.url, /imagecomics\.com\/read\/|viewer\?title_no=\d+&episode_no=1$/, id);
+    assert.match(x.url, /imagecomics\.com\/read\/|shonenjump\/[a-z-]+-chapter-1\/chapter\/|viewer\?title_no=\d+&episode_no=1$/, id);
   }
 });
 
